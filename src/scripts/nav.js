@@ -88,3 +88,17 @@ export function navDropdown() {
   document.addEventListener('click', (e) => { if (!drop.contains(e.target)) set(false); });
   drop.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
 }
+
+// Al bajar se esconde la barra y al subir vuelve. Siempre visible arriba de todo, con el menú abierto o con el foco dentro.
+export function navAutoHide() {
+  const nav = document.getElementById('nav');
+  let last = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (Math.abs(y - last) < 6 && y > 0) return;
+    const busy = nav.classList.contains('is-open') || nav.querySelector('.nav__drop.is-open') || nav.contains(document.activeElement);
+    nav.classList.toggle('nav--hidden', y > last && y > nav.offsetHeight && !busy);
+    last = y;
+  }, { passive: true });
+  nav.addEventListener('focusin', () => nav.classList.remove('nav--hidden'));
+}

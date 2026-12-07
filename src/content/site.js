@@ -377,7 +377,7 @@ export const why = {
     { title: 'Otras empresas del sector nos subcontratan', text: 'Para sus implementaciones.' },
     { title: 'Capacitación constante', text: 'De nuestro equipo en cada fabricante.' },
     { title: 'Atención personalizada', text: 'Le acompañamos antes, durante y después del proyecto.' },
-    { title: 'Tiempos de respuesta acordados por contrato (SLA)', dato: { valor: '', pendiente: true } }, // valor: los tiempos
+    { title: 'Tiempos de respuesta acordados por contrato (SLA)', dato: { valor: '24/7, los 365 días, con tiempo de respuesta de hasta 30 minutos.', pendiente: false } },
     { title: '10 años de experiencia', pendiente: true },
   ],
 };

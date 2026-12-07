@@ -4,7 +4,6 @@ import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { animate } from 'animejs';
-import { track } from './scroll.js';
 import { HERO } from './hero.js';
 import { url as publicUrl } from './url.js';
 
@@ -262,7 +261,9 @@ export function mountShield(stage, { mobile, pointer }) {
       stage.prepend(renderer.domElement);
       stage.dataset.state = 'ready';
       resize();
+      // Entrada al cargar, sin scroll: aparece el wordmark y se arma el escudo a un lado del texto.
       animate(state, { intro: [0, 1], duration: 2200, ease: 'out(4)', delay: 200 });
+      animate(state, { p: [0, HERO.end], duration: 2800, ease: 'inOut(2)', delay: 1700, onUpdate: () => { stage.dataset.progress = state.p.toFixed(3); } });
       loop();
     });
   }).catch((err) => console.warn('[defynia] No se pudo cargar el wordmark o el escudo.', err));
@@ -413,7 +414,6 @@ export function mountShield(stage, { mobile, pointer }) {
     if (state.visible && !raf && stage.dataset.state === 'ready') loop();
   });
   io.observe(stage);
-  const untrack = track('.hero', { enter: 'top top', leave: 'bottom bottom', onUpdate: (p) => { state.p = p; stage.dataset.progress = p.toFixed(3); } });
   const onMove = (e) => { state.mx = e.clientX / innerWidth - 0.5; state.my = e.clientY / innerHeight - 0.5; };
   if (pointer) addEventListener('pointermove', onMove, { passive: true });
   addEventListener('defy-theme', paintTheme);
@@ -422,7 +422,7 @@ export function mountShield(stage, { mobile, pointer }) {
   return () => {
     state.disposed = true;
     cancelAnimationFrame(raf);
-    ro.disconnect(); io.disconnect(); untrack();
+    ro.disconnect(); io.disconnect();
     removeEventListener('pointermove', onMove);
     removeEventListener('defy-theme', paintTheme);
     mq.removeEventListener('change', paintTheme);

@@ -17,7 +17,7 @@ const softGPU = () => {
   }
 };
 
-// El mensaje se ve completo desde el primer cuadro; el scroll solo arma el escudo 3D a un lado.
+// El mensaje se ve completo desde el primer cuadro; al cargar, el escudo 3D se arma solo a un lado.
 export default function Hero({ hero }) {
   const ref = useRef(null);
   const mobile = useMedia('(max-width: 833px)');

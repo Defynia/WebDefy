@@ -67,6 +67,9 @@ test('2. El menú lleva a cada sección y a las 5 marcas; sin enlaces rotos ni a
   await page.locator('#nav-menu a[href="/#necesidades"]').click();
   await expect(page).toHaveURL(/#necesidades$/);
   await expect(page.locator('#necesidades h2')).toBeInViewport();
+  // La barra se esconde al bajar; un poco de scroll hacia arriba la regresa.
+  await page.evaluate(() => scrollBy(0, -120));
+  await expect(page.locator('#nav')).not.toHaveClass(/nav--hidden/);
   if (isMobile) await page.locator('.nav__toggle').click();
   await page.locator('.nav__drop-btn').click();
   await page.locator('#nav-marcas a[href="/sentinelone/"]').click();
@@ -91,6 +94,18 @@ test('2. El menú lleva a cada sección y a las 5 marcas; sin enlaces rotos ni a
       }
     }
   }
+});
+
+test('2b. La barra se esconde al bajar y vuelve al subir', async ({ page }) => {
+  await rejectCookies(page);
+  await page.goto('/');
+  const nav = page.locator('#nav');
+  await page.evaluate(() => scrollTo(0, 900));
+  await expect(nav).toHaveClass(/nav--hidden/);
+  await expect(nav).not.toBeInViewport();
+  await page.evaluate(() => scrollBy(0, -200));
+  await expect(nav).not.toHaveClass(/nav--hidden/);
+  await expect(nav).toBeInViewport();
 });
 
 test('3. Sin afirmaciones retiradas, sin «Lorem» y sin datos pendientes', async ({ page }) => {

@@ -91,7 +91,7 @@ const needLink = (l) => Array.isArray(l) ? { href: l[0], label: l[1] } : { href:
           <article class="tile">
             <h3 class="tile__title">{w.title}</h3>
             {w.text && <p class="tile__text">{w.text}</p>}
-            {visible(w.dato) && <p class="tile__text">{w.dato.valor}</p>}
+            {visible(w.dato) && <p class="tile__dato">{w.dato.valor}</p>}
           </article>
         ))}
       </div>

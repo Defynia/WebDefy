@@ -75,14 +75,16 @@ const canonical = site ? new URL(Astro.url.pathname, site).href : null;
 <Footer clarity={Boolean(clarityId)} />
 {clarityId && <CookieBanner />}
 <script>
-  import { themeSwitch, navMenu, navDropdown } from '../scripts/nav.js';
-  import { reveals } from '../scripts/reveals.js';
+  import { themeSwitch, navMenu, navDropdown, navAutoHide } from '../scripts/nav.js';
+  import { reveals, tileLight } from '../scripts/reveals.js';
   import { trackClicks, clarityEvent } from '../scripts/clarity.js';
   window.__defyReady = true;
   themeSwitch();
   navMenu();
   navDropdown();
+  navAutoHide();
   reveals();
+  tileLight();
   trackClicks();
   const marca = document.getElementById('contenido').dataset.marca;
   if (marca) clarityEvent(`visita_pagina_${marca}`);
