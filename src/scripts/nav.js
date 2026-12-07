@@ -1,4 +1,4 @@
-// Barra de navegación: interruptor de tema y menú de celular.
+// Barra de navegación: interruptor de tema, desplegable de marcas y menú de celular.
 import { animate, stagger } from 'animejs';
 import { reducedMotion } from './media.js';
 
@@ -34,7 +34,7 @@ export function navMenu() {
   const menu = nav.querySelector('.nav__menu');
   const items = () => menu.querySelectorAll('.nav__links li, .nav__extra > *');
   const outside = document.querySelectorAll('main, footer, .skip');
-  const desktop = matchMedia('(min-width: 834px)');
+  const desktop = matchMedia('(min-width: 1069px)'); // mismo corte que global.css (menú completo)
   let anim = [];
 
   const set = (open, { instant = false, focus = true } = {}) => {
@@ -74,4 +74,17 @@ export function navMenu() {
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false, { instant: true, focus: false })));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) set(false); });
   desktop.addEventListener('change', (e) => { if (e.matches) set(false, { instant: true, focus: false }); });
+}
+
+// Desplegable «Marcas»: botón con aria-expanded. Se cierra con Escape, al salir con el foco o al hacer clic fuera.
+export function navDropdown() {
+  const drop = document.querySelector('.nav__drop');
+  if (!drop) return;
+  const btn = drop.querySelector('.nav__drop-btn');
+  const set = (open) => { btn.setAttribute('aria-expanded', String(open)); drop.classList.toggle('is-open', open); };
+  btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+  drop.addEventListener('focusout', (e) => { if (!drop.contains(e.relatedTarget)) set(false); });
+  drop.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drop.classList.contains('is-open')) { e.stopPropagation(); set(false); btn.focus(); } });
+  document.addEventListener('click', (e) => { if (!drop.contains(e.target)) set(false); });
+  drop.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
 }

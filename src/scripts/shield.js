@@ -23,9 +23,10 @@ const GROUPS = [
   { letters: ['y', 'n', 'i', 'a'], pieces: ['right'], share: 0.48 },
 ];
 const PIECE_DIR = { left: [-1, 0.1], stem: [0, -1], arm: [1, 0.3], right: [1, -0.1] };
+// [progreso, x, y, ancho, alto] dentro de .hero__stage, que ya ocupa solo su zona (derecha o arriba).
 const PLACES = {
-  desktop: [[0, 0, -0.02, 0.5, 0.3], [0.05, 0, -0.02, 0.53, 0.32], [0.4, 0, 0.1, 0.5, 0.5], [0.5, 0, 0.1, 0.5, 0.5], [0.56, 0.24, 0, 0.36, 0.6], [0.78, 0.24, 0, 0.36, 0.6], [0.86, 0, 0.17, 0.3, 0.32], [1, 0, 0.17, 0.3, 0.32]],
-  mobile: [[0, 0, 0.02, 0.84, 0.2], [0.05, 0, 0.02, 0.88, 0.21], [0.4, 0, 0.12, 0.8, 0.4], [0.5, 0, 0.12, 0.8, 0.4], [0.56, 0, 0.25, 0.62, 0.28], [0.78, 0, 0.25, 0.62, 0.28], [0.86, 0, 0.2, 0.55, 0.26], [1, 0, 0.2, 0.55, 0.26]],
+  desktop: [[0, 0, 0, 0.8, 0.6]],
+  mobile: [[0, 0, 0, 0.8, 0.8]],
 };
 
 function place(keys, p) {
@@ -333,12 +334,11 @@ export function mountShield(stage, { mobile, pointer }) {
     rig.position.set(clamp(cx * visible.w, -limX, limX), clamp(cy * visible.h, -limY, limY), 0);
     rig.scale.setScalar(s * (1 + 0.035 * Math.sin(click * Math.PI)));
 
-    const sector = ss(0.48, 0.54, p) * (1 - ss(0.78, 0.84, p));
     state.smx += (state.mx - state.smx) * 0.06;
     state.smy += (state.my - state.smy) * 0.06;
     const flow = Math.sin(m * Math.PI);
     const sway = Math.sin(t * 0.0005) * 0.03;
-    rig.rotation.set(state.smy * 0.08 + flow * 0.12, flow * 0.45 - sector * 0.3 + state.smx * 0.14 + sway, 0);
+    rig.rotation.set(state.smy * 0.08 + flow * 0.12, flow * 0.45 + state.smx * 0.14 + sway, 0);
 
     const intro = state.intro;
     for (const mesh of Object.values(letters)) {
@@ -359,7 +359,6 @@ export function mountShield(stage, { mobile, pointer }) {
       mesh.visible = u.uDissolve.value < 0.999;
     }
 
-    const shieldOpacity = 1 - 0.55 * sector;
     Object.entries(pieces).forEach(([id, mesh], i) => {
       const { u, home } = mesh.userData;
       const a = (lite ? 0.24 : 0.29) + i * 0.012;
@@ -369,7 +368,7 @@ export function mountShield(stage, { mobile, pointer }) {
       mesh.position.set(home.x + dx * back * 0.35, home.y + dy * back * 0.35, 0);
       u.uDissolve.value = 1 - pc;
       u.uGlow.value = 0.55 * Math.sin(click * Math.PI);
-      mesh.material[0].opacity = mesh.material[1].opacity = shieldOpacity;
+      mesh.material[0].opacity = mesh.material[1].opacity = 1;
       mesh.visible = pc > 0.001;
     });
 

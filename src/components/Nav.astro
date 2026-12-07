@@ -1,10 +1,9 @@
 ---
-import { products, contact } from '../content/site.js';
+import { products, contact, nav } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
 const { current = '' } = Astro.props;
 const home = url();
-const digits = contact.phone.replace(/\D/g, '');
 ---
 <header class="nav" id="nav">
   <div class="nav__bar">
@@ -14,11 +13,19 @@ const digits = contact.phone.replace(/\D/g, '');
     </a>
     <nav class="nav__menu" id="nav-menu" aria-label="Principal">
       <ul class="nav__links">
-        {products.map((p) => (
-          <li><a href={url(p.slug + '/')} aria-current={current === p.slug ? 'page' : undefined} translate="no">{p.short ?? p.brand}</a></li>
+        {nav.links.map(([label, id]) => id === 'marcas' ? (
+          <li class="nav__drop">
+            <button class="nav__drop-btn" type="button" aria-expanded="false" aria-controls="nav-marcas">{label}</button>
+            <ul class="nav__sub" id="nav-marcas">
+              <li><a href={`${home}#marcas`}>Todas las marcas</a></li>
+              {products.map((p) => (
+                <li><a href={url(p.slug + '/')} aria-current={current === p.slug ? 'page' : undefined} translate="no">{p.brand}</a></li>
+              ))}
+            </ul>
+          </li>
+        ) : (
+          <li><a href={`${home}#${id}`}>{label}</a></li>
         ))}
-        <li><a href={`${home}#servicios`}>Servicios</a></li>
-        <li><a href={`${home}#contacto`}>Contacto</a></li>
       </ul>
       <div class="nav__extra">
         <div class="nav__theme">
@@ -30,13 +37,7 @@ const digits = contact.phone.replace(/\D/g, '');
           </div>
         </div>
         <div class="nav__cta">
-          <a class="btn btn--block" href={`${home}#contacto`}>Pedir diagnóstico</a>
-          {(contact.email || digits) && (
-            <p class="nav__contact">
-              {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
-              {digits && <a href={`https://wa.me/${digits}`} target="_blank" rel="noopener">WhatsApp</a>}
-            </p>
-          )}
+          <p class="nav__contact"><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
         </div>
       </div>
     </nav>
@@ -44,7 +45,7 @@ const digits = contact.phone.replace(/\D/g, '');
       <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Modo oscuro">
         <span class="theme-switch__thumb" aria-hidden="true"></span>
       </button>
-      <a class="btn btn--sm" href={`${home}#contacto`}>Diagnóstico</a>
+      <a class="btn btn--sm" href={`${home}#contacto`} data-tipo="diagnostico" data-interes="diagnostico">{nav.cta}</a>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menú"><span></span><span></span></button>
     </div>
   </div>

@@ -56,11 +56,12 @@ const canonical = site ? new URL(Astro.url.pathname, site).href : null;
 </main>
 <Footer />
 <script>
-  import { themeSwitch, navMenu } from '../scripts/nav.js';
+  import { themeSwitch, navMenu, navDropdown } from '../scripts/nav.js';
   import { reveals } from '../scripts/reveals.js';
   window.__defyReady = true;
   themeSwitch();
   navMenu();
+  navDropdown();
   reveals();
 </script>
 </body>

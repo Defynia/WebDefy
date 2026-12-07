@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { heroTimeline } from '../scripts/hero.js';
 import { reducedMotion, useMedia } from '../scripts/media.js';
 import { url } from '../scripts/url.js';
 
-// GPU por software (máquinas virtuales, escritorio remoto): se queda el SVG en vez del 3D.
+// GPU por software (máquinas virtuales, escritorio remoto) o sin WebGL: se queda la imagen fija del escudo.
 const softGPU = () => {
   if (/[?&]lite=1\b/.test(location.search)) return false;
   try {
@@ -18,60 +17,37 @@ const softGPU = () => {
   }
 };
 
-export default function Hero({ hero, brands }) {
+// El mensaje se ve completo desde el primer cuadro; el scroll solo arma el escudo 3D a un lado.
+export default function Hero({ hero }) {
   const ref = useRef(null);
   const mobile = useMedia('(max-width: 833px)');
   const pointer = useMedia('(hover: hover) and (pointer: fine)');
 
   useEffect(() => {
-    if (reducedMotion()) return;
-    const root = ref.current;
-    const offs = [heroTimeline(root)];
+    if (reducedMotion() || softGPU()) return;
+    let off = null;
     let dead = false;
-    if (!softGPU()) {
-      import('../scripts/shield.js').then(({ mountShield }) => {
-        if (!dead) offs.push(mountShield(root.querySelector('.hero__stage'), { mobile, pointer }));
-      });
-    }
-    return () => { dead = true; offs.forEach((off) => off()); };
+    import('../scripts/shield.js').then(({ mountShield }) => {
+      if (!dead) off = mountShield(ref.current.querySelector('.hero__stage'), { mobile, pointer });
+    });
+    return () => { dead = true; off?.(); };
   }, [mobile, pointer]);
 
   return (
     <section className="hero" id="top" aria-labelledby="hero-title" ref={ref}>
-      <span className="hero__anchor hero__anchor--what" id="que-hacemos" aria-hidden="true" />
-      <span className="hero__anchor hero__anchor--sectors" id="sectores" aria-hidden="true" />
       <div className="hero__pin">
         <div className="hero__stage" aria-hidden="true">
           <img className="hero__shield-fallback" fetchPriority="high" src={url('assets/logo-shield.svg')} alt="" width="390" height="386" />
         </div>
-
-        <h1 className="hero__brand" id="hero-title">
-          <span className="hero__word" translate="no">defynia</span>
-          <span className="sr-only">: {hero.what}</span>
-        </h1>
-        <p className="hero__tagline">{hero.tagline}</p>
-        <a className="scroll-cue" href="#que-hacemos" aria-label="Ir al contenido: qué hace defynia">
-          <span className="scroll-cue__text"><span className="only-touch">Desliza</span><span className="only-fine">Haz scroll</span> para descubrir</span>
-          <span className="scroll-cue__line" aria-hidden="true"><span /></span>
-        </a>
-
-        <p className="hero__what" aria-hidden="true">{hero.what}</p>
-
-        <div className="sectors">
-          <h2 className="sr-only">Sectores</h2>
-          {hero.sectors.map(([title, text]) => (
-            <article className="sector" key={title}>
-              <h3 className="sector__title">{title}</h3>
-              <p className="sector__text">{text}</p>
-            </article>
-          ))}
-        </div>
-
-        <div className="hero__products">
-          <p className="hero__products-lead">{hero.productsLead}</p>
-          <ul className="hero__brands" translate="no">
-            {brands.map(({ slug, label }) => <li key={slug}><a href={`#${slug}`}>{label}</a></li>)}
-          </ul>
+        <div className="hero__copy">
+          <p className="hero__eyebrow">{hero.eyebrow}</p>
+          <h1 className="hero__title" id="hero-title">{hero.title}</h1>
+          <p className="hero__sub">{hero.sub}</p>
+          <p className="hero__support">{hero.support}</p>
+          <p className="hero__ctas">
+            <a className="btn btn--lg" href="#contacto" data-tipo="diagnostico" data-interes="diagnostico">{hero.primary}</a>
+            <a className="link-more" href="#necesidades">{hero.secondary}</a>
+          </p>
         </div>
       </div>
     </section>
