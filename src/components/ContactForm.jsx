@@ -74,6 +74,7 @@ export default function ContactForm({ form: t, interests, turnstileSitekey, priv
     }
   }
 
+  // pattern del teléfono: ( ) y - van escapados porque el navegador compila pattern con la bandera v.
   const L = t.labels;
   const P = t.placeholders;
   const field = (name, label, control, hint) => (
@@ -109,7 +110,7 @@ export default function ContactForm({ form: t, interests, turnstileSitekey, priv
       </div>
       <div className="form__row">
         {field('correo', L.correo, <input {...aria('correo')} type="email" inputMode="email" autoComplete="email" spellCheck={false} required maxLength={160} placeholder={P.correo} />)}
-        {field('telefono', L.telefono, <input {...aria('telefono')} type="tel" inputMode="tel" autoComplete="tel" maxLength={20} pattern="[0-9 +()\-]{7,20}" placeholder={P.telefono} />, L.optional)}
+        {field('telefono', L.telefono, <input {...aria('telefono')} type="tel" inputMode="tel" autoComplete="tel" maxLength={20} pattern="[0-9 +\(\)\-]{7,20}" placeholder={P.telefono} />, L.optional)}
       </div>
       {field('mensaje', L.mensaje, <textarea {...aria('mensaje')} rows={4} required minLength={10} maxLength={2000} placeholder={P.mensaje} />)}
       <label className="field field--check" data-invalid={errors.privacidad ? '' : undefined}>

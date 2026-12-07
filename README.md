@@ -5,7 +5,7 @@ Astro + Vite + React. El inicio usa lenguaje sencillo; cada producto tiene su p�
 ```
 src/
   content/site.js      ← TODO el texto del sitio (inicio, fichas técnicas, contacto)
-  pages/               ← una ruta por archivo: index, [producto] (/fortinet, /aruba, /nutanix, /veeam), aviso-de-privacidad
+  pages/               ← una ruta por archivo: index, [producto] (/fortinet, /sentinelone, /aruba, /nutanix, /veeam), aviso-de-privacidad, sitemap.xml, robots.txt
   layouts/Base.astro   ← <head>, tema, navegación y pie
   components/          ← Hero (escudo 3D), ProductStory (renders con scroll), Layers, ContactForm, Nav, Footer, Contact
   scripts/             ← lógica de animación (anime.js, three.js, secuencias de cuadros)
@@ -21,6 +21,7 @@ public/
 - `npm run dev`: desarrollo en http://localhost:4321
 - `npm run build`: genera `dist/` (eso es lo que se sube al servidor)
 - `npm run preview`: sirve `dist/`
+- `npm test`: pruebas de Playwright (`tests/`) en escritorio y celular; compila y levanta su propio servidor
 
 `?motion=1` fuerza las animaciones aunque el sistema pida movimiento reducido.
 
@@ -30,3 +31,4 @@ public/
 - Completar los `[datos entre corchetes]` del aviso de privacidad.
 - Compilar con `SITE_URL=https://dominio npm run build` para tener canonical, og:image e indexación (sin `SITE_URL` sale `noindex`).
 - Subir `contacto.local.php` a mano al servidor.
+- Compilar con `PUBLIC_CLARITY_ID=…` para activar Microsoft Clarity (con aviso de cookies). Sin él no se carga.

@@ -75,15 +75,15 @@ h1, h2, h3, p { margin: 0; }
 
 /* ═════════ NAVEGACIÓN: barra delgada y translúcida ═════════ */
 .nav { position: fixed; z-index: 50; inset: 0 0 auto; background: var(--nav); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--line); transition: background-color .4s; }
-.nav__bar { max-width: var(--max); height: 48px; margin: 0 auto; padding: 0 var(--pad); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.nav__bar { max-width: var(--max); height: 48px; margin: 0 auto; padding: 0 var(--pad); display: flex; align-items: center; justify-content: space-between; gap: 28px; }
 .nav__brand { display: inline-flex; align-items: center; gap: 7px; }
 .nav__brand span { font: 600 1.125rem/1 var(--font-word); letter-spacing: -.02em; }
 .nav__links { display: flex; gap: clamp(12px, 3vw, 36px); font-size: .8125rem; letter-spacing: -.01em; }
-.nav__links a { display: inline-block; padding: 12px 0; opacity: .82; transition: opacity .2s; }
+.nav__links a { display: inline-block; padding: 12px 0; opacity: .82; white-space: nowrap; transition: opacity .2s; }
 .nav__links a[aria-current="page"] { opacity: 1; font-weight: 600; }
 .nav__links a:hover { opacity: 1; }
 .nav__drop { position: relative; }
-.nav__drop-btn { display: inline-flex; align-items: center; gap: .35em; padding: 12px 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; opacity: .82; cursor: pointer; }
+.nav__drop-btn { white-space: nowrap; display: inline-flex; align-items: center; gap: .35em; padding: 12px 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; opacity: .82; cursor: pointer; }
 .nav__drop-btn:hover, .nav__drop.is-open .nav__drop-btn { opacity: 1; }
 .nav__drop-btn::after { content: ""; width: .4em; height: .4em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -.15em; transition: rotate .2s; }
 .nav__drop.is-open .nav__drop-btn::after { rotate: 225deg; translate: 0 .1em; }
