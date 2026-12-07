@@ -31,7 +31,6 @@ export const contact = {
   ],
   // Bloque aparte del contacto comercial.
   emergencias: { titulo: 'Emergencias 24/7', texto: 'Para incidentes graves, a cualquier hora:', valor: '', pendiente: true },
-  formEnabled: false, // true cuando contacto.php ya esté en el servidor
   turnstileSitekey: '',
 };
 

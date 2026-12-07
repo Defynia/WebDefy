@@ -41,9 +41,9 @@ Mientras falten razón social, domicilio o correo ARCO, el aviso se publica sin 
 - `SITE_URL` del dominio final: activa canonical, og:image, sitemap e indexación.
 - `PUBLIC_CLARITY_ID`: ID del proyecto de Microsoft Clarity. Sin él no se carga Clarity ni el aviso de cookies.
 - Turnstile: `contact.turnstileSitekey` (sitio) y `turnstile_secret` (en `contacto.local.php`).
-- `contact.formEnabled: true` cuando `contacto.php` ya esté en el servidor.
 - `contacto.local.php` en Hostinger con `mail_from` y `turnstile_secret` (no se sube al repositorio).
 
 ## Decisiones que el plan no define (tomadas para no detener el trabajo)
 
-- Se eligen aquí conforme aparezcan; cada una dice qué se hizo y cómo cambiarla.
+- **Formulario siempre activo.** Se quitó `formEnabled`: el formulario siempre envía a `contacto.php`. Mientras el servidor no esté configurado (sin Turnstile), `contacto.php` responde «El formulario todavía no está configurado. Escríbanos por correo.».
+- **Interés del formulario.** `contacto.php` valida el tipo de solicitud contra la lista fija y el interés solo por forma (texto de 2 a 80 caracteres), para no duplicar el catálogo de servicios y marcas.

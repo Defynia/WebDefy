@@ -26,7 +26,7 @@ public/
 
 ## Antes de publicar
 
-- Llenar `contact` en `src/content/site.js` (correo, teléfono, ciudad, `formEnabled`, `turnstileSitekey`).
+- Revisar `docs/seguimiento/PENDIENTES.md` (datos con `pendiente: true` en `src/content/site.js`, `turnstileSitekey`).
 - Completar los `[datos entre corchetes]` del aviso de privacidad.
 - Compilar con `SITE_URL=https://dominio npm run build` para tener canonical, og:image e indexación (sin `SITE_URL` sale `noindex`).
 - Subir `contacto.local.php` a mano al servidor.

@@ -1,4 +1,4 @@
-// Entradas de las secciones estáticas (títulos, tarjetas, pasos, «Hablemos.»). Solo con movimiento.
+// Entradas de las secciones estáticas (títulos, tarjetas, pasos, título de contacto). Solo con movimiento.
 import { animate, createDrawable, createTimeline, onScroll, splitText, stagger } from 'animejs';
 import { scrub } from './scroll.js';
 
@@ -30,9 +30,9 @@ export function reveals() {
 
   const title = document.querySelector('.contact__title');
   if (title) {
-    const { chars } = splitText(title, { chars: { wrap: 'clip', class: 'char' } });
+    const { words } = splitText(title, { words: { wrap: 'clip', class: 'word' } });
     createTimeline({ defaults: { ease: 'outExpo' }, autoplay: once(title, '95% top') })
       .add(title, { opacity: [0, 1], duration: 10 }, 0)
-      .add(chars, { y: ['110%', '0%'], duration: 1200, delay: stagger(50) }, 0);
+      .add(words, { y: ['110%', '0%'], duration: 1200, delay: stagger(70) }, 0);
   }
 }

@@ -1,33 +1,52 @@
 ---
 import ContactForm from './ContactForm.jsx';
-import { contact } from '../content/site.js';
+import { contact, contactSection as t, form, services, products, visible } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
-const digits = contact.phone.replace(/\D/g, '');
-const subject = encodeURIComponent('Solicitud de diagnóstico');
-const hasAside = contact.email || digits || contact.city;
+const digits = (v) => v.replace(/\D/g, '');
+const phones = contact.oficinas.filter((o) => visible(o.telefono));
+const redes = contact.redes.filter(visible);
+const subject = encodeURIComponent(t.emailSubject);
+// Opciones de «Solución o servicio de interés». El id es el que usan ?interes= y data-interes.
+const interests = [
+  { group: form.labels.servicesGroup, options: services.items.map((s) => ({ id: s.id, label: s.title })) },
+  { group: form.labels.brandsGroup, options: products.map((p) => ({ id: p.slug, label: p.brand })) },
+  { options: [{ id: 'otro', label: form.labels.other }] },
+];
 ---
 <section class="section section--alt contact" id="contacto" aria-labelledby="contact-title">
   <div class="wrap">
-    <h2 class="contact__title" id="contact-title">Hablemos.</h2>
-    <p class="section__lead" data-reveal>Agenda un diagnóstico sin costo. Un especialista te contacta en menos de un día hábil.</p>
+    <h2 class="contact__title" id="contact-title">{t.title}</h2>
+    <p class="section__lead" data-reveal>{t.text}</p>
     <div class="contact__grid">
       <div data-reveal>
-        <ContactForm client:visible enabled={contact.formEnabled} turnstileSitekey={contact.turnstileSitekey} privacyHref={url('aviso-de-privacidad/')} />
+        <ContactForm client:load form={form} interests={interests} turnstileSitekey={contact.turnstileSitekey} privacyHref={url('aviso-de-privacidad/')} />
       </div>
-      {hasAside && (
-        <div class="contact__aside" data-reveal>
-          <dl class="channels">
-            {contact.email && <div><dt>Correo</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>}
-            {digits && <div><dt>Teléfono</dt><dd><a href={`tel:+${digits}`}>{contact.phone}</a></dd></div>}
-            {contact.city && <div><dt>Ubicación</dt><dd>{contact.city}</dd></div>}
-          </dl>
-          <div class="contact__actions">
-            {contact.email && <a class="link-more" href={`mailto:${contact.email}?subject=${subject}`}>Escribir por correo</a>}
-            {digits && <a class="link-more" href={`https://wa.me/${digits}`} target="_blank" rel="noopener">Escribir por WhatsApp</a>}
-          </div>
+      <div class="contact__aside" data-reveal>
+        <dl class="channels">
+          <div><dt>{t.email}</dt><dd><a href={`mailto:${contact.email}`} data-evento="clic_correo">{contact.email}</a></dd></div>
+          <div><dt>{t.offices}</dt><dd>{contact.oficinas.map((o) => o.ciudad).join(' · ')}</dd></div>
+          {phones.map((o) => (
+            <div><dt>{t.phone}: {o.ciudad}</dt><dd><a href={`tel:+${digits(o.telefono.valor)}`} data-evento="clic_telefono">{o.telefono.valor}</a></dd></div>
+          ))}
+          {visible(contact.whatsapp) && (
+            <div><dt>{t.whatsapp}</dt><dd><a href={`https://wa.me/${digits(contact.whatsapp.valor)}`} target="_blank" rel="noopener" data-evento="clic_whatsapp">{contact.whatsapp.valor}</a></dd></div>
+          )}
+          {visible(contact.horario) && <div><dt>{t.hours}</dt><dd>{contact.horario.valor}</dd></div>}
+          {redes.length > 0 && (
+            <div><dt>{t.social}</dt><dd class="channels__social">{redes.map((r) => <a href={r.url} target="_blank" rel="noopener">{r.nombre}</a>)}</dd></div>
+          )}
+        </dl>
+        <div class="contact__actions">
+          <a class="link-more" href={`mailto:${contact.email}?subject=${subject}`} data-evento="clic_correo">{t.writeEmail}</a>
         </div>
-      )}
+        {visible(contact.emergencias) && (
+          <div class="emergency">
+            <h3 class="emergency__title">{contact.emergencias.titulo}</h3>
+            <p>{contact.emergencias.texto} <a href={`tel:+${digits(contact.emergencias.valor)}`} data-evento="clic_telefono">{contact.emergencias.valor}</a></p>
+          </div>
+        )}
+      </div>
     </div>
   </div>
 </section>
