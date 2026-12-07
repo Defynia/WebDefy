@@ -1,0 +1,49 @@
+# Pendientes
+
+Cada dato vive en `src/content/site.js` con `pendiente: true` y no se muestra mientras tenga esa marca.
+Para confirmarlo: llenar el valor y quitar `pendiente: true` (o ponerlo en `false`). Nada más.
+
+«Sin asignar» = el plan no dice quién lo confirma.
+
+## Datos de contenido (`src/content/site.js`)
+
+| Dato | Dónde | Quién lo confirma |
+|---|---|---|
+| Qué incluye el nivel Advance de servicios administrados | `services.items` → `administrados.niveles[0]` | Equipo DEFYNIA |
+| Qué incluye el nivel + de servicios administrados | `services.items` → `administrados.niveles[1]` | Equipo DEFYNIA |
+| Condiciones de la atención de emergencias 24/7 | `services.items` → `emergencias.condiciones` | Sin asignar |
+| Número de emergencias 24/7 (bloque aparte del contacto comercial) | `contact.emergencias` | Sin asignar |
+| Nombres, niveles y cantidad de certificaciones | `why.items` → `certificaciones.detalle` | Santiago |
+| Año del reconocimiento Best Seller de Fortinet | `why.items` → `bestSeller.anio` | Sin asignar |
+| Tiempos de respuesta del SLA | `why.items` → `sla.tiempos` | Sin asignar |
+| «10 años de experiencia» | `why.items` → `experiencia` | Raúl |
+| Teléfono de la oficina de Zapopan | `contact.oficinas[0].telefono` | Sin asignar |
+| Teléfono de la oficina de Ciudad de México | `contact.oficinas[1].telefono` | Sin asignar |
+| WhatsApp empresarial | `contact.whatsapp` | Sin asignar |
+| Horario de atención | `contact.horario` | Sin asignar |
+| Enlace a Facebook | `contact.redes[0]` | Sin asignar |
+| Enlace a Instagram | `contact.redes[1]` | Sin asignar |
+
+## Aviso de privacidad (`src/content/site.js` → `privacy`)
+
+| Dato | Quién lo confirma |
+|---|---|
+| Razón social | Equipo DEFYNIA |
+| Domicilio | Equipo DEFYNIA |
+| Correo para derechos ARCO | Equipo DEFYNIA |
+| Fecha de última actualización | Equipo DEFYNIA (al publicar) |
+| Nombre del proveedor de hospedaje y correo | Equipo DEFYNIA (al contratar Hostinger) |
+
+Mientras falten razón social, domicilio o correo ARCO, el aviso se publica sin esos datos: no se inventan.
+
+## Fuera de alcance de este plan (se conectan al publicar)
+
+- `SITE_URL` del dominio final: activa canonical, og:image, sitemap e indexación.
+- `PUBLIC_CLARITY_ID`: ID del proyecto de Microsoft Clarity. Sin él no se carga Clarity ni el aviso de cookies.
+- Turnstile: `contact.turnstileSitekey` (sitio) y `turnstile_secret` (en `contacto.local.php`).
+- `contact.formEnabled: true` cuando `contacto.php` ya esté en el servidor.
+- `contacto.local.php` en Hostinger con `mail_from` y `turnstile_secret` (no se sube al repositorio).
+
+## Decisiones que el plan no define (tomadas para no detener el trabajo)
+
+- Se eligen aquí conforme aparezcan; cada una dice qué se hizo y cómo cambiarla.

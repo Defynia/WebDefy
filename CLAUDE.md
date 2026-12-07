@@ -4,4 +4,4 @@
 - Todo el texto del sitio vive en `src/content/site.js`: el inicio usa lenguaje sencillo y la información técnica va en las páginas de producto.
 - La estructura es plana: carpetas de un solo nivel dentro de `src/`. No crees subcarpetas anidadas.
 - Sigue https://vercel.com/design/guidelines (accesibilidad, formularios, movimiento reducido, rendimiento).
-- Pendientes y contexto: `PLAN.md`.
+- Plan: `docs/PLAN.md`. Pendientes: `docs/seguimiento/PENDIENTES.md`.
