@@ -129,6 +129,13 @@ h1, h2, h3, p { margin: 0; }
 :root[data-theme="dark"] .hero__eyebrow { color: var(--link); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero__eyebrow { color: var(--link); } }
 
+.brands { padding-bottom: 0; }
+.logos { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 2.5rem; margin-top: clamp(2rem, 4vw, 3rem); padding: clamp(1.25rem, 3vw, 2rem) 0; border-block: 1px solid var(--line); font: 600 clamp(1.25rem, 2.4vw, 1.75rem)/1.2 var(--font-display); letter-spacing: -.01em; }
+.logos a { display: inline-block; padding: 6px 0; color: var(--fg-2); transition: color .2s; }
+.logos a:hover { color: var(--fg); }
+.logos__also { margin: 1rem 0 clamp(4rem, 8vw, 6rem); color: var(--fg-2); }
+.chapter--home .chapter__sub { font: 400 clamp(1.1rem, 1.6vw, 1.3125rem)/1.4 var(--font-display); letter-spacing: .004em; color: var(--fg); text-wrap: pretty; }
+
 /* ═════════ PRODUCTOS: texto a la izquierda, producto a la derecha; los textos cambian con la cámara ═════════ */
 .chapter { position: relative; height: 360vh; }
 .chapter--alt { background: var(--bg-alt); }
@@ -150,7 +157,7 @@ h1, h2, h3, p { margin: 0; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .captions { position: absolute; z-index: 2; left: var(--pad); bottom: 16vh; width: min(24rem, 30%); display: grid; }
 .captions li { grid-area: 1 / 1; align-self: end; }
-.captions h3 { font: 600 clamp(1.5rem, 2.4vw, 2rem)/1.12 var(--font-display); letter-spacing: .004em; text-wrap: balance; }
+.captions :is(h3, h4) { font: 600 clamp(1.5rem, 2.4vw, 2rem)/1.12 var(--font-display); letter-spacing: .004em; text-wrap: balance; }
 .captions p { margin-top: .6rem; color: var(--fg-2); text-wrap: pretty; }
 .js-anim .captions li { opacity: 0; translate: 0 16px; transition: opacity .5s var(--ease), translate .6s var(--ease); }
 .js-anim .captions li.is-on { opacity: 1; translate: 0 0; }
@@ -340,6 +347,15 @@ h1, h2, h3, p { margin: 0; }
 .dg-rails path { fill: none; stroke: var(--line); stroke-width: 2; }
 .dg-path { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linecap: round; }
 .dg-path--ok { stroke: var(--ok); }
+.dg-path--bad { stroke: var(--error); }
+.dg-icon--bad { stroke: var(--error); }
+.dg-packets .dg-bad { fill: var(--error); }
+.dg-shield { fill: var(--brand); transform-box: fill-box; transform-origin: center; }
+.dg-ring { fill: none; stroke: var(--error); stroke-width: 1.5; stroke-dasharray: 6 6; }
+.dg-x { transform-box: fill-box; transform-origin: center; }
+.dg-x circle { fill: var(--error); }
+.dg-x path { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
+.dg-label--bad { color: var(--error); font-weight: 600; }
 .dg-node > rect { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
 .dg-icon { fill: none; stroke: var(--fg-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dg-led { fill: var(--brand); stroke: none; }

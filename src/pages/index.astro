@@ -68,12 +68,20 @@ const needLink = (l) => Array.isArray(l) ? { href: l[0], label: l[1] } : { href:
     </div>
   </section>
 
-  <div class="products" id="soluciones">
-    {products.filter((p) => p.home).map((p, i) => (
-      <ProductStory client:idle product={p} variant="home" alt={i % 2 === 1}
-        links={[{ href: url(p.slug + '/'), label: 'Ver ficha técnica' }, { href: '#contacto', label: 'Cotizar' }]} />
+  <section class="section brands" id="marcas" aria-labelledby="brands-title">
+    <div class="wrap">
+      <h2 class="section__title" id="brands-title">{brandsIntro.title}</h2>
+      <p class="section__lead" data-reveal>{brandsIntro.text}</p>
+      <ul class="logos" translate="no" data-reveal>
+        {products.map((p) => <li><a href={`#${p.slug}`}>{p.brand}</a></li>)}
+      </ul>
+      <p class="logos__also" data-reveal>{brandsIntro.also}</p>
+    </div>
+    {products.map((p, i) => (
+      <ProductStory client:idle product={p} variant="home" level={3} alt={i % 2 === 0}
+        links={[{ href: url(p.slug + '/'), label: brandsIntro.more(p.brand) }]} />
     ))}
-  </div>
+  </section>
 
   <Contact />
 </Base>

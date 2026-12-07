@@ -1,4 +1,4 @@
-// Capas de software que se dibujan sobre el render (solo en las páginas técnicas) y el diagrama de Veeam.
+// Capas de software que se dibujan sobre el render (solo en las páginas técnicas) y los diagramas de Veeam y SentinelOne.
 // Las anima src/scripts/layers.js según data-layer.
 
 const Line = () => (
@@ -36,7 +36,7 @@ function Prism() {
       <p className="layer__title" translate="no">Prism</p>
       <div className="pr-nodes"><span>Nodo 1</span><span>Nodo 2</span><span>Nodo 3</span><span>Nodo 4</span></div>
       <div className="pr-store"><i /><i /><i /><i /></div>
-      <p className="pr-cap"><b data-scramble="0.8">1 clúster</b> · almacenamiento compartido entre los 4 nodos</p>
+      <p className="pr-cap"><b data-scramble="0.8">1 clúster</b> · almacenamiento compartido entre los nodos</p>
     </div>
   );
 }
@@ -45,7 +45,7 @@ export const LAYERS = { clearpass: ClearPass, central: Central, prism: Prism };
 
 const label = (x, y) => ({ '--x': x, '--y': y });
 
-export function VeeamDiagram() {
+function VeeamDiagram() {
   return (
     <div className="stage stage--diagram" aria-hidden="true" data-layer="veeam">
       <div className="diagram-area">
@@ -99,3 +99,67 @@ export function VeeamDiagram() {
     </div>
   );
 }
+
+// SentinelOne: el agente en el equipo detiene un ataque, regresa el equipo a su estado anterior y bloquea una cuenta robada.
+function SentinelDiagram() {
+  return (
+    <div className="stage stage--diagram" aria-hidden="true" data-layer="sentinelone">
+      <div className="diagram-area">
+        <div className="diagram">
+          <svg viewBox="0 0 640 440">
+            <g className="dg-rails">
+              <path d="M165 102C215 102 215 190 250 190" />
+              <path d="M380 210H500" />
+              <path d="M165 342H250" />
+            </g>
+            <g className="dg-flow">
+              <path className="dg-path dg-path--bad" d="M165 102C215 102 215 190 250 190" />
+              <path className="dg-path dg-path--ok" d="M380 210H500" />
+              <path className="dg-path dg-path--bad" d="M165 342H250" />
+            </g>
+            <rect className="dg-ring" x="250" y="140" width="140" height="140" rx="24" />
+            <g className="dg-node" data-node="threat">
+              <rect x="45" y="60" width="120" height="84" rx="16" />
+              <g className="dg-icon dg-icon--bad"><path d="M92 74H112L122 84V130H92Z" /><path d="M107 92V110" /><circle cx="107" cy="119" r="1.5" /></g>
+            </g>
+            <g className="dg-node" data-node="device">
+              <rect x="260" y="150" width="120" height="120" rx="16" />
+              <g className="dg-icon"><rect x="285" y="178" width="70" height="46" rx="4" /><path d="M275 236H365" /></g>
+              <path className="dg-shield" d="M320 186L332 190V198C332 206 326 211 320 213C314 211 308 206 308 198V190Z" />
+            </g>
+            <g className="dg-node" data-node="restore">
+              <rect x="500" y="168" width="120" height="84" rx="16" />
+              <g className="dg-icon"><path d="M545 214A16 16 0 1 0 549 200" /><path d="M541 194L549 200L542 207" /></g>
+            </g>
+            <g className="dg-node" data-node="login">
+              <rect x="45" y="300" width="120" height="84" rx="16" />
+              <g className="dg-icon dg-icon--bad"><circle cx="105" cy="330" r="9" /><path d="M87 364C87 352 95 345 105 345S123 352 123 364" /></g>
+            </g>
+            <g className="dg-node" data-node="account">
+              <rect x="260" y="300" width="120" height="84" rx="16" />
+              <g className="dg-icon dg-lock"><path className="dg-shackle" d="M309 342V332C309 326 314 321 320 321S331 326 331 332V342" /><rect x="302" y="342" width="36" height="28" rx="6" /></g>
+            </g>
+            <g className="dg-packets">
+              <circle className="dg-bad" r="4" /><circle className="dg-bad" r="4" /><circle className="dg-bad" r="4" />
+              <circle className="dg-ok" r="4" /><circle className="dg-ok" r="4" /><circle className="dg-ok" r="4" />
+              <circle className="dg-bad" r="4" /><circle className="dg-bad" r="4" /><circle className="dg-bad" r="4" />
+            </g>
+            <g className="dg-x"><circle cx="238" cy="190" r="12" /><path d="M233 185L243 195M243 185L233 195" /></g>
+            <g className="dg-x"><circle cx="238" cy="342" r="12" /><path d="M233 337L243 347M243 337L233 347" /></g>
+            <g className="dg-check">
+              <circle cx="612" cy="168" r="16" />
+              <path d="M604 168L610 174L620 163" />
+            </g>
+          </svg>
+          <span className="dg-label" style={label(105, 38)}>Ransomware</span>
+          <span className="dg-label" style={label(320, 120)}>Computadora protegida</span>
+          <span className="dg-label" style={label(560, 140)}>Estado anterior</span>
+          <span className="dg-label" style={label(105, 404)}>Acceso a deshoras</span>
+          <span className="dg-label dg-label--bad" style={label(320, 404)}>Cuenta bloqueada</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export const DIAGRAMS = { veeam: VeeamDiagram, sentinelone: SentinelDiagram };
