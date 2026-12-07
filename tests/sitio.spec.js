@@ -321,3 +321,80 @@ test('10b. Insignias por marca; sin imágenes no hay franja ni imágenes rotas',
     expect(broken, path).toEqual([]);
   }
 });
+
+// Capítulos con diagrama en filas (SentinelOne y Veeam), en el inicio y en su página.
+const ROWS = [['/', '#sentinelone'], ['/sentinelone/', '#sentinelone-detalle'], ['/', '#veeam'], ['/veeam/', '#veeam-detalle']];
+// Contraste WCAG de cada texto del capítulo contra el primer fondo opaco detrás de él.
+const contrasts = (sel) => (async (sel) => {
+  const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+  const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length && (c[3] ?? 1) > 0.5) return c; } return [255, 255, 255]; };
+  const out = [];
+  const walk = document.createTreeWalker(document.querySelector(sel), NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) {
+    const el = n.parentElement;
+    if (!n.textContent.trim() || !el.getClientRects().length) continue;
+    const [a, b] = [lum(rgb(getComputedStyle(el).color)), lum(bgOf(el))];
+    out.push({ text: n.textContent.trim().slice(0, 30), ratio: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100 });
+  }
+  return out;
+})(sel);
+
+for (const scheme of ['light', 'dark']) {
+  test.describe(`11. Diagrama en filas (${scheme})`, () => {
+    test.use({ colorScheme: scheme, reducedMotion: 'reduce' });
+
+    test('contraste de textos ≥ 4.5:1 y estado final con movimiento reducido', async ({ page }) => {
+      await rejectCookies(page);
+      for (const [path, sel] of ROWS) {
+        await page.goto(path);
+        const low = (await page.evaluate(contrasts, sel)).filter((x) => x.ratio < 4.5);
+        expect(low, `${path} ${sel}`).toEqual([]);
+        // Estado final sin animar: conectores completos, ✕, palomita, «cifrada» y candado a color.
+        const ops = await page.locator(`${sel} :is(.rs-card, .rs-x, .rs-check, .rs-status, .rs-enc, .rs-icon--on)`).evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
+        expect(ops.every((o) => o === '1')).toBe(true);
+        const draws = await page.locator(`${sel} .rs-link i`).evaluateAll((els) => els.map((e) => getComputedStyle(e).scale));
+        expect(draws.every((s) => s === '1' || s === 'none' || s === '1 1')).toBe(true);
+      }
+    });
+  });
+}
+
+test('11b. SentinelOne: orden del texto, botón al final, diagrama accesible y sin desbordes', async ({ page, isMobile }) => {
+  await rejectCookies(page);
+  const s1 = site.products.find((p) => p.slug === 'sentinelone');
+  await page.goto('/');
+  const ch = page.locator('#sentinelone');
+  await expect(ch.locator('.rs__title')).toHaveText('SentinelOne');
+  await expect(ch.locator('.rs__que')).toHaveText(s1.que);
+  await expect(ch.locator('.rs__list li')).toHaveText(s1.paraLista);
+  const ejemplo = ch.locator('.rs__text--2 p').first();
+  await expect(ejemplo).toHaveText(s1.ejemplo);
+  // El ejemplo va en el color del texto principal y el botón va después del ejemplo.
+  expect(await ejemplo.evaluate((e) => getComputedStyle(e).color)).toBe(await ch.locator('.rs__que').evaluate((e) => getComputedStyle(e).color));
+  const btn = ch.locator('.rs__text--2 a.btn');
+  await expect(btn).toHaveText(site.brandsIntro.more('SentinelOne'));
+  expect((await btn.boundingBox()).y).toBeGreaterThan((await ejemplo.boundingBox()).y);
+  // Un solo diagrama con role="img" que describe las dos secuencias; íconos decorativos ocultos.
+  const dg = ch.locator('.rs__diagram');
+  await expect(dg).toHaveAttribute('role', 'img');
+  await expect(dg).toHaveAttribute('aria-label', s1.diagrama.label);
+  expect(await ch.locator('.rs-icon, .rs-enc, .rs-check').evaluateAll((els) => els.every((e) => e.getAttribute('aria-hidden') === 'true'))).toBe(true);
+  // Fila 1 a la altura de «Para qué sirve» y fila 2 a la de «Un ejemplo» (escritorio); en celular, debajo de su texto.
+  const [t1, t2, r1, r2] = await Promise.all(['.rs__text--1', '.rs__text--2', '.rs-row--1', '.rs-row--2'].map((s) => ch.locator(s).boundingBox()));
+  if (isMobile) {
+    expect(r1.y).toBeGreaterThan(t1.y + t1.height - 1);
+    expect(r2.y).toBeGreaterThan(t2.y + t2.height - 1);
+  } else {
+    expect(Math.abs((r1.y + r1.height / 2) - (t1.y + t1.height / 2))).toBeLessThan(40);
+    expect(Math.abs((r2.y + r2.height / 2) - (t2.y + t2.height / 2))).toBeLessThan(40);
+    // Tarjetas del mismo tamaño en las dos filas.
+    const sizes = await ch.locator('.rs-card').evaluateAll((els) => els.map((e) => `${Math.round(e.offsetWidth)}x${Math.round(e.offsetHeight)}`));
+    expect(new Set(sizes).size).toBe(1);
+  }
+  // Sin desbordes horizontales.
+  for (const path of ['/', '/sentinelone/', '/veeam/']) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+});

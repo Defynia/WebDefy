@@ -4,14 +4,14 @@ import { scrub, track } from '../scripts/scroll.js';
 import { SequenceStage } from '../scripts/sequence.js';
 import { buildLayers } from '../scripts/layers.js';
 import { reducedMotion, useMedia } from '../scripts/media.js';
-import { LAYERS, DIAGRAMS } from './Layers.jsx';
+import { LAYERS } from './Layers.jsx';
 import { brandPage } from '../content/site.js';
 import { clarityEvent } from '../scripts/clarity.js';
 
 // Inicio: dos textos (para qué sirve y un ejemplo) en dos ventanas del recorrido.
 const HOME_STEPS = [[0.08, 0.46], [0.54, 0.94]];
 
-// Un capítulo de marca: render de Blender (o un diagrama) ligado al scroll, con textos que cambian con la cámara.
+// Un capítulo de marca: render de Blender ligado al scroll (SentinelOne y Veeam usan RowsStory.jsx), con textos que cambian con la cámara.
 // variant="home": capa general en lenguaje llano (se llama, qué hace, para qué sirve, ejemplo).
 // variant="tech": datos técnicos, capas de software y nota al pie.
 export default function ProductStory({ product, variant, alt = false, links = [], level = 2 }) {
@@ -25,7 +25,6 @@ export default function ProductStory({ product, variant, alt = false, links = []
   const Title = `h${level}`;
   const Cap = `h${level + 1}`;
   const layers = home ? [] : s.layers;
-  const Diagram = DIAGRAMS[product.diagram];
   const id = home ? product.slug : `${product.slug}-detalle`;
 
   useEffect(() => {
@@ -91,7 +90,7 @@ export default function ProductStory({ product, variant, alt = false, links = []
             {links.map(({ href, label }) => <a className="link-more" href={href} key={href}>{label}</a>)}
           </p>
         </header>
-        {Diagram ? <Diagram /> : <div className="stage" aria-hidden="true" />}
+        <div className="stage" aria-hidden="true" />
         {layers.map((name) => { const Layer = LAYERS[name]; return <Layer key={name} />; })}
         <ol className="captions">
           {s.captions.map(([h, p]) => <li key={h}><Cap>{h}</Cap><p>{p}</p></li>)}

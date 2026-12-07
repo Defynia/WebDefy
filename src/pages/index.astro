@@ -3,6 +3,7 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.jsx';
 import ProductStory from '../components/ProductStory.jsx';
+import RowsStory from '../components/RowsStory.jsx';
 import Contact from '../components/Contact.astro';
 import Certs from '../components/Certs.astro';
 import { seo, hero, about, needs, services, brandsIntro, products, why, visible } from '../content/site.js';
@@ -80,7 +81,10 @@ const needLink = (l) => Array.isArray(l) ? { href: l[0], label: l[1] } : { href:
       </ul>
       <p class="logos__also" data-reveal>{brandsIntro.also}</p>
     </div>
-    {products.map((p, i) => (
+    {products.map((p, i) => p.diagrama ? (
+      <RowsStory client:idle product={p} variant="home" level={3} alt={i % 2 === 0}
+        links={[{ href: url(p.slug + '/'), label: brandsIntro.more(p.brand) }]} />
+    ) : (
       <ProductStory client:idle product={p} variant="home" level={3} alt={i % 2 === 0}
         links={[{ href: url(p.slug + '/'), label: brandsIntro.more(p.brand) }]} />
     ))}

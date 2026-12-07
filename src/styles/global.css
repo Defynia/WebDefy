@@ -371,33 +371,6 @@ h1, h2, h3, p { margin: 0; }
 
 .chapter { --card: var(--tile); }
 .chapter--alt { --card: var(--tile-alt); }
-.stage--diagram::after { display: none; }
-.diagram-area { position: absolute; inset: 8% var(--pad) 12% 38%; container-type: size; display: grid; place-items: center; }
-.diagram { position: relative; width: min(100cqw, 100cqh * 640 / 440); aspect-ratio: 640 / 440; }
-.diagram svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.dg-rails path { fill: none; stroke: var(--line); stroke-width: 2; }
-.dg-path { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linecap: round; }
-.dg-path--ok { stroke: var(--ok); }
-.dg-path--bad { stroke: var(--error); }
-.dg-icon--bad { stroke: var(--error); }
-.dg-packets .dg-bad { fill: var(--error); }
-.dg-shield { fill: var(--brand); transform-box: fill-box; transform-origin: center; }
-.dg-ring { fill: none; stroke: var(--error); stroke-width: 1.5; stroke-dasharray: 6 6; }
-.dg-x { transform-box: fill-box; transform-origin: center; }
-.dg-x circle { fill: var(--error); }
-.dg-x path { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; }
-.dg-label--bad { color: var(--error); font-weight: 600; }
-.dg-node > rect { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
-.dg-icon { fill: none; stroke: var(--fg-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.dg-led { fill: var(--brand); stroke: none; }
-.dg-lock { stroke: var(--brand); }
-.dg-packets circle { fill: var(--brand); opacity: 0; }
-.dg-packets .dg-ok { fill: var(--ok); }
-.dg-check { transform-box: fill-box; transform-origin: center; }
-.dg-check circle { fill: var(--ok); }
-.dg-check path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.dg-label { position: absolute; left: calc(var(--x) / 640 * 100%); top: calc(var(--y) / 440 * 100%); translate: -50% -50%; font: 500 13px/1.2 var(--font); letter-spacing: -.01em; color: var(--fg-2); white-space: nowrap; }
-.dg-label--ok { color: var(--ok); font-weight: 600; }
 
 .layer { position: absolute; z-index: 2; right: var(--pad); bottom: 12vh; width: min(23rem, 34%); padding: 20px 22px; border-radius: var(--r-md); background: var(--plate); border: 1px solid var(--line); font-size: 14px; line-height: 1.3; }
 .js-anim .layer { opacity: 0; }
@@ -426,10 +399,8 @@ h1, h2, h3, p { margin: 0; }
 .pr-cap { margin-top: 12px; font-size: 13px; color: var(--fg-2); }
 .pr-cap b { font-weight: 600; color: var(--fg); }
 .reduce-motion .layer { display: none; }
-.reduce-motion .diagram-area { inset: 0; }
 
 @media (max-width: 833px) {
-  .diagram-area { inset: 0 var(--pad); }
   .layer { left: var(--pad); width: auto; bottom: calc(9vh + 6rem); padding: 16px 18px; }
   .stage { translate: 0 calc(var(--shrink, 0) * -6vh); scale: calc(1 - var(--shrink, 0) * .48); }
   .layer__title { margin-bottom: 10px; }
@@ -519,3 +490,67 @@ a, button, input, select, textarea, label { touch-action: manipulation; }
 }
 @media (max-width: 833px) { .cert img { width: 64px; height: 64px; } }
 
+
+/* ═════════ CAPÍTULO CON DIAGRAMA EN FILAS (SentinelOne, Veeam: RowsStory.jsx) ═════════ */
+/* Rojo = amenaza, morado = protegido, verde = recuperación. Textos con contraste ≥ 4.5:1 sobre su fondo. */
+.rs { --card: var(--tile); padding: clamp(5rem, 10vw, 8rem) var(--pad); background: var(--bg); }
+.rs--alt { --card: var(--tile-alt); background: var(--bg-alt); }
+.rs__grid { max-width: 1312px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: clamp(2.5rem, 5vw, 5rem); row-gap: clamp(2.5rem, 5vw, 4rem); }
+.rs__head { grid-area: 1 / 1; display: grid; gap: .75rem; }
+.rs__title { font: 600 clamp(2.5rem, 4.6vw, 4rem)/1.05 var(--font-display); letter-spacing: -.02em; }
+.rs__que { font: 400 clamp(1.1rem, 1.6vw, 1.3125rem)/1.4 var(--font-display); letter-spacing: .004em; text-wrap: pretty; }
+.rs__text { grid-column: 1; align-self: center; display: grid; align-content: center; gap: .6rem; color: var(--fg); }
+.rs__text--1 { grid-row: 2; }
+.rs__text--2 { grid-row: 3; position: relative; z-index: 1; }
+.rs__sub { margin: 0; font: 600 clamp(1.375rem, 2.2vw, 1.75rem)/1.15 var(--font-display); letter-spacing: .004em; }
+.rs__text p { text-wrap: pretty; }
+.rs__list { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.rs__list li { position: relative; padding-left: 1.1rem; text-wrap: pretty; }
+.rs__list li::before { content: ""; position: absolute; left: 0; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--link); }
+.rs__links { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin-top: .9rem; }
+.rs__note { grid-column: 1 / -1; font-size: .75rem; color: var(--fg-2); }
+/* El diagrama es un solo elemento (role="img") que se reparte en las filas del texto con subgrid. */
+.rs__diagram { grid-column: 2; grid-row: 2 / 4; display: grid; grid-template-rows: subgrid; pointer-events: none; }
+.rs-row { align-self: center; display: grid; grid-template-columns: 1fr 3.5rem 1fr 3.5rem 1fr; align-items: center; }
+.rs-row--1 { grid-row: 1; }
+.rs-row--2 { grid-row: 2; }
+.rs-card { position: relative; min-height: 10.5rem; height: 100%; display: flex; flex-direction: column; gap: .8rem; padding: 1.1rem 1.1rem 1.2rem; border-radius: var(--r-md); background: var(--card); border: 1px solid var(--line); }
+.rs-card__icon { position: relative; width: 2.5rem; height: 2.5rem; flex: none; }
+.rs-icon, .rs-enc { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--fg-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rs-card--bad .rs-icon { stroke: var(--error); }
+.rs-icon--on { stroke: var(--link); stroke-width: 2; }
+.rs-enc rect:first-child { fill: color-mix(in srgb, var(--error) 22%, transparent); stroke: var(--error); }
+.rs-enc path, .rs-enc rect + path + rect { stroke: var(--error); }
+.rs-card__body { display: grid; gap: .3rem; }
+.rs-card__title { font: 600 1rem/1.25 var(--font); letter-spacing: -.01em; color: var(--fg); }
+.rs-status { color: var(--error); }
+.rs-card__step { font-size: .8125rem; line-height: 1.35; color: var(--fg-2); }
+.rs-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .15rem; }
+.rs-chip { padding: .2rem .55rem; border-radius: var(--r-pill); border: 1px solid var(--line); font: 600 .75rem/1.3 var(--font); color: var(--fg); }
+.rs-check { position: absolute; top: -.7rem; right: -.7rem; width: 1.75rem; height: 1.75rem; transform-origin: center; }
+.rs-check circle { fill: var(--ok); }
+.rs-check path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+/* Conector: una línea recta con punta de flecha; --draw (0–1) la dibuja. */
+.rs-link { position: relative; height: 2px; margin: 0 .5rem; color: var(--link); }
+.rs-link--bad, .rs-link--block { color: var(--error); }
+.rs-link--ok { color: var(--ok); }
+.rs-link i { position: absolute; inset: 0; background: currentColor; border-radius: 1px; transform-origin: 0 50%; scale: var(--draw, 1) 1; }
+.rs-link::after { content: ""; position: absolute; right: -2px; top: 50%; translate: 0 -50%; border: 6px solid transparent; border-left: 8px solid currentColor; border-right: 0; opacity: clamp(0, (var(--draw, 1) - .85) * 7, 1); }
+.rs-x { position: absolute; left: 50%; top: 50%; width: 1.5rem; max-width: none; height: 1.5rem; translate: -50% -50%; transform-origin: center; }
+.rs-x circle { fill: var(--error); }
+.rs-x path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
+
+@media (max-width: 833px) {
+  .rs__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; row-gap: 1.75rem; }
+  .rs__text--1 { grid-row: 2; }
+  .rs__text--2 { grid-row: 4; margin-top: 1.25rem; }
+  /* El diagrama ocupa las filas 3 a 5: su fila 1 queda bajo «Para qué sirve» y su fila 2 bajo «Un ejemplo». */
+  .rs__diagram { grid-column: 1; grid-row: 3 / 6; }
+  .rs-row--2 { grid-row: 3; }
+  .rs-row { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
+  .rs-card { min-height: 5.75rem; flex-direction: row; align-items: center; gap: 1rem; padding: 1rem 1.1rem; }
+  .rs-link { justify-self: center; width: 2px; height: 2.75rem; margin: .4rem 0; }
+  .rs-link i { transform-origin: 50% 0; scale: 1 var(--draw, 1); }
+  .rs-link::after { right: auto; left: 50%; top: auto; bottom: -2px; translate: -50% 0; border: 6px solid transparent; border-top: 8px solid currentColor; border-bottom: 0; }
+  .rs-check { top: 50%; right: 1rem; translate: 0 -50%; }
+}

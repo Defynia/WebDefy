@@ -170,9 +170,31 @@ export const products = [
   {
     slug: 'sentinelone',
     brand: 'SentinelOne',
-    diagram: 'sentinelone',
     que: 'Protege computadoras, servidores, cuentas de usuario y nube con inteligencia artificial que trabaja en el propio equipo, incluso sin internet.',
     para: 'Detener virus y ransomware, regresar un equipo atacado a como estaba antes del ataque y detectar cuentas robadas.',
+    paraLista: ['Detiene virus y ransomware.', 'Regresa un equipo atacado a como estaba antes del ataque.', 'Detecta cuentas robadas y las bloquea.'],
+    // Diagrama del capítulo (RowsStory.jsx): la fila 1 va con «Para qué sirve» y la fila 2 con «Un ejemplo».
+    // links: color del conector entre tarjetas: bad = amenaza, ok = recuperación, brand = protegido, block = amenaza detenida (✕).
+    diagrama: {
+      label: 'Dos secuencias. Primera: llega un ransomware, SentinelOne detecta la computadora cifrada y el equipo vuelve a como estaba antes del ataque. Segunda: un acceso a deshoras, a las 23:00 y desde otro país, se detiene y la cuenta queda bloqueada.',
+      filas: [
+        {
+          cards: [
+            { icon: 'ransomware', title: 'Ransomware', step: 'Llega el ataque', tone: 'bad' },
+            { icon: 'laptop', title: 'Computadora', status: 'cifrada', step: 'SentinelOne lo detecta' },
+            { icon: 'restore', title: 'Estado anterior', step: 'El equipo vuelve a como estaba', check: true },
+          ],
+          links: ['bad', 'ok'],
+        },
+        {
+          cards: [
+            { icon: 'user', title: 'Acceso a deshoras', chips: ['23:00', 'Otro país'], tone: 'bad' },
+            { icon: 'lock', title: 'Cuenta bloqueada', lock: true },
+          ],
+          links: ['block'],
+        },
+      ],
+    },
     ejemplo: 'Alguien entra con la contraseña del contador a las once de la noche y desde otro país; la plataforma lo detecta y bloquea la cuenta.',
     usos: [
       'Empresas sin un equipo de seguridad dedicado.',
@@ -297,10 +319,29 @@ export const products = [
   {
     slug: 'veeam',
     brand: 'Veeam',
-    diagram: 'veeam',
     que: 'Respalda y recupera la información de su empresa: servidores, aplicaciones, correo y archivos.',
     para: 'Recuperar un archivo borrado, un servidor dañado o la operación completa después de un ataque.',
     ejemplo: 'Muchas empresas creen que Microsoft 365 respalda su correo y sus archivos. Nosotros los respaldamos aparte para que pueda recuperarlos.',
+    diagrama: {
+      label: 'Dos secuencias. Primera: desde la copia inmutable se recupera la información, con 0 errores. Segunda: los servidores y Microsoft 365 se respaldan en una copia local y en una copia externa.',
+      filas: [
+        {
+          cards: [
+            { icon: 'vault', title: 'Copia inmutable', lock: true },
+            { icon: 'server', title: 'Información recuperada', chips: ['0 errores'], check: true },
+          ],
+          links: ['ok'],
+        },
+        {
+          cards: [
+            { icon: 'server', title: 'Servidores y Microsoft 365' },
+            { icon: 'disk', title: 'Copia local' },
+            { icon: 'cloud', title: 'Copia externa' },
+          ],
+          links: ['brand', 'brand'],
+        },
+      ],
+    },
     usos: [
       'Empresas que respaldan, pero nunca han probado recuperar.',
       'Correo y archivos en Microsoft 365 sin un respaldo aparte.',

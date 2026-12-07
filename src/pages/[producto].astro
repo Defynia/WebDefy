@@ -3,6 +3,7 @@
 // Orden: qué hace y para qué sirve → ejemplos de uso → productos → render y ficha → cómo lo implementa DEFYNIA → asesoría.
 import Base from '../layouts/Base.astro';
 import ProductStory from '../components/ProductStory.jsx';
+import RowsStory from '../components/RowsStory.jsx';
 import Certs from '../components/Certs.astro';
 import { products, brandPage as t } from '../content/site.js';
 import { url } from '../scripts/url.js';
@@ -55,8 +56,13 @@ const ask = `${url()}?tipo=asesoria&interes=${p.slug}#contacto`;
     </div>
   </section>
 
-  <ProductStory client:load product={p} variant="tech" level={2} alt
-    links={[{ href: ask, label: t.cta(p.brand) }, { href: `${url()}#${p.slug}`, label: t.homeLink }]} />
+  {p.diagrama ? (
+    <RowsStory client:load product={p} variant="tech" level={2} alt
+      links={[{ href: ask, label: t.cta(p.brand) }, { href: `${url()}#${p.slug}`, label: t.homeLink }]} />
+  ) : (
+    <ProductStory client:load product={p} variant="tech" level={2} alt
+      links={[{ href: ask, label: t.cta(p.brand) }, { href: `${url()}#${p.slug}`, label: t.homeLink }]} />
+  )}
 
   <section class="section section--alt" id="ficha" aria-labelledby="specs-title">
     <div class="wrap">
