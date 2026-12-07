@@ -25,6 +25,11 @@ public/
 
 `?motion=1` fuerza las animaciones aunque el sistema pida movimiento reducido.
 
+## Vista previa
+
+Cada push a `main` publica una vista previa en https://defynia.github.io/WebDefy/ (`.github/workflows/pages.yml`).
+El formulario no envía ahí: GitHub Pages no ejecuta PHP. Requiere una vez: Settings → Pages → Source: «GitHub Actions».
+
 ## Antes de publicar
 
 - Revisar `docs/seguimiento/PENDIENTES.md` (datos con `pendiente: true` en `src/content/site.js`, `turnstileSitekey`).
