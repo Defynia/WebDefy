@@ -9,20 +9,20 @@ Para confirmarlo: llenar el valor y quitar `pendiente: true` (o ponerlo en `fals
 
 | Dato | Dónde | Quién lo confirma |
 |---|---|---|
-| Qué incluye el nivel Advance de servicios administrados | `services.items` → `administrados.niveles[0]` | Equipo DEFYNIA |
-| Qué incluye el nivel + de servicios administrados | `services.items` → `administrados.niveles[1]` | Equipo DEFYNIA |
-| Condiciones de la atención de emergencias 24/7 | `services.items` → `emergencias.condiciones` | Sin asignar |
+| Qué incluye el nivel Advance de servicios administrados | `services.items` (id `administrados`) → `niveles[0]` | Equipo DEFYNIA |
+| Qué incluye el nivel + de servicios administrados | `services.items` (id `administrados`) → `niveles[1]` | Equipo DEFYNIA |
+| Condiciones de la atención de emergencias 24/7 | `services.items` (id `emergencias`) → `condiciones` | Sin asignar |
 | Número de emergencias 24/7 (bloque aparte del contacto comercial) | `contact.emergencias` | Sin asignar |
-| Nombres, niveles y cantidad de certificaciones | `why.items` → `certificaciones.detalle` | Santiago |
-| Año del reconocimiento Best Seller de Fortinet | `why.items` → `bestSeller.anio` | Sin asignar |
-| Tiempos de respuesta del SLA | `why.items` → `sla.tiempos` | Sin asignar |
-| «10 años de experiencia» | `why.items` → `experiencia` | Raúl |
+| Nombres, niveles y cantidad de certificaciones | `why.items[0].dato` | Santiago |
+| Año del reconocimiento Best Seller de Fortinet | `why.items[1].dato` | Sin asignar |
+| Tiempos de respuesta del SLA | `why.items[5].dato` | Sin asignar |
+| «10 años de experiencia» | `why.items[6]` | Raúl |
 | Teléfono de la oficina de Zapopan | `contact.oficinas[0].telefono` | Sin asignar |
 | Teléfono de la oficina de Ciudad de México | `contact.oficinas[1].telefono` | Sin asignar |
 | WhatsApp empresarial | `contact.whatsapp` | Sin asignar |
 | Horario de atención | `contact.horario` | Sin asignar |
-| Enlace a Facebook | `contact.redes[0]` | Sin asignar |
-| Enlace a Instagram | `contact.redes[1]` | Sin asignar |
+| Enlace a Facebook | `contact.redes[0].url` | Sin asignar |
+| Enlace a Instagram | `contact.redes[1].url` | Sin asignar |
 
 ## Aviso de privacidad (`src/content/site.js` → `privacy`)
 
