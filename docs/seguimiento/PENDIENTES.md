@@ -22,20 +22,6 @@ Para confirmarlo: llenar el valor y quitar `pendiente: true` (o ponerlo en `fals
 | Enlace a Facebook | `contact.redes[0].url` | Sin asignar |
 | Enlace a Instagram | `contact.redes[1].url` | Sin asignar |
 
-## Imágenes de las insignias de certificaciones (`public/certificaciones/`)
-
-Las descarga Santiago de su perfil de Credly: PNG o WebP de al menos 300 px de ancho, con fondo transparente si es posible,
-con el nombre de archivo exacto. Mientras falte una, esa insignia no se muestra; mientras falten todas, no se muestra la franja.
-
-| Insignia | Archivo |
-|---|---|
-| Fortinet Certified Professional – Secure Networking | `fcp-secure-networking.png` |
-| Fortinet NSE 5 Certified in Secure Networking | `nse5-secure-networking.png` |
-| HPE Advanced Product Certified – HPE Aruba Networking ClearPass | `hpe-clearpass.png` |
-| Nutanix Certified Professional – Multicloud Infrastructure 6 | `ncp-mci-6.png` |
-| Nutanix Certified Systems Engineer – Core | `ncse-core.png` |
-| Nutanix Sizing Professional | `nutanix-sizing-professional.png` |
-
 ## Aviso de privacidad (`src/content/site.js` → `privacy`)
 
 | Dato | Quién lo confirma |
