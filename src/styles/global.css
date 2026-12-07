@@ -188,13 +188,26 @@ h1, h2, h3, p { margin: 0; }
 
 .steps__line { display: block; width: 100%; height: 8px; margin-top: clamp(2.5rem, 5vw, 4rem); overflow: visible; }
 .steps__line path { fill: none; stroke: var(--brand); stroke-width: 2; stroke-linecap: round; }
-.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); margin-top: 1.5rem; }
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); margin-top: 1.5rem; }
 .steps__n { display: block; font: 600 clamp(2.5rem, 4vw, 3.5rem)/1 var(--font-display); letter-spacing: -.02em; color: var(--brand); }
-.steps h3 { margin-top: .9rem; font: 600 1.3125rem/1.2 var(--font-display); letter-spacing: .011em; }
+.steps h4 { margin-top: .9rem; font: 600 1.1875rem/1.2 var(--font-display); letter-spacing: .011em; text-wrap: balance; }
+.steps__label { font-weight: 600; color: var(--fg); }
 .steps p { margin-top: .4rem; color: var(--fg-2); }
 
 .bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: clamp(2.5rem, 5vw, 4rem); }
 .tile--wide { grid-column: span 2; }
+.tile--full { grid-column: 1 / -1; }
+.tile__label { font-weight: 600; color: var(--fg); }
+.tile--accent .tile__label { color: #fff; }
+.tile__note { padding-left: .75rem; border-left: 2px solid var(--line); font-size: .875rem; color: var(--fg-2); text-wrap: pretty; }
+.need__links { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; margin-top: auto; padding-top: .6rem; }
+.need__links .link-more { margin-top: 0; padding: 6px 0; }
+.levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin-top: .4rem; }
+.levels dt { font-weight: 600; }
+.levels dd { color: rgba(255, 255, 255, .82); }
+.section__lead--wide { max-width: 46rem; }
+.section__subtitle { margin-top: clamp(3rem, 6vw, 4.5rem); font: 600 clamp(1.5rem, 2.6vw, 2rem)/1.15 var(--font-display); letter-spacing: .004em; }
+.section__foot { margin-top: clamp(2rem, 4vw, 3rem); max-width: 44rem; color: var(--fg-2); text-wrap: pretty; }
 
 /* ═════════ CONTACTO ═════════ */
 .contact__title { font: 600 clamp(4rem, 12vw, 9rem)/.95 var(--font-display); letter-spacing: -.03em; }

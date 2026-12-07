@@ -1,82 +1,79 @@
 ---
-// Inicio: lenguaje sencillo. Los datos técnicos viven en cada página de producto ([producto].astro).
+// Inicio: lenguaje sencillo, para personas no técnicas. Lo técnico vive en cada página de marca ([producto].astro).
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.jsx';
 import ProductStory from '../components/ProductStory.jsx';
 import Contact from '../components/Contact.astro';
-import { hero, products, extras, services, process, why } from '../content/site.js';
+import { seo, hero, about, needs, services, brandsIntro, products, why, visible } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
-const brands = products.map((p) => ({ slug: p.slug, label: p.short ?? p.brand }));
+const brandOf = Object.fromEntries(products.map((p) => [p.slug, p]));
+const needLink = (l) => Array.isArray(l) ? { href: l[0], label: l[1] } : { href: url(l + '/'), label: brandOf[l].brand };
 ---
-<Base
-  title="defynia — Diseñamos, instalamos y operamos la tecnología de tu empresa"
-  description="defynia diseña, instala y opera la red, los equipos y los datos de tu empresa con Fortinet, HPE Aruba Networking, Nutanix y Veeam. Para gobierno, finanzas, industria y retail.">
+<Base title={seo.home.title} description={seo.home.description}>
 
-  <Hero client:load hero={hero} brands={brands} />
+  <Hero client:load hero={hero} />
 
-  <div class="products" id="soluciones">
-    {products.map((p, i) => (
-      <ProductStory client:idle product={p} variant="home" alt={i % 2 === 1}
-        links={[{ href: url(p.slug + '/'), label: 'Ver ficha técnica' }, { href: '#contacto', label: 'Cotizar' }]} />
-    ))}
-  </div>
-
-  <section class="section section--alt" id="tambien" aria-labelledby="more-title">
+  <section class="section" id="que-hacemos" aria-labelledby="about-title">
     <div class="wrap">
-      <h2 class="section__title" id="more-title">{extras.title}</h2>
-      <div class="tiles tiles--2">
-        {extras.tiles.map((t) => (
-          <article class="tile">
-            <div class={`tile__icon tile__icon--${t.icon}`} aria-hidden="true">{t.icon === 'pulse' ? <><span /><span /><span /></> : <span />}</div>
-            <h3 class="tile__title">{t.title}</h3>
-            <p class="tile__lead">{t.lead}</p>
-            <p class="tile__text">{t.text}</p>
+      <h2 class="section__title" id="about-title">{about.title}</h2>
+      <p class="section__lead section__lead--wide" data-reveal>{about.text}</p>
+      <h3 class="section__subtitle" data-reveal>{about.stepsTitle}</h3>
+      <svg class="steps__line" viewBox="0 0 1000 8" preserveAspectRatio="none" aria-hidden="true"><path d="M4 4H996" vector-effect="non-scaling-stroke" /></svg>
+      <ol class="steps">
+        {about.steps.map(([title, gets], i) => (
+          <li><span class="steps__n">{i + 1}</span><h4>{title}</h4><p><span class="steps__label">{about.stepsLabel}</span> {gets}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="necesidades" aria-labelledby="needs-title">
+    <div class="wrap">
+      <h2 class="section__title" id="needs-title">{needs.title}</h2>
+      <div class="tiles tiles--3">
+        {needs.items.map((n) => (
+          <article class="tile need">
+            <h3 class="tile__title">«{n.quote}»</h3>
+            <p class="tile__text"><span class="tile__label">{needs.helpLabel}:</span> {n.help}</p>
+            <p class="need__links">{n.links.map(needLink).map(({ href, label }) => <a class="link-more" href={href} translate="no">{label}</a>)}</p>
           </article>
         ))}
       </div>
+      <p class="section__foot" data-reveal>{needs.foot}</p>
     </div>
   </section>
 
   <section class="section" id="servicios" aria-labelledby="services-title">
     <div class="wrap">
       <h2 class="section__title" id="services-title">{services.title}</h2>
-      <p class="section__lead" data-reveal>{services.lead}</p>
-      <div class="tiles tiles--3">
-        {services.tiles.map(([title, text]) => (
-          <article class="tile"><h3 class="tile__title">{title}</h3><p class="tile__text">{text}</p></article>
-        ))}
-        <article class="tile tile--accent">
-          <h3 class="tile__title">{services.accent[0]}</h3>
-          <p class="tile__text">{services.accent[1]}</p>
-          <a class="link-more" href="#contacto">Solicitarlo</a>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--alt" id="proceso" aria-labelledby="process-title">
-    <div class="wrap">
-      <h2 class="section__title" id="process-title">{process.title}</h2>
-      <svg class="steps__line" viewBox="0 0 1000 8" preserveAspectRatio="none" aria-hidden="true"><path d="M4 4H996" vector-effect="non-scaling-stroke" /></svg>
-      <ol class="steps">
-        {process.steps.map(([title, text], i) => (
-          <li data-reveal><span class="steps__n">{i + 1}</span><h3>{title}</h3><p>{text}</p></li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <section class="section" id="por-que" aria-labelledby="why-title">
-    <div class="wrap">
-      <h2 class="section__title" id="why-title">{why.title}</h2>
-      <div class="bento">
-        {why.tiles.map(([title, text, wide]) => (
-          <article class={wide ? 'tile tile--wide' : 'tile'}><h3 class="tile__title">{title}</h3><p class="tile__text">{text}</p></article>
+      <div class="tiles tiles--3 services">
+        {services.items.map((s) => (
+          <article class={s.featured ? 'tile tile--accent tile--full' : 'tile'} id={`servicio-${s.id}`}>
+            <h3 class="tile__title">{s.title}</h3>
+            <p class="tile__text">{s.text}</p>
+            {s.niveles?.some(visible) && (
+              <dl class="levels">
+                {s.niveles.filter(visible).map((n) => <div><dt>{n.nombre}</dt><dd>{n.incluye}</dd></div>)}
+              </dl>
+            )}
+            {visible(s.condiciones) && <p class="tile__text">{s.condiciones.valor}</p>}
+            {s.note && <p class="tile__note">{s.note}</p>}
+            <a class="link-more" href="#contacto" data-interes={s.id} data-tipo={s.id === 'diagnostico' ? 'diagnostico' : undefined}>
+              {services.cta}<span class="sr-only">: {s.title}</span>
+            </a>
+          </article>
         ))}
       </div>
     </div>
   </section>
+
+  <div class="products" id="soluciones">
+    {products.filter((p) => p.home).map((p, i) => (
+      <ProductStory client:idle product={p} variant="home" alt={i % 2 === 1}
+        links={[{ href: url(p.slug + '/'), label: 'Ver ficha técnica' }, { href: '#contacto', label: 'Cotizar' }]} />
+    ))}
+  </div>
 
   <Contact />
 </Base>
