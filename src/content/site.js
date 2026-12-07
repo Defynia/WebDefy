@@ -454,7 +454,7 @@ export const footer = {
   trademarks: 'Fortinet, FortiGate, SentinelOne, HPE Aruba Networking, Nutanix, Veeam, Microsoft, Lenovo, HPE y Object First son marcas de sus respectivos dueños.',
 };
 
-// Aviso de privacidad. Los datos con `pendiente: true` no se publican (no se inventan).
+// Aviso de privacidad. Los datos con `pendiente: true` no se publican (no se inventan); su frase se omite.
 export const privacy = {
   title: 'Aviso de privacidad',
   updatedLabel: 'Última actualización:',
@@ -463,5 +463,58 @@ export const privacy = {
   domicilio: { valor: '', pendiente: true },
   correoArco: { valor: '', pendiente: true },
   hosting: { valor: '', pendiente: true },
+  responsable: {
+    title: 'Quién es responsable de sus datos',
+    // Con razón social y domicilio confirmados: «{razón social} ("DEFYNIA"), con domicilio en {domicilio}, es responsable…».
+    text: (rs, dom) => `${rs ? `${rs} («DEFYNIA»)` : 'DEFYNIA'}${dom ? `, con domicilio en ${dom},` : ''} es responsable del tratamiento de los datos personales que usted nos comparte por este sitio, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.`,
+  },
+  sections: [
+    {
+      title: 'Qué datos recabamos',
+      items: [
+        ['Por el formulario de contacto:', 'tipo de solicitud, nombre completo, empresa, correo empresarial, teléfono (opcional), la solución o el servicio de su interés y la descripción que usted escriba.'],
+        ['Por seguridad:', 'una huella cifrada (hash) de su dirección IP para limitar los intentos de envío. No guardamos la IP en claro y la huella se borra en 24 horas.'],
+        ['Por Microsoft Clarity, solo si usted lo acepta:', 'cómo navega el sitio (clics, desplazamiento y páginas visitadas), de forma anónima.'],
+      ],
+      text: ['No le pedimos datos personales sensibles. Por favor no los incluya en su mensaje.'],
+    },
+    {
+      title: 'Para qué los usamos',
+      text: [
+        'Para responder su solicitud y darle seguimiento. Esta finalidad es necesaria para atenderle.',
+        'Los datos de Microsoft Clarity se usan solo para entender cómo se navega el sitio y mejorarlo.',
+        'No usamos sus datos para otros fines, no los vendemos y no los compartimos para publicidad.',
+      ],
+    },
+    {
+      title: 'Con quién se comparten',
+      text: ['Solo con proveedores que nos ayudan a operar el sitio y que tratan los datos por nuestra cuenta:'],
+      items: [
+        ['Proveedor de hospedaje y correo:', 'recibe el formulario y nos entrega el mensaje.'], // + nombre cuando privacy.hosting se confirme
+        ['Cloudflare Turnstile:', 'verifica que el envío lo hace una persona y no un programa automático.'],
+        ['Microsoft Clarity:', 'mide cómo se navega el sitio, solo si usted lo acepta.'],
+        ['Google Fonts:', 'sirve la tipografía del sitio y recibe su dirección IP al cargarla.'],
+      ],
+    },
+    {
+      title: 'Cookies y almacenamiento en su navegador',
+      text: [
+        'El sitio guarda en su navegador el tema que usted elige (claro u oscuro) y su respuesta al aviso de cookies.',
+        'Usamos Microsoft Clarity para entender cómo se navega el sitio, con mapas de calor y grabaciones de sesión anónimas. Clarity solo se activa si usted lo acepta en el aviso de cookies; si lo rechaza, no se carga.',
+        'Usted puede retirar su consentimiento cuando quiera desde «Preferencias de cookies», al pie de cada página. Al retirarlo, Clarity deja de medir y se borran sus cookies.',
+        'Cloudflare Turnstile puede usar cookies técnicas propias para la verificación.',
+      ],
+    },
+  ],
+  arco: {
+    title: 'Sus derechos (ARCO) y cómo revocar su consentimiento',
+    text: 'Usted puede pedir acceso a sus datos, corregirlos, cancelarlos u oponerse a su uso, y también revocar su consentimiento.',
+    // Solo con el correo ARCO confirmado:
+    how: (correo) => `Escríbanos a ${correo} con su nombre, el derecho que quiere ejercer y un medio para responderle. Le contestamos en un máximo de 20 días hábiles.`,
+  },
+  changes: {
+    title: 'Cambios a este aviso',
+    text: 'Si cambiamos este aviso, publicaremos la versión nueva en esta misma página con su fecha de actualización.',
+  },
   back: 'Volver al formulario',
 };

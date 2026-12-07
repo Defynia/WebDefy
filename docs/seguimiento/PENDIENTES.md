@@ -47,3 +47,6 @@ Mientras falten razón social, domicilio o correo ARCO, el aviso se publica sin 
 
 - **Formulario siempre activo.** Se quitó `formEnabled`: el formulario siempre envía a `contacto.php`. Mientras el servidor no esté configurado (sin Turnstile), `contacto.php` responde «El formulario todavía no está configurado. Escríbanos por correo.».
 - **Interés del formulario.** `contacto.php` valida el tipo de solicitud contra la lista fija y el interés solo por forma (texto de 2 a 80 caracteres), para no duplicar el catálogo de servicios y marcas.
+- **Clarity y consentimiento.** Sin `PUBLIC_CLARITY_ID` no se carga Clarity ni se muestra el aviso de cookies ni el enlace «Preferencias de cookies». Con el ID, Clarity se carga solo tras «Aceptar» y se le avisa con `clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' })` (el sitio no hace publicidad). Al retirar el consentimiento se llama `clarity('consent', false)`.
+- **Franja de logos en texto.** No hay archivos oficiales de logos en el repo; se muestran los nombres. Para usar logos, agregar los SVG que entregue cada fabricante.
+- **Sitemap y robots.** Se generan en la compilación; necesitan `SITE_URL` para llevar URLs (sin él, el sitemap sale vacío y el sitio con `noindex`).

@@ -6,6 +6,7 @@ import { buildLayers } from '../scripts/layers.js';
 import { reducedMotion, useMedia } from '../scripts/media.js';
 import { LAYERS, DIAGRAMS } from './Layers.jsx';
 import { brandPage } from '../content/site.js';
+import { clarityEvent } from '../scripts/clarity.js';
 
 // Inicio: dos textos (para qué sirve y un ejemplo) en dos ventanas del recorrido.
 const HOME_STEPS = [[0.08, 0.46], [0.54, 0.94]];
@@ -67,6 +68,14 @@ export default function ProductStory({ product, variant, alt = false, links = []
       }, { rootMargin: '60% 0px' });
       io.observe(chapter);
       offs.push(() => { io.disconnect(); state.view?.dispose(); });
+    }
+    if (home) {
+      // Clarity: qué marca interesa más (una vez por capítulo y visita).
+      const seen = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) { clarityEvent(`capitulo_${product.slug}`); seen.disconnect(); }
+      }, { rootMargin: '-50% 0px' }); // cuando el capítulo cruza la mitad de la pantalla
+      seen.observe(chapter);
+      offs.push(() => seen.disconnect());
     }
     return () => offs.forEach((off) => off());
   }, [mobile]);

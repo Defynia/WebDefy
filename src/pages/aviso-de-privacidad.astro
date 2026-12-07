@@ -1,46 +1,46 @@
 ---
 import Base from '../layouts/Base.astro';
 import { url } from '../scripts/url.js';
-// Los datos entre corchetes los debe completar defynia antes de publicar.
+import { seo, privacy as t, visible } from '../content/site.js';
+// Los datos legales pendientes (razón social, domicilio, correo ARCO…) se omiten hasta que se confirmen.
+const val = (d) => (visible(d) ? d.valor : '');
+const sections = t.sections.slice(0, 3);
+const cookies = t.sections[3];
 ---
-<Base title="Aviso de privacidad — defynia" description="Cómo trata defynia los datos personales que compartes en este sitio.">
+<Base title={seo.privacy.title} description={seo.privacy.description}>
   <div class="legal">
     <div class="wrap">
-      <h1 class="legal__title">Aviso de privacidad</h1>
-      <p class="legal__date">Última actualización: <span data-pendiente>[fecha de publicación]</span></p>
+      <h1 class="legal__title">{t.title}</h1>
+      {visible(t.updated) && <p class="legal__date">{t.updatedLabel} {t.updated.valor}</p>}
 
-      <h2>Quién es responsable de tus datos</h2>
-      <p><span data-pendiente>[Razón social]</span> (“defynia”), con domicilio en <span data-pendiente>[domicilio fiscal]</span>, es responsable del tratamiento de los datos personales que nos compartes por este sitio, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.</p>
+      <h2>{t.responsable.title}</h2>
+      <p>{t.responsable.text(val(t.razonSocial), val(t.domicilio))}</p>
 
-      <h2>Qué datos recabamos</h2>
-      <ul>
-        <li><strong>Por el formulario de contacto:</strong> nombre, empresa, correo de trabajo, teléfono (opcional), sector y el mensaje que escribas.</li>
-        <li><strong>Por seguridad:</strong> una huella cifrada (hash) de tu dirección IP para limitar los intentos de envío. No guardamos la IP en claro y la huella se borra en 24 horas.</li>
-      </ul>
-      <p>No te pedimos datos personales sensibles. Por favor no los incluyas en tu mensaje.</p>
+      {sections.map((s, i) => (
+        <>
+          <h2>{s.title}</h2>
+          {i !== 0 && s.text?.map((p) => <p>{p}</p>)}
+          {s.items && (
+            <ul>
+              {s.items.map(([k, v]) => (
+                <li><strong>{k}</strong> {v}{k.startsWith('Proveedor de hospedaje') && visible(t.hosting) && ` (${t.hosting.valor})`}</li>
+              ))}
+            </ul>
+          )}
+          {i === 0 && s.text?.map((p) => <p>{p}</p>)}
+        </>
+      ))}
 
-      <h2>Para qué los usamos</h2>
-      <p>Para responder tu solicitud, agendar el diagnóstico que pediste y darle seguimiento comercial a esa solicitud. Estas finalidades son necesarias para atenderte.</p>
-      <p>No usamos tus datos para otros fines, no los vendemos y no los compartimos para publicidad.</p>
+      <h2>{t.arco.title}</h2>
+      <p>{t.arco.text}{visible(t.correoArco) && ` ${t.arco.how(t.correoArco.valor)}`}</p>
 
-      <h2>Con quién se comparten</h2>
-      <p>Solo con proveedores que nos ayudan a operar el sitio, que tratan los datos por nuestra cuenta:</p>
-      <ul>
-        <li><strong>Proveedor de hospedaje y correo</strong> (<span data-pendiente>[nombre del proveedor]</span>): recibe el formulario y nos entrega el mensaje.</li>
-        <li><strong translate="no">Cloudflare Turnstile:</strong> verifica que el envío lo hace una persona y no un programa automático.</li>
-        <li><strong translate="no">Google Fonts:</strong> sirve la tipografía del sitio y recibe tu dirección IP al cargarla.</li>
-      </ul>
+      <h2>{cookies.title}</h2>
+      {cookies.text.map((p) => <p>{p}</p>)}
 
-      <h2>Tus derechos (ARCO) y cómo revocar tu consentimiento</h2>
-      <p>Puedes pedir acceso a tus datos, corregirlos, cancelarlos u oponerte a su uso, y también revocar tu consentimiento. Escríbenos a <span data-pendiente>[correo de privacidad]</span> con tu nombre, el derecho que quieres ejercer y un medio para responderte. Te contestamos en un máximo de 20 días hábiles.</p>
+      <h2>{t.changes.title}</h2>
+      <p>{t.changes.text}</p>
 
-      <h2>Cookies y almacenamiento en tu navegador</h2>
-      <p>El sitio guarda en tu navegador solo el tema que eliges (claro u oscuro). No usamos cookies de publicidad ni de analítica. Cloudflare Turnstile puede usar cookies técnicas propias para la verificación.</p>
-
-      <h2>Cambios a este aviso</h2>
-      <p>Si cambiamos este aviso, publicaremos la versión nueva en esta misma página con su fecha de actualización.</p>
-
-      <p class="legal__back"><a class="link-more" href={`${url()}#contacto`}>Volver al formulario</a></p>
+      <p class="legal__back"><a class="link-more" href={`${url()}#contacto`}>{t.back}</a></p>
     </div>
   </div>
 </Base>
