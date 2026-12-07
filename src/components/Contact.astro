@@ -1,0 +1,33 @@
+---
+import ContactForm from './ContactForm.jsx';
+import { contact } from '../content/site.js';
+import { url } from '../scripts/url.js';
+
+const digits = contact.phone.replace(/\D/g, '');
+const subject = encodeURIComponent('Solicitud de diagnóstico');
+const hasAside = contact.email || digits || contact.city;
+---
+<section class="section section--alt contact" id="contacto" aria-labelledby="contact-title">
+  <div class="wrap">
+    <h2 class="contact__title" id="contact-title">Hablemos.</h2>
+    <p class="section__lead" data-reveal>Agenda un diagnóstico sin costo. Un especialista te contacta en menos de un día hábil.</p>
+    <div class="contact__grid">
+      <div data-reveal>
+        <ContactForm client:visible enabled={contact.formEnabled} turnstileSitekey={contact.turnstileSitekey} privacyHref={url('aviso-de-privacidad/')} />
+      </div>
+      {hasAside && (
+        <div class="contact__aside" data-reveal>
+          <dl class="channels">
+            {contact.email && <div><dt>Correo</dt><dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd></div>}
+            {digits && <div><dt>Teléfono</dt><dd><a href={`tel:+${digits}`}>{contact.phone}</a></dd></div>}
+            {contact.city && <div><dt>Ubicación</dt><dd>{contact.city}</dd></div>}
+          </dl>
+          <div class="contact__actions">
+            {contact.email && <a class="link-more" href={`mailto:${contact.email}?subject=${subject}`}>Escribir por correo</a>}
+            {digits && <a class="link-more" href={`https://wa.me/${digits}`} target="_blank" rel="noopener">Escribir por WhatsApp</a>}
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</section>

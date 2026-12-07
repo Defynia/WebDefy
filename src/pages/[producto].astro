@@ -1,0 +1,43 @@
+---
+// Una página técnica por producto: /fortinet, /aruba, /nutanix, /veeam.
+import Base from '../layouts/Base.astro';
+import ProductStory from '../components/ProductStory.jsx';
+import { products } from '../content/site.js';
+import { url } from '../scripts/url.js';
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { producto: product.slug }, props: { product } }));
+}
+const { product } = Astro.props;
+const others = products.filter((p) => p !== product);
+const contact = `${url()}#contacto`;
+---
+<Base title={`${product.tech.title} — defynia`} description={product.tech.description} current={product.slug}>
+
+  <ProductStory client:load product={product} variant="tech" level={1}
+    links={[{ href: contact, label: 'Cotizar' }, { href: `${url()}#${product.slug}`, label: 'Explicación sencilla' }]} />
+
+  <section class="section section--alt" id="ficha" aria-labelledby="specs-title">
+    <div class="wrap">
+      <h2 class="section__title" id="specs-title">Ficha técnica.</h2>
+      <dl class="specs" data-reveal>
+        {product.specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      {product.tech.note && <p class="specs__note" data-reveal>{product.tech.note}</p>}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="next-title">
+    <div class="wrap">
+      <h2 class="section__title" id="next-title">¿Es para tu empresa?</h2>
+      <p class="section__lead" data-reveal>Revisamos tu operación sin costo y te decimos si te conviene, qué modelo y cuántos equipos.</p>
+      <p class="next__cta" data-reveal><a class="btn btn--lg" href={contact}>Pedir diagnóstico</a></p>
+      <nav class="others" aria-label="Otras soluciones" data-reveal>
+        <p class="others__lead">Otras soluciones</p>
+        <ul>
+          {others.map((p) => <li><a class="link-more" href={url(p.slug + '/')} translate="no">{p.tech.title}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </section>
+</Base>

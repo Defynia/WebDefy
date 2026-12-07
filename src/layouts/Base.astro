@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { url } from '../scripts/url.js';
+
+interface Props { title: string; description: string; current?: string }
+const { title, description, current = '' } = Astro.props;
+const site = Astro.site;
+const canonical = site ? new URL(Astro.url.pathname, site).href : null;
+---
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content={description}>
+{!site && <meta name="robots" content="noindex">}
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta property="og:site_name" content="defynia">
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+{canonical && <link rel="canonical" href={canonical}>}
+{canonical && <meta property="og:url" content={canonical}>}
+{site && <meta property="og:image" content={new URL(url('assets/og.jpg'), site).href}>}
+<meta name="twitter:card" content={site ? 'summary_large_image' : 'summary'}>
+<link rel="icon" type="image/svg+xml" href={url('assets/favicon.svg')}>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Inter: respaldo de SF Pro fuera de Apple. Outfit: solo el wordmark. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<script is:inline>
+  // Antes de pintar: tema elegido (o el del sistema) y si habrá animación.
+  try { var t = localStorage.getItem('defy-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  var dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#000000' : '#ffffff';
+  // ?motion=1 fuerza la experiencia completa aunque el sistema pida movimiento reducido (revisión/QA).
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]motion=1\b/.test(location.search)) {
+    document.documentElement.classList.add('reduce-motion');
+  } else {
+    document.documentElement.classList.add('js-anim');
+    // Si los scripts no arrancan en 4 s, se muestra todo sin animación.
+    setTimeout(function () { if (!window.__defyReady) document.documentElement.classList.remove('js-anim'); }, 4000);
+  }
+</script>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<Nav current={current} />
+<main id="contenido">
+  <slot />
+</main>
+<Footer />
+<script>
+  import { themeSwitch, navMenu } from '../scripts/nav.js';
+  import { reveals } from '../scripts/reveals.js';
+  window.__defyReady = true;
+  themeSwitch();
+  navMenu();
+  reveals();
+</script>
+</body>
+</html>
