@@ -1,43 +1,22 @@
+// Logo 3D del inicio: el escudo y, a su derecha, «defynia», igual que el logotipo (portafolio DEFYNIA).
+// Entrada al cargar con anime.js: se arman las piezas del escudo y después aparecen las letras, de izquierda a derecha.
 import * as THREE from 'three';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
-import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { animate } from 'animejs';
-import { HERO } from './hero.js';
 import { url as publicUrl } from './url.js';
 
-const { clamp, lerp } = THREE.MathUtils;
 const ss = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
 const outBack = (t) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
 
-
-const MARGIN = 0.07;
-const SHIELD_S = 0.01;
-const WORD_S = 0.0115;
+const SCALE = 0.01;
+const GAP = 0.35;          // espacio entre escudo y letras, en alturas del escudo (como en el logotipo)
+const FIT = [0.92, 0.6];   // ancho y alto máximos del logo dentro de .hero__stage
 const EXTRUDE = { depth: 0.42, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.03, bevelSegments: 6, curveSegments: 1 };
-const GROUPS = [
-  { letters: ['d', 'e'], pieces: ['left'], share: 0.3 },
-  { letters: ['f'], pieces: ['stem', 'arm'], share: 0.22 },
-  { letters: ['y', 'n', 'i', 'a'], pieces: ['right'], share: 0.48 },
-];
+const EXTRUDE_WORD = { ...EXTRUDE, depth: 0.3, bevelThickness: 0.025, bevelSize: 0.008, bevelSegments: 3 }; // bisel fino: las letras no se tocan
 const PIECE_DIR = { left: [-1, 0.1], stem: [0, -1], arm: [1, 0.3], right: [1, -0.1] };
-// [progreso, x, y, ancho, alto] dentro de .hero__stage, que ya ocupa solo su zona (derecha o arriba).
-const PLACES = {
-  desktop: [[0, 0, 0, 0.8, 0.6]],
-  mobile: [[0, 0, 0, 0.8, 0.8]],
-};
-
-function place(keys, p) {
-  if (p <= keys[0][0]) return keys[0].slice(1);
-  for (let i = 1; i < keys.length; i++) {
-    if (p <= keys[i][0]) {
-      const a = keys[i - 1], b = keys[i], t = ss(0, 1, (p - a[0]) / (b[0] - a[0]));
-      return [1, 2, 3, 4].map((j) => a[j] + (b[j] - a[j]) * t);
-    }
-  }
-  return keys.at(-1).slice(1);
-}
+const PURPLE = { face: 0x6610f2, side: 0x4a12b8 };
+const INK = { light: [0x1d1d1f, 0x000000], dark: [0xf5f5f7, 0xb8b8c0] }; // letras: cara y canto
 
 const NOISE = `
 float dHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -47,6 +26,7 @@ float dNoise(vec3 x) {
              mix(mix(dHash(i + vec3(0, 0, 1)), dHash(i + vec3(1, 0, 1)), f.x), mix(dHash(i + vec3(0, 1, 1)), dHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }`;
 
+// Material que aparece «disolviéndose» con ruido y un borde morado encendido.
 function dissolvable(mat, u) {
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
@@ -66,84 +46,16 @@ totalEmissiveRadiance += uEdge * (de * step(0.001, uDissolve) * 2.5 + uGlow);`);
   return mat;
 }
 
-const PARTICLE_VS = `
-uniform float uProgress;
-uniform float uSize;
-uniform float uScale;
-attribute vec3 aFrom;
-attribute vec3 aTo;
-attribute float aDelay;
-attribute float aSeed;
-varying float vMid;
-void main() {
-  float t = smoothstep(aDelay, aDelay + 0.55, uProgress);
-  float m = sin(t * 3.14159265);
-  vec3 p = mix(aFrom, aTo, t);
-  vec3 q = p * 0.85 + aSeed * 6.2831853;
-  vec3 curl = vec3(sin(q.y * 1.7 + uProgress * 4.0) + cos(q.z * 2.3), sin(q.z * 1.3 + uProgress * 3.0) + cos(q.x * 1.9), sin(q.x * 1.1 + q.y * 0.7));
-  p += curl * m * 0.32 + vec3(0.0, 0.0, m * (aSeed - 0.35) * 1.6);
-  vec4 mv = modelViewMatrix * vec4(p, 1.0);
-  gl_Position = projectionMatrix * mv;
-  gl_PointSize = uSize * (0.6 + 0.8 * aSeed) * (1.0 + m * 0.6) * uScale / -mv.z;
-  vMid = m;
-}`;
-const PARTICLE_FS = `
-uniform vec3 uColor;
-uniform vec3 uHot;
-uniform float uAlpha;
-varying float vMid;
-void main() {
-  float d = length(gl_PointCoord - 0.5);
-  if (d > 0.5) discard;
-  gl_FragColor = vec4(mix(uColor, uHot, vMid * 0.85), smoothstep(0.5, 0.12, d) * uAlpha);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`;
-
-function extrude(path, scale) {
-  const shapes = path.toShapes().map((s) => {
-    const flip = (pts) => pts.map((v) => new THREE.Vector2(v.x * scale, -v.y * scale));
+// Se extruye ya a su tamaño final: escalar después engordaría el bisel y las letras se encimarían.
+function extrude(shapes, scale, opts = EXTRUDE) {
+  const flip = (pts) => pts.map((v) => new THREE.Vector2(v.x * scale, -v.y * scale));
+  const geo = new THREE.ExtrudeGeometry(shapes.map((s) => {
     const shape = new THREE.Shape(flip(s.getPoints(24)));
     shape.holes = s.holes.map((h) => new THREE.Path(flip(h.getPoints(24))));
     return shape;
-  });
-  const geo = new THREE.ExtrudeGeometry(shapes, EXTRUDE);
+  }), opts);
   geo.computeBoundingBox();
   return geo;
-}
-
-function sampleSurface(meshes, n) {
-  const geo = mergeGeometries(meshes.map((m) => {
-    m.updateMatrix();
-    const g = m.geometry.clone().applyMatrix4(m.matrix);
-    g.clearGroups();
-    return g;
-  }));
-  const sampler = new MeshSurfaceSampler(new THREE.Mesh(geo)).build();
-  const out = new Float32Array(n * 3);
-  const v = new THREE.Vector3();
-  for (let i = 0; i < n; i++) { sampler.sample(v); v.toArray(out, i * 3); }
-  geo.dispose();
-  return out;
-}
-
-function spatialOrder(arr, n) {
-  const idx = Array.from({ length: n }, (_, i) => i).sort((a, b) => arr[a * 3] - arr[b * 3]);
-  const chunk = 48;
-  for (let i = 0; i < n; i += chunk) {
-    const part = idx.slice(i, i + chunk).sort((a, b) => arr[b * 3 + 1] - arr[a * 3 + 1]);
-    idx.splice(i, part.length, ...part);
-  }
-  return idx;
-}
-
-function weakGPU(renderer) {
-  const forced = location.search.match(/[?&]lite=([01])\b/);
-  if (forced) return forced[1] === '1';
-  const gl = renderer.getContext();
-  const info = gl.getExtension('WEBGL_debug_renderer_info');
-  const name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
-  return /SwiftShader|llvmpipe|Mali-[GT]?[0-7]\d\b|Adreno \(TM\) [1-5]\d\d|PowerVR/i.test(name) || (navigator.deviceMemory && navigator.deviceMemory <= 2);
 }
 
 function blobTexture() {
@@ -163,14 +75,13 @@ export function mountShield(stage, { mobile, pointer }) {
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch (err) {
-    console.warn('[defynia] WebGL no disponible; se queda el SVG.', err);
+    console.warn('[defynia] WebGL no disponible; se queda el logo fijo.', err);
     return () => {};
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.75 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.domElement.className = 'shield-canvas';
-  const lite = weakGPU(renderer);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -182,6 +93,9 @@ export function mountShield(stage, { mobile, pointer }) {
   scene.add(key, rim);
 
   const rig = new THREE.Group();
+  const shieldG = new THREE.Group();
+  const wordG = new THREE.Group();
+  rig.add(shieldG, wordG);
   scene.add(rig);
   const blobTex = blobTexture();
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, toneMapped: false }));
@@ -189,71 +103,76 @@ export function mountShield(stage, { mobile, pointer }) {
   scene.add(blob);
 
   const edge = new THREE.Color(0x8b5cf6);
-  const faceBase = { color: 0x6610f2, metalness: 0.1, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.55 };
-  const sideBase = { color: 0x4a12b8, metalness: 0.35, roughness: 0.26, clearcoat: 0.5, clearcoatRoughness: 0.15 };
   const materials = [];
-  const makeMats = (u, transparent) => {
+  const inkMats = [];
+  const makeMats = (u, [face, side], ink) => {
     const m = [
-      dissolvable(new THREE.MeshPhysicalMaterial({ ...faceBase, transparent }), u),
-      dissolvable(new THREE.MeshPhysicalMaterial({ ...sideBase, transparent }), u),
+      dissolvable(new THREE.MeshPhysicalMaterial({ color: face, metalness: 0.1, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.55 }), u),
+      dissolvable(new THREE.MeshPhysicalMaterial({ color: side, metalness: 0.35, roughness: 0.26, clearcoat: 0.5, clearcoatRoughness: 0.15 }), u),
     ];
     materials.push(...m);
+    if (ink) inkMats.push(m);
     return m;
   };
-  const uniformsFor = () => ({ uDissolve: { value: 1 }, uGlow: { value: 0 }, uEdge: { value: edge } });
 
-  const letters = {};
-  const pieces = {};
-  const box = { word: new THREE.Vector2(1, 1), shield: new THREE.Vector2(3.9, 3.86) };
-  let points = null;
-  const state = { intro: 0, p: 0, mx: 0, my: 0, smx: 0, smy: 0, visible: true, disposed: false };
+  const pieces = [];
+  const letters = [];
+  const box = new THREE.Vector2(1, 1); // tamaño del logo completo, en unidades de la escena
+  const state = { t: 0, mx: 0, my: 0, smx: 0, smy: 0, visible: true, disposed: false };
   let raf = 0;
   const loader = new SVGLoader();
-  const url = (f) => publicUrl(`assets/${f}`);
 
-  Promise.all([loader.loadAsync(url('wordmark.svg')), loader.loadAsync(url('logo-shield.svg'))]).then(async ([word, shield]) => {
+  Promise.all([loader.loadAsync(publicUrl('assets/logo-shield.svg')), loader.loadAsync(publicUrl('assets/wordmark.svg'))]).then(async ([shield, word]) => {
     if (state.disposed) return;
-    const build = (data, scale, target, transparent) => {
-      const all = new THREE.Box3();
-      const made = data.paths.map((path) => {
-        const geo = extrude(path, scale);
-        all.union(geo.boundingBox);
-        return [path.userData.node.id, geo];
+    // Cada pieza o letra es una malla centrada en sí misma; `home` guarda su lugar dentro del grupo.
+    const build = (data, group, list, { scale = SCALE, ink = false, split = '' } = {}) => {
+      const opts = ink ? EXTRUDE_WORD : EXTRUDE;
+      const parts = data.paths.flatMap((path) => {
+        const id = path.userData.node.id;
+        const shapes = path.toShapes();
+        // La «i» se separa en palo y punto: el punto va morado, como en el logotipo.
+        if (id === split && shapes.length > 1) {
+          const geos = shapes.map((s) => [id, extrude([s], scale, opts)]);
+          geos.sort((a, b) => b[1].boundingBox.max.y - a[1].boundingBox.max.y);
+          return geos.map(([gid, geo], k) => [gid, geo, k === 0 ? 'dot' : '']);
+        }
+        return [[id, extrude(shapes, scale, opts)]];
       });
+      const all = new THREE.Box3();
+      parts.forEach(([, geo]) => all.union(geo.boundingBox));
       const center = all.getCenter(new THREE.Vector3());
-      for (const [id, geo] of made) {
+      for (const [id, geo, kind] of parts) {
         const c = geo.boundingBox.getCenter(new THREE.Vector3());
         geo.translate(-c.x, -c.y, -c.z);
-        const u = uniformsFor();
-        const mesh = new THREE.Mesh(geo, makeMats(u, transparent));
-        mesh.userData = { u, home: new THREE.Vector3(c.x - center.x, c.y - center.y, 0) };
+        const u = { uDissolve: { value: 1 }, uGlow: { value: 0 }, uEdge: { value: edge } };
+        const purple = !ink || kind === 'dot';
+        const mesh = new THREE.Mesh(geo, makeMats(u, purple ? [PURPLE.face, PURPLE.side] : INK.light, !purple));
+        mesh.userData = { id, u, home: new THREE.Vector3(c.x - center.x, c.y - center.y, 0) };
         mesh.position.copy(mesh.userData.home);
-        target[id] = mesh;
-        rig.add(mesh);
+        list.push(mesh);
+        group.add(mesh);
       }
       return all.getSize(new THREE.Vector3());
     };
-    const ws = build(word, WORD_S, letters, false);
-    box.word.set(ws.x, ws.y);
-    const shs = build(shield, SHIELD_S, pieces, true);
-    box.shield.set(shs.x, shs.y);
-    const xs = Object.values(letters).map((m) => m.userData.home.x);
+    const sh = build(shield, shieldG, pieces);
+    // Las letras miden lo mismo que el escudo de alto (de la parte de arriba de la «d» a la cola de la «y»).
+    const raw = new THREE.Box2();
+    word.paths.forEach((path) => path.toShapes().forEach((s) => s.getPoints(8).forEach((v) => raw.expandByPoint(v))));
+    const wd = build(word, wordG, letters, { scale: sh.y / (raw.max.y - raw.min.y), ink: true, split: 'i' });
+    const ww = wd.x, gap = GAP * sh.y;
+    box.set(sh.x + gap + ww, sh.y);
+    shieldG.position.x = -box.x / 2 + sh.x / 2;
+    wordG.position.x = box.x / 2 - ww / 2;
+    const xs = letters.map((m) => m.userData.home.x);
     const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
-    for (const m of Object.values(letters)) m.userData.xn = (m.userData.home.x - x0) / (x1 - x0);
-    for (const [id, m] of Object.entries(pieces)) m.userData.group = GROUPS.findIndex((g) => g.pieces.includes(id));
-    for (const [id, m] of Object.entries(letters)) {
-      const g = GROUPS.find((gr) => gr.letters.includes(id));
-      m.userData.target = g.pieces.reduce((v, pid) => v.add(pieces[pid].userData.home), new THREE.Vector3()).divideScalar(g.pieces.length);
-    }
-    if (!lite) points = buildParticles();
+    for (const m of letters) m.userData.xn = (m.userData.home.x - x0) / (x1 - x0);
+
     await new Promise((r) => setTimeout(r));
     if (state.disposed) return;
     const pmrem = new THREE.PMREMGenerator(renderer);
     envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
     pmrem.dispose();
     scene.environment = envRT.texture;
-    await new Promise((r) => setTimeout(r));
-    if (state.disposed) return;
     resize();
     paintTheme();
     return renderer.compileAsync(scene, camera).then(() => {
@@ -261,51 +180,10 @@ export function mountShield(stage, { mobile, pointer }) {
       stage.prepend(renderer.domElement);
       stage.dataset.state = 'ready';
       resize();
-      // Entrada al cargar, sin scroll: aparece el wordmark y se arma el escudo a un lado del texto.
-      animate(state, { intro: [0, 1], duration: 2200, ease: 'out(4)', delay: 200 });
-      animate(state, { p: [0, HERO.end], duration: 2800, ease: 'inOut(2)', delay: 1700, onUpdate: () => { stage.dataset.progress = state.p.toFixed(3); } });
+      animate(state, { t: [0, 1], duration: 3200, ease: 'linear', delay: 150, onComplete: () => { stage.dataset.done = ''; } });
       loop();
     });
-  }).catch((err) => console.warn('[defynia] No se pudo cargar el wordmark o el escudo.', err));
-
-  function buildParticles() {
-    const total = mobile ? 14000 : 36000;
-    const from = new Float32Array(total * 3), to = new Float32Array(total * 3);
-    const delay = new Float32Array(total), seed = new Float32Array(total);
-    const half = box.word.x / 2;
-    let k = 0;
-    GROUPS.forEach((g, gi) => {
-      const n = gi === GROUPS.length - 1 ? total - k : Math.round(total * g.share);
-      const a = sampleSurface(g.letters.map((id) => letters[id]), n);
-      const b = sampleSurface(g.pieces.map((id) => pieces[id]), n);
-      const ia = spatialOrder(a, n), ib = spatialOrder(b, n);
-      for (let i = 0; i < n; i++, k++) {
-        for (let j = 0; j < 3; j++) { from[k * 3 + j] = a[ia[i] * 3 + j]; to[k * 3 + j] = b[ib[i] * 3 + j]; }
-        const xn = clamp((from[k * 3] + half) / (2 * half), 0, 1);
-        delay[k] = Math.random() * 0.2 + xn * 0.25;
-        seed[k] = Math.random();
-      }
-    });
-    const geo = new THREE.BufferGeometry();
-    const fromAttr = new THREE.BufferAttribute(from, 3);
-    geo.setAttribute('position', fromAttr);
-    geo.setAttribute('aFrom', fromAttr);
-    geo.setAttribute('aTo', new THREE.BufferAttribute(to, 3));
-    geo.setAttribute('aDelay', new THREE.BufferAttribute(delay, 1));
-    geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
-    const mat = new THREE.ShaderMaterial({
-      vertexShader: PARTICLE_VS, fragmentShader: PARTICLE_FS,
-      uniforms: {
-        uProgress: { value: 0 }, uSize: { value: mobile ? 0.05 : 0.034 }, uScale: { value: 1 }, uAlpha: { value: 0 },
-        uColor: { value: new THREE.Color(0x6610f2) }, uHot: { value: new THREE.Color(0xa78bfa) },
-      },
-      transparent: true, depthWrite: false,
-    });
-    const pts = new THREE.Points(geo, mat);
-    pts.frustumCulled = false;
-    rig.add(pts);
-    return pts;
-  }
+  }).catch((err) => console.warn('[defynia] No se pudo cargar el logo.', err));
 
   const root = document.documentElement;
   const mq = matchMedia('(prefers-color-scheme: dark)');
@@ -315,81 +193,54 @@ export function mountShield(stage, { mobile, pointer }) {
     renderer.toneMappingExposure = dark ? 1.2 : 1.0;
     scene.environmentIntensity = dark ? 0.7 : 0.42;
     blob.material.opacity = dark ? 0 : 0.14;
-    if (points) {
-      points.material.uniforms.uColor.value.set(dark ? 0x7c3aed : 0x6610f2);
-      points.material.uniforms.uHot.value.set(dark ? 0xd8ccff : 0xa78bfa);
-    }
+    const [face, side] = dark ? INK.dark : INK.light;
+    for (const [f, s] of inkMats) { f.color.set(face); s.color.set(side); }
   }
 
   const visible = { w: 1, h: 1 };
-  const size = new THREE.Vector2();
-  function pose(t) {
-    const { p } = state;
-    const m = ss(HERO.morph[0], HERO.morph[1], p);
-    const [cx, cy, fw, fh] = place(mobile ? PLACES.mobile : PLACES.desktop, p);
-    size.lerpVectors(box.word, box.shield, m);
-    const s = Math.min((fw * visible.w) / size.x, (fh * visible.h) / size.y);
-    const hw = (size.x * s) / 2, hh = (size.y * s) / 2;
-    const limX = Math.max(0, visible.w * (0.5 - MARGIN) - hw), limY = Math.max(0, visible.h * (0.5 - MARGIN) - hh);
-    const click = ss(0.37, 0.42, p);
-    rig.position.set(clamp(cx * visible.w, -limX, limX), clamp(cy * visible.h, -limY, limY), 0);
-    rig.scale.setScalar(s * (1 + 0.035 * Math.sin(click * Math.PI)));
+  // t de 0 a 1: escudo de 0 a 0.5 (pieza por pieza), letras de 0.4 a 0.9, destello al final.
+  function pose(time) {
+    const { t } = state;
+    const s = Math.min((FIT[0] * visible.w) / box.x, (FIT[1] * visible.h) / box.y);
+    const glow = Math.sin(ss(0.88, 1, t) * Math.PI);
+    rig.scale.setScalar(s * (1 + 0.025 * glow));
 
     state.smx += (state.mx - state.smx) * 0.06;
     state.smy += (state.my - state.smy) * 0.06;
-    const flow = Math.sin(m * Math.PI);
-    const sway = Math.sin(t * 0.0005) * 0.03;
-    rig.rotation.set(state.smy * 0.08 + flow * 0.12, flow * 0.45 + state.smx * 0.14 + sway, 0);
+    const sway = Math.sin(time * 0.0005) * 0.02;
+    rig.rotation.set(state.smy * 0.08, state.smx * 0.12 + sway + (1 - ss(0, 0.6, t)) * -0.25, 0);
 
-    const intro = state.intro;
-    for (const mesh of Object.values(letters)) {
-      const { u, home, xn } = mesh.userData;
-      const li = ss(xn * 0.35, xn * 0.35 + 0.55, intro);
-      const start = HERO.morph[0] + xn * 0.05;
-      let out = ss(start, start + 0.07, p);
-      mesh.position.copy(home);
-      mesh.position.y += (1 - outBack(li)) * -0.5;
-      mesh.scale.setScalar(1);
-      if (lite) {
-        const lt = ss(0.06 + xn * 0.06, 0.3 + xn * 0.04, p);
-        mesh.position.lerp(mesh.userData.target, lt);
-        mesh.scale.setScalar(lerp(1, 0.7, lt));
-        out = ss(0.18, 0.32, p);
-      }
-      u.uDissolve.value = Math.max(1 - li, out);
-      mesh.visible = u.uDissolve.value < 0.999;
-    }
-
-    Object.entries(pieces).forEach(([id, mesh], i) => {
-      const { u, home } = mesh.userData;
-      const a = (lite ? 0.24 : 0.29) + i * 0.012;
-      const pc = ss(a, a + 0.08, p);
+    pieces.forEach((mesh, i) => {
+      const { u, home, id } = mesh.userData;
+      const a = i * 0.08;
+      const pc = ss(a, a + 0.26, t);
       const back = 1 - outBack(pc);
-      const [dx, dy] = PIECE_DIR[id];
-      mesh.position.set(home.x + dx * back * 0.35, home.y + dy * back * 0.35, 0);
+      const [dx, dy] = PIECE_DIR[id] || [0, 0];
+      mesh.position.set(home.x + dx * back * 0.6, home.y + dy * back * 0.6, 0);
       u.uDissolve.value = 1 - pc;
-      u.uGlow.value = 0.55 * Math.sin(click * Math.PI);
-      mesh.material[0].opacity = mesh.material[1].opacity = 1;
+      u.uGlow.value = 0.55 * glow;
       mesh.visible = pc > 0.001;
     });
-
-    if (points) {
-      const uni = points.material.uniforms;
-      uni.uProgress.value = clamp((p - 0.06) / (0.38 - 0.06), 0, 1);
-      uni.uAlpha.value = ss(0.05, 0.09, p) * (1 - ss(0.33, 0.39, p));
-      points.visible = uni.uAlpha.value > 0.001;
+    for (const mesh of letters) {
+      const { u, home, xn } = mesh.userData;
+      const a = 0.4 + xn * 0.3;
+      const li = ss(a, a + 0.2, t);
+      mesh.position.copy(home);
+      mesh.position.y += (1 - outBack(li)) * -0.6;
+      u.uDissolve.value = 1 - li;
+      mesh.visible = li > 0.001;
     }
 
-    blob.position.set(rig.position.x, rig.position.y - hh * 1.04, -0.5);
-    blob.scale.set(hw * 2.1, hw * 0.28, 1);
-    blob.visible = m > 0.95 || m < 0.05;
+    const hw = (box.x * s) / 2, hh = (box.y * s) / 2;
+    blob.position.set(0, -hh * 1.1, -0.5);
+    blob.scale.set(hw * 2.1, hh * 0.5, 1);
   }
 
-  function loop(t = 0) {
+  function loop(time = 0) {
     raf = 0;
     if (state.disposed || !state.visible) return;
-    camera.position.z = state.dist * (1 + 0.1 * (1 - state.intro));
-    pose(t);
+    camera.position.z = state.dist * (1 + 0.08 * (1 - ss(0, 0.9, state.t)));
+    pose(time);
     renderer.render(scene, camera);
     raf = requestAnimationFrame(loop);
   }
@@ -404,7 +255,6 @@ export function mountShield(stage, { mobile, pointer }) {
     camera.updateProjectionMatrix();
     visible.h = 2 * state.dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     visible.w = visible.h * camera.aspect;
-    if (points) points.material.uniforms.uScale.value = (h * renderer.getPixelRatio()) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
   }
 
   const ro = new ResizeObserver(resize);
@@ -426,9 +276,8 @@ export function mountShield(stage, { mobile, pointer }) {
     removeEventListener('pointermove', onMove);
     removeEventListener('defy-theme', paintTheme);
     mq.removeEventListener('change', paintTheme);
-    for (const m of [...Object.values(letters), ...Object.values(pieces)]) m.geometry.dispose();
+    for (const m of [...pieces, ...letters]) m.geometry.dispose();
     materials.forEach((m) => m.dispose());
-    if (points) { points.geometry.dispose(); points.material.dispose(); }
     blob.geometry.dispose(); blob.material.dispose(); blobTex.dispose();
     envRT?.dispose();
     renderer.dispose();

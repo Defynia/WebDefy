@@ -268,3 +268,56 @@ test('9. Sin errores en la consola', async ({ page }) => {
   }
   expect(errors).toEqual([]);
 });
+
+// Insignias: la compilación de prueba usa tests/insignias (todas menos la de HPE Aruba ClearPass).
+const style = (loc) => loc.evaluate((e) => { const s = getComputedStyle(e); return { filter: s.filter, opacity: s.opacity }; });
+const GRAY = { filter: 'grayscale(1)', opacity: '0.6' };
+const COLOR = { filter: 'grayscale(0)', opacity: '1' };
+
+test('10. Insignias: en gris y a color con hover y con foco (escritorio); a color en celular', async ({ page, isMobile }) => {
+  await rejectCookies(page);
+  await page.goto('/');
+  const badges = page.locator('#por-que .cert img');
+  // Solo las que tienen imagen: falta la de HPE Aruba, no queda hueco.
+  await expect(badges).toHaveCount(site.certificaciones.length - 1);
+  await expect(page.locator('#por-que .certs__text')).toHaveText(site.certificacionesTexto);
+  for (const c of site.certificaciones.filter((x) => x.archivo !== 'hpe-clearpass')) {
+    await expect(page.getByAltText(c.nombre, { exact: true })).toHaveCount(1);
+  }
+  if (isMobile) {
+    expect(await style(badges.first())).toEqual(COLOR);
+    return;
+  }
+  const [first, second] = [badges.nth(0), badges.nth(1)];
+  await first.scrollIntoViewIfNeeded();
+  expect(await style(first)).toEqual(GRAY);
+  await first.hover();
+  await expect.poll(() => style(first)).toEqual(COLOR);
+  await expect(page.locator('#por-que .cert__tip').first()).toBeVisible();
+  // Con el teclado: Tab desde la primera insignia enfoca la segunda, que pasa a color y muestra su nombre.
+  await page.mouse.move(0, 0);
+  await first.focus();
+  await page.keyboard.press('Tab');
+  await expect(second).toBeFocused();
+  await expect.poll(() => style(second)).toEqual(COLOR);
+  await expect(page.locator('#por-que .cert__tip').nth(1)).toBeVisible();
+});
+
+test('10b. Insignias por marca; sin imágenes no hay franja ni imágenes rotas', async ({ page }) => {
+  await rejectCookies(page);
+  const count = { fortinet: 2, nutanix: 3, aruba: 0, sentinelone: 0, veeam: 0 };
+  for (const [slug, n] of Object.entries(count)) {
+    await page.goto(`/${slug}/`);
+    await expect(page.locator('.cert img')).toHaveCount(n);
+    await expect(page.locator('.certs')).toHaveCount(n ? 1 : 0);
+  }
+  // Ninguna imagen rota en el inicio ni en las páginas de marca.
+  for (const path of PAGES) {
+    await page.goto(path);
+    const broken = await page.locator('img').evaluateAll(async (imgs) => {
+      await Promise.all(imgs.map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); }));
+      return imgs.filter((i) => !i.naturalWidth).map((i) => i.src);
+    });
+    expect(broken, path).toEqual([]);
+  }
+});

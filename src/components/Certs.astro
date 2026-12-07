@@ -1,0 +1,33 @@
+---
+// Franja de insignias de certificaciones, agrupadas por marca. Solo se muestran las que tienen imagen en
+// public/certificaciones/; sin ninguna, no se muestra nada (ni el texto). Las pruebas cambian la carpeta con CERTS_DIR.
+import fs from 'node:fs';
+import path from 'node:path';
+import { certificaciones, certificacionesTexto } from '../content/site.js';
+import { url } from '../scripts/url.js';
+
+const { marca } = Astro.props;
+const dir = process.env.CERTS_DIR || 'public/certificaciones';
+const file = (archivo) => ['.webp', '.png'].map((ext) => archivo + ext).find((f) => fs.existsSync(path.join(dir, f)));
+const shown = certificaciones.filter((c) => !marca || c.marca === marca).map((c) => ({ ...c, src: file(c.archivo) })).filter((c) => c.src);
+const groups = [...new Set(shown.map((c) => c.marca))].map((m) => [m, shown.filter((c) => c.marca === m)]);
+---
+{groups.length > 0 && (
+  <div class="certs" data-reveal>
+    <p class="certs__text">{certificacionesTexto}</p>
+    <ul class="certs__groups" translate="no">
+      {groups.map(([m, items]) => (
+        <li>
+          <ul class="certs__group" aria-label={m}>
+            {items.map((c) => (
+              <li class="cert">
+                <img src={url(`certificaciones/${c.src}`)} alt={c.nombre} width="88" height="88" loading="lazy" decoding="async" tabindex="0" />
+                <span class="cert__tip" aria-hidden="true">{c.nombre}</span>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}

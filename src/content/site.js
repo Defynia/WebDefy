@@ -372,7 +372,7 @@ export const why = {
   title: 'Por qué DEFYNIA',
   // dato: complemento que se muestra solo cuando se confirma.
   items: [
-    { title: 'Certificados por las marcas que representamos', dato: { valor: '', pendiente: true } },
+    { title: 'Equipo certificado por Fortinet, Nutanix y HPE Aruba Networking' },
     { title: 'Reconocimiento Best Seller de Fortinet', text: 'Por nuestras implementaciones.', dato: { valor: '', pendiente: true } }, // valor: el año
     { title: 'Otras empresas del sector nos subcontratan', text: 'Para sus implementaciones.' },
     { title: 'Capacitación constante', text: 'De nuestro equipo en cada fabricante.' },
@@ -381,6 +381,18 @@ export const why = {
     { title: '10 años de experiencia', pendiente: true },
   ],
 };
+
+// Certificaciones personales de los ingenieros (no un nivel de partner). Sin fechas.
+// Imagen en public/certificaciones/[archivo].png o .webp; si falta, esa insignia no se muestra.
+export const certificacionesTexto = 'Nuestro equipo cuenta con certificaciones de los fabricantes que integramos.';
+export const certificaciones = [
+  { nombre: 'Fortinet Certified Professional – Secure Networking', marca: 'Fortinet', archivo: 'fcp-secure-networking' },
+  { nombre: 'Fortinet NSE 5 Certified in Secure Networking', marca: 'Fortinet', archivo: 'nse5-secure-networking' },
+  { nombre: 'HPE Advanced Product Certified – HPE Aruba Networking ClearPass', marca: 'HPE Aruba Networking', archivo: 'hpe-clearpass' },
+  { nombre: 'Nutanix Certified Professional – Multicloud Infrastructure 6', marca: 'Nutanix', archivo: 'ncp-mci-6' },
+  { nombre: 'Nutanix Certified Systems Engineer – Core', marca: 'Nutanix', archivo: 'ncse-core' },
+  { nombre: 'Nutanix Sizing Professional', marca: 'Nutanix', archivo: 'nutanix-sizing-professional' },
+];
 
 export const contactSection = {
   title: 'Hablemos de su operación',

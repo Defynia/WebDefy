@@ -17,7 +17,8 @@ const softGPU = () => {
   }
 };
 
-// El mensaje se ve completo desde el primer cuadro; al cargar, el escudo 3D se arma solo a un lado.
+// El mensaje se ve completo desde el primer cuadro. A un lado, el logo (escudo y «defynia») se arma solo al cargar;
+// sin WebGL o con movimiento reducido se queda el logo fijo.
 export default function Hero({ hero }) {
   const ref = useRef(null);
   const mobile = useMedia('(max-width: 833px)');
@@ -37,7 +38,10 @@ export default function Hero({ hero }) {
     <section className="hero" id="top" aria-labelledby="hero-title" ref={ref}>
       <div className="hero__pin">
         <div className="hero__stage" aria-hidden="true">
-          <img className="hero__shield-fallback" fetchPriority="high" src={url('assets/logo-shield.svg')} alt="" width="390" height="386" />
+          <div className="hero__fallback">
+            <img className="hero__shield-fallback" fetchPriority="high" src={url('assets/logo-shield.svg')} alt="" width="390" height="386" />
+            <span className="hero__word" translate="no">defynia</span>
+          </div>
         </div>
         <div className="hero__copy">
           <p className="hero__eyebrow">{hero.eyebrow}</p>

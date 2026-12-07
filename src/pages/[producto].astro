@@ -3,6 +3,7 @@
 // Orden: qué hace y para qué sirve → ejemplos de uso → productos → render y ficha → cómo lo implementa DEFYNIA → asesoría.
 import Base from '../layouts/Base.astro';
 import ProductStory from '../components/ProductStory.jsx';
+import Certs from '../components/Certs.astro';
 import { products, brandPage as t } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
@@ -75,6 +76,7 @@ const ask = `${url()}?tipo=asesoria&interes=${p.slug}#contacto`;
           <li><span class="steps__n">{i + 1}</span><h3>{title}</h3><p>{text}</p></li>
         ))}
       </ol>
+      <Certs marca={p.brand} />
       <p class="next__cta" data-reveal><a class="btn btn--lg" href={ask}>{t.cta(p.brand)}</a></p>
       <nav class="others" aria-label={t.others} data-reveal>
         <p class="others__lead">{t.others}</p>

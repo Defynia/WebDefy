@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.jsx';
 import ProductStory from '../components/ProductStory.jsx';
 import Contact from '../components/Contact.astro';
+import Certs from '../components/Certs.astro';
 import { seo, hero, about, needs, services, brandsIntro, products, why, visible } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
@@ -48,8 +49,10 @@ const needLink = (l) => Array.isArray(l) ? { href: l[0], label: l[1] } : { href:
     <div class="wrap">
       <h2 class="section__title" id="services-title">{services.title}</h2>
       <div class="tiles tiles--3 services">
-        {services.items.map((s) => (
-          <article class={s.featured ? 'tile tile--accent tile--full' : 'tile'} id={`servicio-${s.id}`}>
+        {/* Sin huecos ni cajas vacías: el diagnóstico (con su aclaración) va a todo lo ancho en dos columnas
+            y la última caja ocupa lo que queda de su fila (5 cajas en 3 columnas). */}
+        {services.items.map((s, i, all) => (
+          <article class={s.featured ? 'tile tile--accent tile--full' : s.note ? 'tile tile--full tile--split' : i === all.length - 1 ? 'tile tile--wide' : 'tile'} id={`servicio-${s.id}`}>
             <h3 class="tile__title">{s.title}</h3>
             <p class="tile__text">{s.text}</p>
             {s.niveles?.some(visible) && (
@@ -95,6 +98,7 @@ const needLink = (l) => Array.isArray(l) ? { href: l[0], label: l[1] } : { href:
           </article>
         ))}
       </div>
+      <Certs />
     </div>
   </section>
 

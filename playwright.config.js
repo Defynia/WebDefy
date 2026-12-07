@@ -12,9 +12,11 @@ export default defineConfig({
     { name: 'celular', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: 'npm run build && npm run preview -- --port 4329',
+    // Insignias de prueba (tests/insignias, sin la de HPE Aruba): la compilación las da por existentes con CERTS_DIR
+    // y se copian a dist/certificaciones para que el servidor las entregue.
+    command: `npm run build && node -e "require('fs').cpSync('tests/insignias', 'dist/certificaciones', { recursive: true })" && npm run preview -- --port 4329`,
     url: 'http://localhost:4329',
-    env: { PUBLIC_CLARITY_ID: 'prueba' },
+    env: { PUBLIC_CLARITY_ID: 'prueba', CERTS_DIR: 'tests/insignias' },
     timeout: 180_000,
     reuseExistingServer: false,
   },

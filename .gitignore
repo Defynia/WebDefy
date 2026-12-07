@@ -4,3 +4,4 @@ dist/
 public/contacto.local.php
 test-results/
 playwright-report/
+*.pdf
