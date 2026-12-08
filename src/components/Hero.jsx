@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { reducedMotion, useMedia } from '../scripts/media.js';
 import { url } from '../scripts/url.js';
+import Button from './Button.jsx';
 
 // GPU por software (máquinas virtuales, escritorio remoto) o sin WebGL: se queda la imagen fija del escudo.
 const softGPU = () => {
@@ -49,7 +50,7 @@ export default function Hero({ hero }) {
           <p className="hero__sub">{hero.sub}</p>
           <p className="hero__support">{hero.support}</p>
           <p className="hero__ctas">
-            <a className="btn btn--lg" href="#contacto" data-tipo="diagnostico" data-interes="diagnostico">{hero.primary}</a>
+            <Button size="lg" href="#contacto" data-tipo="diagnostico" data-interes="diagnostico">{hero.primary}</Button>
             <a className="link-more" href="#necesidades">{hero.secondary}</a>
           </p>
         </div>

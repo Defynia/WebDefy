@@ -328,7 +328,17 @@ const ROWS = [['/', '#sentinelone'], ['/sentinelone/', '#sentinelone-detalle'], 
 const contrasts = (sel) => (async (sel) => {
   const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
   const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
-  const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length && (c[3] ?? 1) > 0.5) return c; } return [255, 255, 255]; };
+  // Fondo: el primer color opaco hacia arriba; en un degradado (botones), su primer tono, que es el más claro.
+  const bgOf = (el) => {
+    for (let e = el; e; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      const g = cs.backgroundImage.match(/rgba?\([^)]*\)/);
+      if (g) return rgb(g[0]);
+      const c = rgb(cs.backgroundColor);
+      if (c.length && (c[3] ?? 1) > 0.5) return c;
+    }
+    return [255, 255, 255];
+  };
   const out = [];
   const walk = document.createTreeWalker(document.querySelector(sel), NodeFilter.SHOW_TEXT);
   for (let n; (n = walk.nextNode());) {
@@ -353,8 +363,8 @@ for (const scheme of ['light', 'dark']) {
         // Estado final sin animar: conectores completos, ✕, palomita, «cifrada» y candado a color.
         const ops = await page.locator(`${sel} :is(.rs-card, .rs-x, .rs-check, .rs-status, .rs-enc, .rs-icon--on)`).evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
         expect(ops.every((o) => o === '1')).toBe(true);
-        const draws = await page.locator(`${sel} .rs-link i`).evaluateAll((els) => els.map((e) => getComputedStyle(e).scale));
-        expect(draws.every((s) => s === '1' || s === 'none' || s === '1 1')).toBe(true);
+        const draws = await page.locator(`${sel} .rs-link`).evaluateAll((els) => els.map((e) => getComputedStyle(e).getPropertyValue('--draw').trim()));
+        expect(draws.every((d) => d === '' || d === '1')).toBe(true);
       }
     });
   });

@@ -42,7 +42,7 @@ Este documento es el plan completo y cerrado. Reemplaza las secciones 5, 6 y 7 d
 
 - **Logo a la izquierda:** escudo + palabra «defynia».
 - **Menú** (anclas del inicio): Qué hacemos · Necesidades · Servicios · Marcas (desplegable con Fortinet, SentinelOne, HPE Aruba Networking, Nutanix y Veeam) · Por qué DEFYNIA · Contacto.
-- **Botón fijo:** «Solicitar diagnóstico gratuito», que lleva al formulario.
+- **Botón fijo:** «Solicitar diagnóstico», que lleva al formulario.
 - En celular se usa el mismo orden dentro del menú actual.
 
 ## 4. Inicio, sección por sección
@@ -55,7 +55,7 @@ Conserva la animación del escudo, pero el mensaje debe verse completo desde el 
 - **h1:** Protegemos su operación. Impulsamos su crecimiento.
 - **Subtítulo:** Integramos ciberseguridad, redes, infraestructura y respaldo para su empresa, desde el diagnóstico hasta el soporte.
 - **Línea de apoyo:** Para empresas que dependen de su tecnología y no pueden detenerse.
-- **Botones:** «Solicitar diagnóstico gratuito» (al formulario) y «Ver cómo le ayudamos» (a Necesidades).
+- **Botones:** «Solicitar diagnóstico» (al formulario) y «Ver cómo le ayudamos» (a Necesidades).
 
 ### 4.2 Qué hacemos
 
@@ -108,7 +108,7 @@ Los servicios administrados van destacados, en primer lugar y con más espacio.
 - **Diagnóstico tecnológico gratuito.** Un cuestionario y una entrevista para revisar un área o un panorama general. Usted recibe un resumen con hallazgos y recomendaciones. Debe decir claramente: «No es una auditoría completa ni una prueba de penetración, y no incluye configurar ni corregir nada».
 - **Consultoría tecnológica.** Un análisis a fondo con recomendaciones y un plan de trabajo.
 - **Diseño e implementación.** Planeamos, instalamos, configuramos y probamos la solución.
-- **Soporte técnico especializado.** Atención de fallas y solicitudes.
+- **Soporte técnico especializado.** Prevención y atención de fallas y solicitudes.
 - **Mantenimiento de infraestructura.** Revisiones y actualizaciones programadas.
 - **Atención de emergencias 24/7.** Respuesta a incidentes graves a cualquier hora. Condiciones y número de emergencias: PENDIENTE.
 

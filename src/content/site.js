@@ -43,7 +43,7 @@ export const nav = {
     ['Por qué DEFYNIA', 'por-que'],
     ['Contacto', 'contacto'],
   ],
-  cta: 'Solicitar diagnóstico gratuito',
+  cta: 'Solicitar diagnóstico',
   home: 'Inicio',
 };
 
@@ -52,7 +52,7 @@ export const hero = {
   title: 'Protegemos su operación. Impulsamos su crecimiento.',
   sub: 'Integramos ciberseguridad, redes, infraestructura y respaldo para su empresa, desde el diagnóstico hasta el soporte.',
   support: 'Para empresas que dependen de su tecnología y no pueden detenerse.',
-  primary: 'Solicitar diagnóstico gratuito',
+  primary: 'Solicitar diagnóstico',
   secondary: 'Ver cómo le ayudamos',
 };
 
@@ -105,7 +105,7 @@ export const services = {
     },
     { id: 'consultoria', title: 'Consultoría tecnológica', text: 'Un análisis a fondo con recomendaciones y un plan de trabajo.' },
     { id: 'implementacion', title: 'Diseño e implementación', text: 'Planeamos, instalamos, configuramos y probamos la solución.' },
-    { id: 'soporte', title: 'Soporte técnico especializado', text: 'Atención de fallas y solicitudes.' },
+    { id: 'soporte', title: 'Soporte técnico especializado', text: 'Prevención y atención de fallas y solicitudes.' },
     { id: 'mantenimiento', title: 'Mantenimiento de infraestructura', text: 'Revisiones y actualizaciones programadas.' },
     {
       id: 'emergencias',
@@ -180,9 +180,9 @@ export const products = [
       filas: [
         {
           cards: [
-            { icon: 'ransomware', title: 'Ransomware', step: 'Llega el ataque', tone: 'bad' },
+            { icon: 'file-warning', title: 'Ransomware', step: 'Llega el ataque', tone: 'bad' },
             { icon: 'laptop', title: 'Computadora', status: 'cifrada', step: 'SentinelOne lo detecta' },
-            { icon: 'restore', title: 'Estado anterior', step: 'El equipo vuelve a como estaba', check: true },
+            { icon: 'rotate-ccw', title: 'Estado anterior', step: 'El equipo vuelve a como estaba', check: true },
           ],
           links: ['bad', 'ok'],
         },
@@ -327,7 +327,7 @@ export const products = [
       filas: [
         {
           cards: [
-            { icon: 'vault', title: 'Copia inmutable', lock: true },
+            { icon: 'lock', title: 'Copia inmutable', lock: true },
             { icon: 'server', title: 'Información recuperada', chips: ['0 errores'], check: true },
           ],
           links: ['ok'],
@@ -335,7 +335,7 @@ export const products = [
         {
           cards: [
             { icon: 'server', title: 'Servidores y Microsoft 365' },
-            { icon: 'disk', title: 'Copia local' },
+            { icon: 'database', title: 'Copia local' },
             { icon: 'cloud', title: 'Copia externa' },
           ],
           links: ['brand', 'brand'],

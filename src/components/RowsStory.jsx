@@ -4,46 +4,35 @@ import { scrub } from '../scripts/scroll.js';
 import { reducedMotion } from '../scripts/media.js';
 import { clarityEvent } from '../scripts/clarity.js';
 import { brandPage } from '../content/site.js';
+import Icon from './Icon.jsx';
+import Button from './Button.jsx';
 
 // Capítulo de marca con diagrama en filas (SentinelOne y Veeam): a la izquierda el texto, a la derecha el diagrama.
 // Cada fila del diagrama queda a la altura del texto que la explica (fila 1 = «Para qué sirve», fila 2 = «Un ejemplo»).
 // El estado final está en el CSS; anime.js solo lo construye con el scroll. Con movimiento reducido no se anima.
 
-const ICONS = {
-  ransomware: <><path d="M7 3h7l4 4v14H7z" /><path d="M12.5 9v5" /><path d="M12.5 17.2v.1" /></>,
-  laptop: <><rect x="4" y="5" width="16" height="11" rx="1.5" /><path d="M2 19h20" /></>,
-  restore: <><path d="M6.5 13.5a6 6 0 1 0 1.6-5.6" /><path d="M7 4.5v3.8h3.8" /></>,
-  user: <><circle cx="12" cy="8" r="3.5" /><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5" /></>,
-  lock: <><path d="M8 11V8a4 4 0 0 1 8 0v3" /><rect x="5.5" y="11" width="13" height="9.5" rx="2" /></>,
-  vault: <><path d="M8 11V8a4 4 0 0 1 8 0v3" /><rect x="5.5" y="11" width="13" height="9.5" rx="2" /></>,
-  server: <><rect x="4" y="4" width="16" height="5" rx="1.2" /><rect x="4" y="10.5" width="16" height="5" rx="1.2" /><path d="M4 19h16" /><path d="M16.5 6.5v.1M16.5 13v.1" /></>,
-  disk: <><ellipse cx="12" cy="6" rx="7" ry="2.5" /><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6" /><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5" /></>,
-  cloud: <path d="M7.5 18h9.5a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 9.5 4.3 4.3 0 0 0 7.5 18z" />,
-};
-const Icon = ({ name, className = '' }) => <svg className={`rs-icon ${className}`} viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>;
-
 function Card({ c }) {
   return (
     <div className={`rs-card${c.tone ? ` rs-card--${c.tone}` : ''}`}>
       <span className="rs-card__icon">
-        <Icon name={c.icon} />
-        {c.lock && <Icon name={c.icon} className="rs-icon--on" />}
-        {c.status && <svg className="rs-enc" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="6" width="14" height="9" rx="1" /><path d="M10.2 10.5V9.6a1.8 1.8 0 0 1 3.6 0v.9" /><rect x="9.3" y="10.5" width="5.4" height="3.2" rx=".6" /></svg>}
+        <Icon name={c.icon} className="rs-icon" />
+        {c.lock && <Icon name={c.icon} className="rs-icon rs-icon--on" />}
+        {c.status && <Icon name="lock" className="rs-enc" />}
       </span>
       <span className="rs-card__body">
         <span className="rs-card__title">{c.title}{c.status && <> <span className="rs-status">{c.status}</span></>}</span>
         {c.step && <span className="rs-card__step">{c.step}</span>}
         {c.chips && <span className="rs-chips">{c.chips.map((x) => <span className="rs-chip" key={x}>{x}</span>)}</span>}
       </span>
-      {c.check && <svg className="rs-check" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" /><path d="M8.5 14.2l3.6 3.6 7.4-7.6" /></svg>}
+      {c.check && <Icon name="circle-check" className="rs-check" />}
     </div>
   );
 }
 
 const Link = ({ tone }) => (
   <span className={`rs-link rs-link--${tone}`}>
-    <i />
-    {tone === 'block' && <svg className="rs-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" /><path d="M8 8l8 8M16 8l-8 8" /></svg>}
+    <Icon name="move-right" className="rs-arrow" />
+    {tone === 'block' && <Icon name="circle-x" className="rs-x" />}
   </span>
 );
 
@@ -120,7 +109,7 @@ export default function RowsStory({ product, variant, alt = false, links = [], l
           <p>{product.ejemplo}</p>
           {first && (
             <p className="rs__links">
-              <a className="btn" href={first.href}>{first.label}</a>
+              <Button href={first.href}>{first.label}</Button>
               {rest.map(({ href, label }) => <a className="link-more" href={href} key={href}>{label}</a>)}
             </p>
           )}

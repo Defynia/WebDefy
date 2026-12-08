@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { url } from '../scripts/url.js';
 import { clarityEvent } from '../scripts/clarity.js';
+import Button from './Button.jsx';
+import Field from './Field.jsx';
 
 // Valida al salir de cada campo y envía a contacto.php, que vuelve a validar todo (la validación real está en el servidor).
 // Los enlaces «Solicitar…» eligen el tipo y el interés: ?tipo=…&interes=… en la URL o data-tipo/data-interes en el enlace.
@@ -78,11 +80,7 @@ export default function ContactForm({ form: t, interests, turnstileSitekey, priv
   const L = t.labels;
   const P = t.placeholders;
   const field = (name, label, control, hint) => (
-    <label className="field" data-invalid={errors[name] ? '' : undefined}>
-      <span>{label}{hint && <em> {hint}</em>}</span>
-      {control}
-      {errors[name] && <span className="field__error" id={`${name}-error`}>{errors[name]}</span>}
-    </label>
+    <Field name={name} label={label} hint={hint} error={errors[name]} select={control.type === 'select'}>{control}</Field>
   );
   const aria = (name) => ({ name, 'aria-invalid': errors[name] ? true : undefined, 'aria-describedby': errors[name] ? `${name}-error` : undefined });
 
@@ -124,9 +122,9 @@ export default function ContactForm({ form: t, interests, turnstileSitekey, priv
       <label className="form__hp" aria-hidden="true">{t.honeypot}<input name="sitio_web" tabIndex={-1} autoComplete="off" /></label>
       {turnstileSitekey && <div className="cf-turnstile" data-sitekey={turnstileSitekey} data-language="es" />}
       <div className="form__foot">
-        <button className="btn btn--lg" type="submit" disabled={sending}>
+        <Button size="lg" type="submit" disabled={sending} arrow={!sending}>
           {sending && <span className="spinner" aria-hidden="true" />}{t.submit}
-        </button>
+        </Button>
         <p className="form__status" role="status" aria-live="polite" data-kind={status.kind}>{status.text}</p>
       </div>
     </form>

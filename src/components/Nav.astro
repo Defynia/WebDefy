@@ -1,6 +1,7 @@
 ---
 import { products, contact, nav } from '../content/site.js';
 import { url } from '../scripts/url.js';
+import Button from './Button.jsx';
 
 const { current = '' } = Astro.props;
 const home = url();
@@ -45,7 +46,7 @@ const home = url();
       <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Modo oscuro">
         <span class="theme-switch__thumb" aria-hidden="true"></span>
       </button>
-      <a class="btn btn--sm" href={`${home}#contacto`} data-tipo="diagnostico" data-interes="diagnostico">{nav.cta}</a>
+      <Button size="sm" arrow={false} href={`${home}#contacto`} data-tipo="diagnostico" data-interes="diagnostico">{nav.cta}</Button>
       <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menú"><span></span><span></span></button>
     </div>
   </div>
