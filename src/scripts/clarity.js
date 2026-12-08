@@ -5,12 +5,12 @@ const KEY = 'defy-cookies';
 // Sin Clarity cargado (sin ID o sin consentimiento) no hace nada.
 export const clarityEvent = (name) => { try { window.clarity?.('event', name); } catch {} };
 
-// Clics que se miden: enlaces con data-evento y todo botón de diagnóstico gratuito.
+// Clics que se miden: enlaces con data-evento y todo botón de diagnóstico.
 export function trackClicks() {
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('a[data-evento], a[data-tipo="diagnostico"]');
     if (!a) return;
-    clarityEvent(a.dataset.evento ?? 'clic_diagnostico_gratuito');
+    clarityEvent(a.dataset.evento ?? 'clic_diagnostico');
   });
 }
 

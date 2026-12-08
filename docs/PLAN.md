@@ -105,7 +105,7 @@ Son 5 tarjetas. Cada una lleva la necesidad en palabras del cliente, cómo le ay
 Los servicios administrados van destacados, en primer lugar y con más espacio.
 
 - **Servicios administrados de TI.** Nos encargamos de la operación diaria de su tecnología, en dos niveles: Advance y +. Qué incluye cada nivel: PENDIENTE (lo confirma el equipo DEFYNIA).
-- **Diagnóstico tecnológico gratuito.** Un cuestionario y una entrevista para revisar un área o un panorama general. Usted recibe un resumen con hallazgos y recomendaciones. Debe decir claramente: «No es una auditoría completa ni una prueba de penetración, y no incluye configurar ni corregir nada».
+- **Diagnóstico tecnológico.** Un cuestionario y una entrevista para revisar un área o un panorama general. Usted recibe un resumen con hallazgos y recomendaciones. Debe decir claramente: «No es una auditoría completa ni una prueba de penetración, y no incluye configurar ni corregir nada».
 - **Consultoría tecnológica.** Un análisis a fondo con recomendaciones y un plan de trabajo.
 - **Diseño e implementación.** Planeamos, instalamos, configuramos y probamos la solución.
 - **Soporte técnico especializado.** Prevención y atención de fallas y solicitudes.
@@ -321,7 +321,7 @@ Aplica a `/fortinet`, `/aruba`, `/nutanix` y `/veeam`, y a la nueva `/sentinelon
 - **Eventos personalizados.** Verifica los nombres exactos en la documentación de Clarity.
   - `form_enviado`
   - `clic_whatsapp`, `clic_telefono`, `clic_correo`
-  - `clic_diagnostico_gratuito`
+  - `clic_diagnostico`
   - `capitulo_[marca]`: se dispara al llegar a cada capítulo de marca del inicio, para saber qué marca interesa más.
   - `visita_pagina_[marca]`
 - **Verificación.** Con consentimiento, aparecen peticiones POST a `clarity.ms/collect` en la pestaña Network. Sin consentimiento, no aparece ninguna.

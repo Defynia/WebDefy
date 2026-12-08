@@ -99,7 +99,7 @@ export const services = {
     },
     {
       id: 'diagnostico',
-      title: 'Diagnóstico tecnológico gratuito',
+      title: 'Diagnóstico tecnológico',
       text: 'Un cuestionario y una entrevista para revisar un área o un panorama general. Usted recibe un resumen con hallazgos y recomendaciones.',
       note: 'No es una auditoría completa ni una prueba de penetración, y no incluye configurar ni corregir nada.',
     },
