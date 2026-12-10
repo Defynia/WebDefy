@@ -118,11 +118,8 @@ DEFYNIA (cinco pasos) → insignias → otras marcas.
 
 ## 5. Lo que falta
 
-**A. Sin commit a la hora de escribir esto.** El hero, los capítulos y las escenas ya migrados a Tailwind por la sesión
-de la terminal (`Hero.jsx`, `ProductStory.jsx`, `Scenes.jsx`, `shield.js`, `sequence.js`, `hero.css`, `chapters.css` y
-sus líneas de `site.js`) están en la copia de trabajo esperando el visto bueno de Axel. De ese commit dependen tres
-retoques menores: borrar `src/components/Button.jsx` (puente que ya nadie importa), dejar de pasar `icon` en `verbs`
-(`index.astro`) y quitar de `global.css` las clases viejas `.mono`, `.link` y `.arrow`.
+**A. Subir y revisar con Axel.** Todo está en commits locales de la rama `rediseno-v2`. Axel vio el resultado el 10 de
+diciembre («me gusta») y pidió subirlo; la subida necesita su sesión de GitHub como AxelDefy (sección 7).
 
 **B. Sin verificar.** Safari y Firefox, un teléfono real, la transición entre páginas, y el rendimiento de la primera
 carga con la entrada del logo. El tema claro se revisó con capturas en Chromium; los renders tienen variante clara

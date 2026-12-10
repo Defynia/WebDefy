@@ -6,8 +6,8 @@
 
    Estilos con Tailwind 4: aquí viven el tema (variables y @theme), la base y unas pocas utilidades con nombre;
    el diseño de cada pieza va en su marcado, con utilidades y con los componentes de src/ui (shadcn).
-   site.css, hero.css y chapters.css son CSS anterior que todavía no se migra: entran en la capa «components»,
-   así que cualquier utilidad los pisa. Conforme una pieza pasa a utilidades, sus reglas se borran de ahí.
+   site.css, hero.css y chapters.css guardan lo poco que no se expresa con utilidades (la entrada del logo, el aviso
+   de carga del render y las capas que anima layers.js); entran en la capa «components», así que cualquier utilidad los pisa.
    ──────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -65,25 +65,6 @@
   --subtle: light-dark(#6e6e73, #86868d);                /* texto terciario (5:1) */
   --radius: 1rem;
 
-  /* Nombres del CSS anterior, apuntando a los tokens nuevos. Se van cuando site.css, hero.css y chapters.css se vacíen. */
-  --bg: var(--background);
-  --fg: var(--foreground);
-  --fg-2: var(--muted-foreground);
-  --fg-3: var(--subtle);
-  --line: var(--border);
-  --line-2: var(--input);
-  --tint: var(--muted);
-  --purple: var(--primary);
-  --purple-hi: var(--signal);
-  --black: #000;
-  --white: #fff;
-  --sans: var(--font-sans);
-  --mono: var(--font-mono);
-  --nav-h: var(--spacing-nav);
-  --pad: var(--spacing-gutter);
-  --gap: clamp(1.5rem, 4vw, 4rem);
-  --out: .15s;
-  --ease: var(--ease-soft);
 }
 @media (prefers-contrast: more) {
   :root { --muted-foreground: var(--foreground); --subtle: var(--foreground); --border: var(--foreground); --input: var(--foreground); }
@@ -159,16 +140,9 @@
   @supports not selector(:popover-open) { [popover]:not(.\:popover-open) { display: none; } }
 }
 
-/* ═════════ CLASES COMPARTIDAS DEL CSS ANTERIOR ═════════ */
-/* Las usan todavía hero.css, chapters.css y sus componentes. Lo nuevo usa utilidades y src/ui. */
+/* ═════════ LOGOTIPO ═════════ */
+/* Logo.astro: letras en el color del texto; escudo y punto de la «i», morados. Va aquí porque el SVG se arma al compilar. */
 @layer components {
-  .mono { font: 500 .75rem/1.4 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
-  .link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; text-decoration-color: var(--input); transition: color var(--out), text-decoration-color var(--out); }
-  .link:hover { color: var(--signal); text-decoration-color: currentColor; }
-  .arrow { display: inline-flex; align-items: center; gap: .3em; min-height: 2.75rem; color: var(--signal); font-size: 1.0625rem; line-height: 1.2; }
-  .arrow::after { content: "›"; }
-  .arrow:hover { text-decoration: underline; text-underline-offset: .25em; }
-  /* Logotipo (Logo.astro): letras en el color del texto; escudo y punto de la «i», morados. */
   .logo { display: block; width: auto; height: 1.375rem; fill: currentColor; overflow: visible; }
   .logo__mark, .logo__dot { fill: var(--primary); }
   .logo__mark path { stroke: var(--primary); stroke-width: 1.5; } /* cierra las juntas entre las piezas del escudo */

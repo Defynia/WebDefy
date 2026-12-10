@@ -2,34 +2,34 @@
    el render (Layers.jsx), por sus clases. Capa «components» (global.css). */
 
 /* Capas de software sobre el render (Layers.jsx, solo en páginas de marca). */
-.layer { position: absolute; z-index: 2; right: var(--pad); bottom: 12vh; width: min(23rem, 34%); padding: 1.25rem 1.35rem; border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--popover); box-shadow: 0 20px 40px -20px rgb(0 0 0 / .35); font-size: .875rem; line-height: 1.3; }
+.layer { position: absolute; z-index: 2; right: var(--spacing-gutter); bottom: 12vh; width: min(23rem, 34%); padding: 1.25rem 1.35rem; border: 1px solid var(--border); border-radius: var(--radius-2xl); background: var(--popover); box-shadow: 0 20px 40px -20px rgb(0 0 0 / .35); font-size: .875rem; line-height: 1.3; }
 .js-anim .layer { opacity: 0; }
 .reduce-motion .layer { display: none; }
 .layer__title { margin-bottom: .9rem; font-size: .8125rem; font-weight: 600; color: var(--signal); }
-.layer__foot { margin-top: .9rem; font-size: .8125rem; color: var(--fg-2); }
+.layer__foot { margin-top: .9rem; font-size: .8125rem; color: var(--muted-foreground); }
 .layer__rows { display: grid; gap: .75rem; }
 .cp-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .6rem; }
 .cp-dev { display: grid; grid-template-columns: 22px auto; column-gap: .5rem; align-items: center; font-weight: 700; }
-.cp-dev svg { grid-row: span 2; width: 22px; height: 22px; fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.cp-dev small { grid-column: 2; font-size: .75rem; font-weight: 500; color: var(--fg-2); }
+.cp-dev svg { grid-row: span 2; width: 22px; height: 22px; fill: none; stroke: var(--foreground); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.cp-dev small { grid-column: 2; font-size: .75rem; font-weight: 500; color: var(--muted-foreground); }
 .cp-line { width: 100%; height: 8px; overflow: visible; }
-.cp-line path { fill: none; stroke: var(--fg-3); stroke-width: 1.5; stroke-linecap: round; }
+.cp-line path { fill: none; stroke: var(--subtle); stroke-width: 1.5; stroke-linecap: round; }
 .chip { padding: .35rem .65rem; border: 1px solid var(--input); border-radius: 999px; font-size: .75rem; font-weight: 500; line-height: 1; white-space: nowrap; }
-.chip--ok { border-color: var(--purple); background: var(--purple); color: #fff; }
-.chip--bad { border-style: dashed; border-color: var(--fg); }
+.chip--ok { border-color: var(--primary); background: var(--primary); color: #fff; }
+.chip--bad { border-style: dashed; border-color: var(--foreground); }
 .ct-chart { width: 100%; height: 72px; overflow: visible; }
-.ct-base { fill: none; stroke: var(--line); stroke-width: 1; }
+.ct-base { fill: none; stroke: var(--border); stroke-width: 1; }
 .ct-line { fill: none; stroke: var(--signal); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.ct-alert { display: flex; gap: .6rem; margin-top: .9rem; font-size: .8125rem; color: var(--fg-2); }
-.ct-alert b { display: block; font-size: .875rem; color: var(--fg); }
-.ct-dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--fg); }
+.ct-alert { display: flex; gap: .6rem; margin-top: .9rem; font-size: .8125rem; color: var(--muted-foreground); }
+.ct-alert b { display: block; font-size: .875rem; color: var(--foreground); }
+.ct-dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--foreground); }
 .pr-nodes { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
 .pr-nodes span { padding: .75rem 0; border-radius: var(--radius-sm); background: var(--secondary); font-size: .75rem; font-weight: 500; line-height: 1; text-align: center; }
 .pr-store { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; height: 8px; margin-top: .9rem; }
-.pr-store i { border-radius: 4px; background: var(--purple); transform-origin: 0 50%; }
-.pr-cap { margin-top: .75rem; font-size: .8125rem; color: var(--fg-2); }
-.pr-cap b { color: var(--fg); }
+.pr-store i { border-radius: 4px; background: var(--primary); transform-origin: 0 50%; }
+.pr-cap { margin-top: .75rem; font-size: .8125rem; color: var(--muted-foreground); }
+.pr-cap b { color: var(--foreground); }
 @media (max-width: 56rem) {
-  .layer { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(9vh + 6rem); width: auto; padding: 1rem 1.1rem; }
+  .layer { position: absolute; left: var(--spacing-gutter); right: var(--spacing-gutter); bottom: calc(9vh + 6rem); width: auto; padding: 1rem 1.1rem; }
   .chapter--tech .stage { translate: 0 calc(var(--shrink, 0) * -6vh); scale: calc(1 - var(--shrink, 0) * .48); }
 }

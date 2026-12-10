@@ -19,7 +19,7 @@ const more = (p) => ({ href: url(p.slug + '/'), label: brandsIntro.more(p.brand)
 <Base title={seo.home.title} description={seo.home.description} intro>
 
   <Hero client:load hero={hero}
-    verbs={chapters.verbos.map(({ verbo, icon, dice, marcas }) => ({ verbo, icon, dice, id: marcas[0] }))}
+    verbs={chapters.verbos.map(({ verbo, dice, marcas }) => ({ verbo, dice, id: marcas[0] }))}
     brands={products.map((p) => ({ href: url(p.slug + '/'), label: p.brand }))} />
 
   {/* Una solución por capítulo; el capítulo se fija y su animación corre completa: un render de Blender o, en
