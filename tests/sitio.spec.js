@@ -1,9 +1,12 @@
-// Pruebas de la sección 9 de docs/PLAN.md. Corren en escritorio y en celular (playwright.config.js).
+// Pruebas del sitio (rediseño v2). Corren en escritorio y en celular (playwright.config.js).
+// Buscan por id, rol, nombre accesible y texto de site.js, nunca por clases de estilo: así sobreviven a un cambio de
+// CSS (p. ej. la migración a Tailwind) y sirven de red de seguridad mientras se hace.
 import { test, expect } from '@playwright/test';
 import * as site from '../src/content/site.js';
 
 const PAGES = ['/', ...site.products.map((p) => `/${p.slug}/`), '/aviso-de-privacidad/'];
 const VENDORS = /(^|\.)(fortinet|sentinelone|arubanetworks|hpe|nutanix|veeam|microsoft|lenovo|objectfirst)\.com$/i;
+const verbOf = Object.fromEntries(site.chapters.verbos.flatMap((v) => v.marcas.map((m) => [m, v.verbo])));
 
 // Clarity nunca sale a internet en las pruebas: se intercepta y se registra.
 async function stubClarity(page) {
@@ -34,45 +37,62 @@ function pendingTexts(node, out = []) {
   return out;
 }
 
+// ¿El elemento y todos sus ancestros tienen opacidad 1? (las entradas animadas parten de 0)
+const opaque = (el) => el.evaluate((e) => { for (let n = e; n; n = n.parentElement) if (getComputedStyle(n).opacity !== '1') return false; return true; });
+// Lleva el scroll a una fracción del recorrido fijo de un capítulo (0 = recién fijado, 1 = a punto de soltarse).
+const scrollChapter = (page, id, f) => page.evaluate(([id, f]) => {
+  document.documentElement.style.scrollBehavior = 'auto';
+  const c = document.getElementById(id);
+  scrollTo(0, c.offsetTop + (c.offsetHeight - innerHeight) * f);
+}, [id, f]);
+const overflowX = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+
 test.beforeEach(async ({ page }) => { await stubClarity(page); });
 
-test('1. En scroll 0 se ven el h1 y el subtítulo del hero', async ({ page }) => {
+test('1. Al cargar se ven el titular y el subtítulo del hero', async ({ page }) => {
   await rejectCookies(page);
   await page.goto('/');
   expect(await page.evaluate(() => scrollY)).toBe(0);
   const h1 = page.locator('h1');
+  const sub = page.getByText(site.hero.sub, { exact: true });
   await expect(h1).toHaveText(site.hero.title);
-  await expect(h1).toBeInViewport();
-  await expect(page.locator('.hero__sub')).toHaveText(site.hero.sub);
-  await expect(page.locator('.hero__sub')).toBeInViewport();
-  for (const el of [h1, page.locator('.hero__sub')]) {
-    expect(Number(await el.evaluate((e) => getComputedStyle(e).opacity))).toBe(1);
+  for (const el of [h1, sub]) {
+    await expect(el).toBeInViewport();
+    await expect.poll(() => opaque(el)).toBe(true);
+  }
+  // Cada verbo del titular lleva al capítulo de su primera marca.
+  for (const v of site.chapters.verbos) {
+    await expect(h1.getByRole('link', { name: v.dice, exact: true })).toHaveAttribute('href', `#${v.marcas[0]}`);
   }
 });
 
-test('2. El menú lleva a cada sección y a las 5 marcas; sin enlaces rotos ni a fabricantes', async ({ page, request, isMobile }) => {
+test('2. El menú lleva a cada sección y a las 5 marcas; sin enlaces rotos ni a fabricantes', async ({ page, request }) => {
   await rejectCookies(page);
   await page.goto('/');
+  const menu = page.locator('#nav-menu');
+  const sub = page.locator('#nav-soluciones');
+  // En pantalla ancha la lista va en línea; en celular es un popover que abre el botón «Menú».
+  const openMenu = async () => { if (!(await menu.isVisible())) await page.getByRole('button', { name: site.nav.menu }).click(); };
   // Cada ancla del menú existe en el inicio.
   for (const [, id] of site.nav.links) {
-    await expect(page.locator(`#nav-menu a[href="/#${id}"], #nav-menu button[aria-controls="nav-marcas"]`).first()).toHaveCount(1);
+    await expect(menu.locator(`a[href="/#${id}"]`)).toHaveCount(1);
     await expect(page.locator(`[id="${id}"]`)).toHaveCount(1);
   }
-  // Las 5 páginas de marca están en el desplegable.
-  const brandHrefs = await page.locator('#nav-marcas a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  // Las 5 páginas de marca están en «Soluciones».
+  const brandHrefs = await sub.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   for (const p of site.products) expect(brandHrefs).toContain(`/${p.slug}/`);
 
   // Navegar de verdad con el menú.
-  if (isMobile) await page.locator('.nav__toggle').click();
-  await page.locator('#nav-menu a[href="/#necesidades"]').click();
-  await expect(page).toHaveURL(/#necesidades$/);
-  await expect(page.locator('#necesidades h2')).toBeInViewport();
+  await openMenu();
+  await menu.locator('a[href="/#servicios"]').click();
+  await expect(page).toHaveURL(/#servicios$/);
+  await expect(page.locator('#servicios h2')).toBeInViewport();
   // La barra se esconde al bajar; un poco de scroll hacia arriba la regresa.
   await page.evaluate(() => scrollBy(0, -120));
-  await expect(page.locator('#nav')).not.toHaveClass(/nav--hidden/);
-  if (isMobile) await page.locator('.nav__toggle').click();
-  await page.locator('.nav__drop-btn').click();
-  await page.locator('#nav-marcas a[href="/sentinelone/"]').click();
+  await expect(page.locator('#nav')).toBeInViewport();
+  await openMenu();
+  if (!(await sub.isVisible())) await page.getByRole('button', { name: site.nav.soluciones }).click();
+  await sub.locator('a[href="/sentinelone/"]').click();
   await expect(page).toHaveURL(/\/sentinelone\/$/);
   await expect(page.locator('h1')).toHaveText('SentinelOne');
 
@@ -100,11 +120,10 @@ test('2b. La barra se esconde al bajar y vuelve al subir', async ({ page }) => {
   await rejectCookies(page);
   await page.goto('/');
   const nav = page.locator('#nav');
+  await expect(nav).toBeInViewport();
   await page.evaluate(() => scrollTo(0, 900));
-  await expect(nav).toHaveClass(/nav--hidden/);
   await expect(nav).not.toBeInViewport();
   await page.evaluate(() => scrollBy(0, -200));
-  await expect(nav).not.toHaveClass(/nav--hidden/);
   await expect(nav).toBeInViewport();
 });
 
@@ -121,7 +140,7 @@ test('3. Sin afirmaciones retiradas, sin «Lorem» y sin datos pendientes', asyn
   }
 });
 
-test('4. El formulario valida sus 8 campos y confirma el envío', async ({ page }) => {
+test('4. El formulario valida, trae elegidos el tipo y el interés, y confirma el envío', async ({ page }) => {
   await rejectCookies(page);
   let sent = null;
   await page.route('**/contacto.php', (route) => {
@@ -129,17 +148,23 @@ test('4. El formulario valida sus 8 campos y confirma el envío', async ({ page 
     route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
   });
   await page.goto('/#contacto');
-  const form = page.locator('form.form');
-  await page.waitForFunction(() => !document.querySelector('form.form').closest('astro-island').hasAttribute('ssr')); // ya hidratado
+  const form = page.locator('#contacto form');
+  await page.waitForFunction(() => !document.querySelector('#contacto form').closest('astro-island').hasAttribute('ssr')); // ya hidratado
+  const submit = form.getByRole('button', { name: site.form.submit });
   await form.locator('[name="telefono"]').fill('abc');
   await form.locator('[name="telefono"]').blur(); // el error del teléfono aparece al salir y mueve el botón
-  await form.getByRole('button', { name: site.form.submit }).click();
-  for (const name of ['tipo', 'interes', 'nombre', 'empresa', 'correo', 'telefono', 'mensaje', 'privacidad']) {
+  await submit.click();
+  for (const name of ['nombre', 'empresa', 'correo', 'telefono', 'mensaje', 'privacidad']) {
     await expect(form.locator(`#${name}-error`), `sin error en ${name}`).toBeVisible();
   }
-  await expect(form.locator('.form__status')).toHaveText(site.form.status.check);
+  await expect(form.getByRole('status')).toHaveText(site.form.status.check);
   expect(sent).toBeNull();
-
+  // Tipo de solicitud e interés no se piden: llegan elegidos (asesoría, «aún no lo sé») y van plegados.
+  await expect(form.locator('[name="tipo"]')).toHaveValue(site.form.tipos[0]);
+  await expect(form.locator('[name="interes"]')).toHaveValue(site.form.labels.other);
+  await expect(form.locator('[name="tipo"]')).toBeHidden();
+  // «Cambiar» los despliega.
+  await form.getByText(site.form.labels.change, { exact: true }).click();
   await form.locator('[name="tipo"]').selectOption('Diagnóstico');
   await form.locator('[name="interes"]').selectOption('Fortinet');
   await form.locator('[name="nombre"]').fill('Ana López');
@@ -148,8 +173,8 @@ test('4. El formulario valida sus 8 campos y confirma el envío', async ({ page 
   await form.locator('[name="telefono"]').fill('33 1234 5678');
   await form.locator('[name="mensaje"]').fill('Queremos revisar la seguridad de la oficina.');
   await form.locator('[name="privacidad"]').check();
-  await form.getByRole('button', { name: site.form.submit }).click();
-  await expect(form.locator('.form__status')).toHaveText(site.form.status.ok);
+  await submit.click();
+  await expect(form.getByRole('status')).toHaveText(site.form.status.ok);
   for (const v of ['Diagn', 'Fortinet', 'Ana L', 'ana@despacho.com', 'privacidad']) expect(sent).toContain(v);
 });
 
@@ -162,18 +187,32 @@ test('4b. «Solicitar asesoría sobre [marca]» llega con la marca elegida', asy
   await expect(page.locator('[name="tipo"]')).toHaveValue('Asesoría');
 });
 
+test('4c. Cada servicio lleva al formulario con su interés elegido', async ({ page }) => {
+  await rejectCookies(page);
+  await page.goto('/');
+  const items = page.locator('#servicios [id^="servicio-"]');
+  await expect(items).toHaveCount(site.services.items.length);
+  await page.waitForFunction(() => !document.querySelector('#contacto form').closest('astro-island').hasAttribute('ssr'));
+  const s = site.services.items.find((x) => x.id === 'soporte');
+  await page.locator('#servicio-soporte').getByRole('link').click();
+  await expect(page.locator('[name="interes"]')).toHaveValue(s.title);
+  // El de diagnóstico además cambia el tipo de solicitud.
+  await page.locator('#servicio-diagnostico').getByRole('link').click();
+  await expect(page.locator('[name="tipo"]')).toHaveValue(site.form.tipoIds.diagnostico);
+});
+
 test.describe('5. Movimiento reducido', () => {
   test.use({ reducedMotion: 'reduce' });
   test('el contenido se ve completo sin animación', async ({ page }) => {
     await rejectCookies(page);
-    for (const path of ['/', '/sentinelone/']) {
+    for (const path of ['/', '/sentinelone/', '/fortinet/']) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveClass(/reduce-motion/);
-      const hidden = await page.evaluate(() => [...document.querySelectorAll('main h1, main h2, main h3, main h4, main p, main li, .tile')]
-        .filter((el) => el.getClientRects().length && !el.closest('[aria-hidden="true"], .form__hp'))
-        .filter((el) => { for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).opacity === '0') return true; return false; })
+      const hidden = await page.evaluate(() => [...document.querySelectorAll('main :is(h1, h2, h3, h4, p, li, dt, dd)')]
+        .filter((el) => el.getClientRects().length && !el.closest('[aria-hidden="true"], [hidden]') && el.textContent.trim())
+        .filter((el) => { for (let e = el; e; e = e.parentElement) if (Number(getComputedStyle(e).opacity) < 0.99) return true; return false; })
         .map((el) => el.textContent.trim().slice(0, 60)));
-      expect(hidden, `elementos invisibles en ${path}`).toEqual([]);
+      expect(hidden, `elementos a medio ver en ${path}`).toEqual([]);
     }
   });
 });
@@ -186,35 +225,38 @@ test('6. Sin WebGL: carga el texto y el escudo se queda como imagen fija', async
   });
   await page.goto('/');
   await expect(page.locator('h1')).toHaveText(site.hero.title);
-  await expect(page.locator('.hero__shield-fallback')).toBeVisible();
+  await expect(page.locator('#top img')).toBeVisible();
   await page.waitForTimeout(1500);
-  await expect(page.locator('.hero__stage canvas')).toHaveCount(0);
+  await expect(page.locator('#top canvas')).toHaveCount(0);
 });
 
 test('7. Todo se recorre con teclado', async ({ page, isMobile }) => {
   await rejectCookies(page);
   await page.goto('/');
+  const skip = page.getByRole('link', { name: 'Saltar al contenido' });
   await page.keyboard.press('Tab');
-  await expect(page.locator('.skip')).toBeFocused();
+  await expect(skip).toBeFocused();
   if (!isMobile) {
-    await page.locator('.nav__drop-btn').focus();
+    // «Soluciones» abre con Enter, Tab entra a su lista y Escape la cierra y devuelve el foco.
+    const trigger = page.getByRole('button', { name: site.nav.soluciones });
+    await trigger.focus();
     await page.keyboard.press('Enter');
-    await expect(page.locator('.nav__drop-btn')).toHaveAttribute('aria-expanded', 'true');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('Tab');
-    await expect(page.locator('#nav-marcas a').first()).toBeFocused();
+    await expect(page.locator('#nav-soluciones a').first()).toBeFocused();
     await page.keyboard.press('Escape');
-    await expect(page.locator('.nav__drop-btn')).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.locator('.nav__drop-btn')).toBeFocused();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).toBeFocused();
   }
   // Recorre la página con Tab: cada elemento enfocado se ve, y se llega al formulario y al pie.
-  await page.locator('.skip').focus();
+  await skip.focus();
   const seen = new Set();
   for (let i = 0; i < 400; i++) {
     await page.keyboard.press('Tab');
     const info = await page.evaluate(() => {
       const el = document.activeElement;
       const r = el.getBoundingClientRect();
-      return { key: el.outerHTML.slice(0, 80), w: r.width, h: r.height, submit: el.matches('form.form button[type="submit"]'), legal: el.matches('.footer__legal') };
+      return { key: el.outerHTML.slice(0, 80), w: r.width, h: r.height, submit: el.matches('#contacto form button[type="submit"]'), legal: el.matches('footer a[href$="aviso-de-privacidad/"]') };
     });
     expect(info.w * info.h, `foco sin tamaño visible: ${info.key}`).toBeGreaterThan(0);
     if (info.submit) seen.add('submit');
@@ -260,8 +302,9 @@ test('9. Sin errores en la consola', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
   for (const path of PAGES) {
     await page.goto(path);
-    // Recorre la página para que carguen los capítulos, renders y diagramas.
+    // Recorre la página para que carguen los capítulos, renders y escenas.
     await page.evaluate(async () => {
+      document.documentElement.style.scrollBehavior = 'auto';
       for (let y = 0; y < document.body.scrollHeight; y += innerHeight * 0.8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
     });
     await page.waitForTimeout(500);
@@ -273,34 +316,37 @@ test('9. Sin errores en la consola', async ({ page }) => {
 const style = (loc) => loc.evaluate((e) => { const s = getComputedStyle(e); return { filter: s.filter, opacity: s.opacity }; });
 const GRAY = { filter: 'grayscale(1)', opacity: '0.6' };
 const COLOR = { filter: 'grayscale(0)', opacity: '1' };
+const badges = (scope) => scope.locator('img[tabindex="0"]'); // las insignias son las únicas imágenes enfocables
 
 test('10. Insignias: en gris y a color con hover y con foco (escritorio); a color en celular', async ({ page, isMobile }) => {
   await rejectCookies(page);
   await page.goto('/');
-  const badges = page.locator('#por-que .cert img');
+  const why = page.locator('#por-que');
+  const imgs = badges(why);
   // Solo las que tienen imagen: falta la de HPE Aruba, no queda hueco.
-  await expect(badges).toHaveCount(site.certificaciones.length - 1);
-  await expect(page.locator('#por-que .certs__text')).toHaveText(site.certificacionesTexto);
+  await expect(imgs).toHaveCount(site.certificaciones.length - 1);
+  await expect(why.getByText(site.certificacionesTexto, { exact: true })).toHaveCount(1);
   for (const c of site.certificaciones.filter((x) => x.archivo !== 'hpe-clearpass')) {
     await expect(page.getByAltText(c.nombre, { exact: true })).toHaveCount(1);
   }
   if (isMobile) {
-    expect(await style(badges.first())).toEqual(COLOR);
+    expect(await style(imgs.first())).toEqual(COLOR);
     return;
   }
-  const [first, second] = [badges.nth(0), badges.nth(1)];
+  const [first, second] = [imgs.nth(0), imgs.nth(1)];
+  const tip = (img) => img.locator('xpath=following-sibling::*[1]'); // el globo con el nombre
   await first.scrollIntoViewIfNeeded();
   expect(await style(first)).toEqual(GRAY);
   await first.hover();
   await expect.poll(() => style(first)).toEqual(COLOR);
-  await expect(page.locator('#por-que .cert__tip').first()).toBeVisible();
+  await expect(tip(first)).toBeVisible();
   // Con el teclado: Tab desde la primera insignia enfoca la segunda, que pasa a color y muestra su nombre.
   await page.mouse.move(0, 0);
   await first.focus();
   await page.keyboard.press('Tab');
   await expect(second).toBeFocused();
   await expect.poll(() => style(second)).toEqual(COLOR);
-  await expect(page.locator('#por-que .cert__tip').nth(1)).toBeVisible();
+  await expect(tip(second)).toBeVisible();
 });
 
 test('10b. Insignias por marca; sin imágenes no hay franja ni imágenes rotas', async ({ page }) => {
@@ -308,8 +354,8 @@ test('10b. Insignias por marca; sin imágenes no hay franja ni imágenes rotas',
   const count = { fortinet: 2, nutanix: 3, aruba: 0, sentinelone: 0, veeam: 0 };
   for (const [slug, n] of Object.entries(count)) {
     await page.goto(`/${slug}/`);
-    await expect(page.locator('.cert img')).toHaveCount(n);
-    await expect(page.locator('.certs')).toHaveCount(n ? 1 : 0);
+    await expect(badges(page.locator('main'))).toHaveCount(n);
+    await expect(page.getByText(site.certificacionesTexto, { exact: true })).toHaveCount(n ? 1 : 0);
   }
   // Ninguna imagen rota en el inicio ni en las páginas de marca.
   for (const path of PAGES) {
@@ -322,89 +368,62 @@ test('10b. Insignias por marca; sin imágenes no hay franja ni imágenes rotas',
   }
 });
 
-// Capítulos con diagrama en filas (SentinelOne y Veeam), en el inicio y en su página.
-const ROWS = [['/', '#sentinelone'], ['/sentinelone/', '#sentinelone-detalle'], ['/', '#veeam'], ['/veeam/', '#veeam-detalle']];
-// Contraste WCAG de cada texto del capítulo contra el primer fondo opaco detrás de él.
-const contrasts = (sel) => (async (sel) => {
-  const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
-  const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
-  // Fondo: el primer color opaco hacia arriba; en un degradado (botones), su primer tono, que es el más claro.
-  const bgOf = (el) => {
-    for (let e = el; e; e = e.parentElement) {
-      const cs = getComputedStyle(e);
-      const g = cs.backgroundImage.match(/rgba?\([^)]*\)/);
-      if (g) return rgb(g[0]);
-      const c = rgb(cs.backgroundColor);
-      if (c.length && (c[3] ?? 1) > 0.5) return c;
-    }
-    return [255, 255, 255];
-  };
-  const out = [];
-  const walk = document.createTreeWalker(document.querySelector(sel), NodeFilter.SHOW_TEXT);
-  for (let n; (n = walk.nextNode());) {
-    const el = n.parentElement;
-    if (!n.textContent.trim() || !el.getClientRects().length) continue;
-    const [a, b] = [lum(rgb(getComputedStyle(el).color)), lum(bgOf(el))];
-    out.push({ text: n.textContent.trim().slice(0, 30), ratio: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100 });
-  }
-  return out;
-})(sel);
-
-for (const scheme of ['light', 'dark']) {
-  test.describe(`11. Diagrama en filas (${scheme})`, () => {
-    test.use({ colorScheme: scheme, reducedMotion: 'reduce' });
-
-    test('contraste de textos ≥ 4.5:1 y estado final con movimiento reducido', async ({ page }) => {
-      await rejectCookies(page);
-      for (const [path, sel] of ROWS) {
-        await page.goto(path);
-        const low = (await page.evaluate(contrasts, sel)).filter((x) => x.ratio < 4.5);
-        expect(low, `${path} ${sel}`).toEqual([]);
-        // Estado final sin animar: conectores completos, ✕, palomita, «cifrada» y candado a color.
-        const ops = await page.locator(`${sel} :is(.rs-card, .rs-x, .rs-check, .rs-status, .rs-enc, .rs-icon--on)`).evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
-        expect(ops.every((o) => o === '1')).toBe(true);
-        const draws = await page.locator(`${sel} .rs-link`).evaluateAll((els) => els.map((e) => getComputedStyle(e).getPropertyValue('--draw').trim()));
-        expect(draws.every((d) => d === '' || d === '1')).toBe(true);
-      }
-    });
-  });
-}
-
-test('11b. SentinelOne: orden del texto, botón al final, diagrama accesible y sin desbordes', async ({ page, isMobile }) => {
+test('11. Soluciones: un capítulo por marca, con su nombre como título y su verbo como etiqueta', async ({ page }) => {
   await rejectCookies(page);
-  const s1 = site.products.find((p) => p.slug === 'sentinelone');
   await page.goto('/');
-  const ch = page.locator('#sentinelone');
-  await expect(ch.locator('.rs__title')).toHaveText('SentinelOne');
-  await expect(ch.locator('.rs__que')).toHaveText(s1.que);
-  await expect(ch.locator('.rs__list li')).toHaveText(s1.paraLista);
-  const ejemplo = ch.locator('.rs__text--2 p').first();
-  await expect(ejemplo).toHaveText(s1.ejemplo);
-  // El ejemplo va en el color del texto principal y el botón va después del ejemplo.
-  expect(await ejemplo.evaluate((e) => getComputedStyle(e).color)).toBe(await ch.locator('.rs__que').evaluate((e) => getComputedStyle(e).color));
-  const btn = ch.locator('.rs__text--2 a.btn');
-  await expect(btn).toHaveText(site.brandsIntro.more('SentinelOne'));
-  expect((await btn.boundingBox()).y).toBeGreaterThan((await ejemplo.boundingBox()).y);
-  // Un solo diagrama con role="img" que describe las dos secuencias; íconos decorativos ocultos.
-  const dg = ch.locator('.rs__diagram');
-  await expect(dg).toHaveAttribute('role', 'img');
-  await expect(dg).toHaveAttribute('aria-label', s1.diagrama.label);
-  expect(await ch.locator('.rs-icon, .rs-enc, .rs-check').evaluateAll((els) => els.every((e) => e.getAttribute('aria-hidden') === 'true'))).toBe(true);
-  // Fila 1 a la altura de «Para qué sirve» y fila 2 a la de «Un ejemplo» (escritorio); en celular, debajo de su texto.
-  const [t1, t2, r1, r2] = await Promise.all(['.rs__text--1', '.rs__text--2', '.rs-row--1', '.rs-row--2'].map((s) => ch.locator(s).boundingBox()));
-  if (isMobile) {
-    expect(r1.y).toBeGreaterThan(t1.y + t1.height - 1);
-    expect(r2.y).toBeGreaterThan(t2.y + t2.height - 1);
-  } else {
-    expect(Math.abs((r1.y + r1.height / 2) - (t1.y + t1.height / 2))).toBeLessThan(40);
-    expect(Math.abs((r2.y + r2.height / 2) - (t2.y + t2.height / 2))).toBeLessThan(40);
-    // Tarjetas del mismo tamaño en las dos filas.
-    const sizes = await ch.locator('.rs-card').evaluateAll((els) => els.map((e) => `${Math.round(e.offsetWidth)}x${Math.round(e.offsetHeight)}`));
-    expect(new Set(sizes).size).toBe(1);
+  const ids = await page.locator('#soluciones > section, #soluciones > astro-island > section').evaluateAll((els) => els.map((e) => e.id));
+  expect(ids).toEqual(site.products.map((p) => p.slug));
+  for (const p of site.products) {
+    const ch = page.locator(`[id="${p.slug}"]`);
+    await expect(page.locator(`[id="${p.slug}-title"]`)).toHaveText(p.brand); // el nombre de la solución
+    await expect(ch.getByText(verbOf[p.slug], { exact: true }).first()).toHaveCount(1);
+    await expect(ch.getByText(p.que, { exact: true })).toHaveCount(1);
+    await expect(ch.getByRole('link', { name: site.brandsIntro.more(p.brand) })).toHaveAttribute('href', `/${p.slug}/`);
   }
-  // Sin desbordes horizontales.
-  for (const path of ['/', '/sentinelone/', '/veeam/']) {
-    await page.goto(path);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('11b. Cada capítulo se queda fijo durante todo su recorrido', async ({ page }) => {
+  await rejectCookies(page);
+  await page.goto('/');
+  for (const p of site.products) {
+    const title = page.locator(`[id="${p.slug}-title"]`);
+    // De recién fijado a punto de soltarse, el título no sale de la pantalla: la animación se ve completa en su espacio.
+    for (const f of [0.02, 0.5, 0.98]) {
+      await scrollChapter(page, p.slug, f);
+      await expect(title, `${p.brand} al ${f * 100} %`).toBeInViewport({ ratio: 1 });
+      await expect.poll(() => opaque(title)).toBe(true);
+    }
+    // El recorrido fijo mide al menos una pantalla y media.
+    const travel = await page.evaluate((id) => (document.getElementById(id).offsetHeight - innerHeight) / innerHeight, p.slug);
+    expect(travel).toBeGreaterThan(1.5);
+  }
+});
+
+test.describe('11c. Escenas de SentinelOne y Veeam', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test('se describen para lectores de pantalla y, sin animación, se ven completas', async ({ page }) => {
+    await rejectCookies(page);
+    for (const p of site.products.filter((x) => x.escena)) {
+      for (const [path, id] of [['/', p.slug], [`/${p.slug}/`, `${p.slug}-detalle`]]) {
+        await page.goto(path);
+        const art = page.locator(`[id="${id}"]`).getByRole('img');
+        await expect(art, `${path} #${id}`).toHaveAttribute('aria-label', p.escena.label);
+        await expect(art).toBeVisible();
+      }
+    }
+    // La regla 3-2-1-1-0 acompaña a Veeam.
+    await page.goto('/');
+    await expect(page.locator('#veeam').getByRole('list', { name: site.products.find((x) => x.slug === 'veeam').rule.title }).getByRole('listitem')).toHaveCount(5);
+  });
+});
+
+test('12. Teléfono primero: ninguna página se desborda a lo ancho', async ({ page }) => {
+  await rejectCookies(page);
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const path of PAGES) {
+      await page.goto(path);
+      expect(await overflowX(page), `${path} a ${width} px`).toBeLessThanOrEqual(0);
+    }
   }
 });

@@ -111,6 +111,34 @@ real, y el rendimiento de la primera carga con la entrada del logo (el mensaje a
 **F. Limpieza posible.** Las variantes claras de los renders (`d-light`, `m-light`, unos 120 MB) ya no se usan; Axel
 aceptó dejarlas en el repo por ahora.
 
+## 5 bis. Migración a Tailwind (decidida el 10 de diciembre)
+
+Axel decidió pasar el sitio a Tailwind («adapta todo a tailwind para que sea más fácil») para que los componentes de
+21st.dev y shadcnspace.com entren casi tal cual. Reglas comunes para quien migre, de modo que dos sesiones escriban igual:
+
+- **Instalación.** Tailwind 4 con `@tailwindcss/vite` (sin `tailwind.config.js`: el tema va en CSS, en `@theme`).
+  shadcn se configura con `components.json` a mano. El `CLAUDE.md` prohíbe carpetas anidadas en `src/`, así que los
+  componentes de shadcn van en `src/ui` y las utilidades en `src/lib` (alias `@/ui`, `@/lib`), no en `components/ui`.
+  Componentes en `.jsx` (`"tsx": false`).
+- **Colores: solo los tres de la marca.** Se usan por su papel, con los nombres de shadcn, para que cualquier componente
+  importado salga ya con la paleta: `background` (negro), `foreground` (blanco), `primary` (#6610F2, con
+  `primary-foreground` blanco), `muted-foreground` (texto de apoyo), `border`, `ring`. Además `signal`: el morado
+  legible como texto según el fondo (#9470FF sobre negro, #6610F2 sobre blanco). Nada de colores sueltos de la paleta
+  de Tailwind (`purple-500`, `zinc-900`…).
+- **Sección invertida.** La clase `.invert` solo cambia esas variables; las utilidades son las mismas.
+- **Esquinas.** `--radius: 0`: todo recto. El único adorno es el chaflán del botón principal.
+- **Tipografía.** `font-sans` es Sofia Sans y `font-mono` es IBM Plex Mono. Los tamaños fluidos del sitio se definen
+  una vez en el tema (titular del hero, título de capítulo, título de sección, entrada, etiqueta) y se usan por nombre.
+- **Teléfono primero.** Sin prefijo es teléfono; `lg:` (1024 px) es la disposición ancha. No se cambian los cortes de
+  Tailwind, para que los componentes importados se comporten como en su origen.
+- **Qué se queda como HTML nativo.** El menú (`popover`), el acordeón de servicios (`details`) y la lista desplegable
+  del formulario. Funcionan sin script y son accesibles; se les da estilo con utilidades, no se sustituyen por
+  componentes con JavaScript.
+- **Qué se queda en CSS.** Lo que una utilidad no expresa bien: `@keyframes`, la transición entre páginas, la animación
+  ligada al scroll, las fases de la entrada del logo (`html[data-phase]`) y el anclaje del menú flotante.
+- **Sin degradados de color ni resplandores** como decoración (fue una de las quejas de Axel sobre la versión
+  anterior: «AI slop»). Solo velos a negro para que el texto se lea sobre los renders.
+
 ## 6. Cómo trabajar
 
 - `npm ci`, `npm run dev` (http://localhost:4321), `npm run build`, `npm test`.
