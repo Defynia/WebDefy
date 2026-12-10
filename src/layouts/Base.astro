@@ -1,26 +1,28 @@
 ---
 import '../styles/global.css';
+import { Font } from 'astro:assets';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import CookieBanner from '../components/CookieBanner.astro';
 import { url } from '../scripts/url.js';
 
-interface Props { title: string; description: string; current?: string }
-const { title, description, current = '' } = Astro.props;
+// intro: la página abre con la entrada del logo (solo el inicio).
+interface Props { title: string; description: string; current?: string; intro?: boolean }
+const { title, description, current = '', intro = false } = Astro.props;
 const site = Astro.site;
 const clarityId = import.meta.env.PUBLIC_CLARITY_ID || '';
 const canonical = site ? new URL(Astro.url.pathname, site).href : null;
 ---
 <!doctype html>
-<html lang="es-MX">
+<html lang="es-MX" data-intro={intro ? '' : undefined}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content={description}>
 {!site && <meta name="robots" content="noindex">}
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_MX">
 <meta property="og:site_name" content="defynia">
@@ -31,22 +33,23 @@ const canonical = site ? new URL(Astro.url.pathname, site).href : null;
 {site && <meta property="og:image" content={new URL(url('assets/og.jpg'), site).href}>}
 <meta name="twitter:card" content={site ? 'summary_large_image' : 'summary'}>
 <link rel="icon" type="image/svg+xml" href={url('assets/favicon.svg')}>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Inter: respaldo de SF Pro fuera de Apple. Outfit: solo el wordmark. -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<!-- Tipografías servidas por el propio sitio (astro.config.mjs → fonts). -->
+<Font cssVariable="--font-sans" preload />
+<Font cssVariable="--font-mono" preload />
 <script is:inline>
-  // Antes de pintar: tema elegido (o el del sistema) y si habrá animación.
-  try { var t = localStorage.getItem('defy-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
-  var dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  document.querySelector('meta[name="theme-color"]').content = dark ? '#000000' : '#ffffff';
+  // Antes de pintar: si habrá animación y, en el inicio, si toca la entrada del logo (una vez por visita).
   // ?motion=1 fuerza la experiencia completa aunque el sistema pida movimiento reducido (revisión/QA).
+  var root = document.documentElement;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]motion=1\b/.test(location.search)) {
-    document.documentElement.classList.add('reduce-motion');
+    root.classList.add('reduce-motion');
   } else {
-    document.documentElement.classList.add('js-anim');
+    root.classList.add('js-anim');
+    var seen = false;
+    try { seen = sessionStorage.getItem('defy-intro') === '1'; } catch (e) {}
+    // Con ancla (p. ej. /#contacto) la persona va a un lugar concreto: sin entrada.
+    if (root.hasAttribute('data-intro') && !seen && !location.hash) root.dataset.phase = 'intro';
     // Si los scripts no arrancan en 4 s, se muestra todo sin animación.
-    setTimeout(function () { if (!window.__defyReady) document.documentElement.classList.remove('js-anim'); }, 4000);
+    setTimeout(function () { if (!window.__defyReady) { root.classList.remove('js-anim'); delete root.dataset.phase; } }, 4000);
   }
 </script>
 {clarityId && (
@@ -75,19 +78,30 @@ const canonical = site ? new URL(Astro.url.pathname, site).href : null;
 <Footer clarity={Boolean(clarityId)} />
 {clarityId && <CookieBanner />}
 <script>
-  import { themeSwitch, navMenu, navDropdown, navAutoHide } from '../scripts/nav.js';
-  import { reveals, tileLight } from '../scripts/reveals.js';
+  import { navMenu, navAutoHide } from '../scripts/nav.js';
   import { trackClicks, clarityEvent } from '../scripts/clarity.js';
   window.__defyReady = true;
-  themeSwitch();
   navMenu();
-  navDropdown();
   navAutoHide();
-  reveals();
-  tileLight();
   trackClicks();
   const marca = document.getElementById('contenido').dataset.marca;
   if (marca) clarityEvent(`visita_pagina_${marca}`);
+
+  // Transición entre páginas: el nombre de la marca que se pulsa viaja hasta el título de su página (CSS: name «marca»).
+  // Dentro de un capítulo, quien viaja es su título (el mismo nombre que encabeza la página); en el resto, el enlace.
+  // Solo se toca el elemento elegido: escribir style en los demás descuadraría la hidratación de React.
+  const unname = () => document.querySelectorAll('[style*="view-transition-name"]').forEach((x) => x.style.removeProperty('view-transition-name'));
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest?.('a[data-vt]');
+    if (!a) return;
+    unname();
+    const title = a.closest('.chapter, .brief')?.querySelector('.chapter__title, .section__title');
+    (title ?? a).style.viewTransitionName = 'marca';
+  });
+  addEventListener('pageshow', (e) => { if (e.persisted) unname(); });
+
+  // Red de seguridad: si el hero no llega a soltar la entrada del logo, el contenido se muestra igual.
+  setTimeout(() => { const r = document.documentElement; if (r.dataset.phase === 'intro') r.dataset.phase = 'enter'; }, 5000);
 </script>
 </body>
 </html>

@@ -2,12 +2,11 @@ import { useEffect, useRef } from 'react';
 import { createTimeline, utils } from 'animejs';
 import { scrub } from '../scripts/scroll.js';
 import { reducedMotion } from '../scripts/media.js';
-import { clarityEvent } from '../scripts/clarity.js';
 import { brandPage } from '../content/site.js';
 import Icon from './Icon.jsx';
 import Button from './Button.jsx';
 
-// Capítulo de marca con diagrama en filas (SentinelOne y Veeam): a la izquierda el texto, a la derecha el diagrama.
+// Capítulo con diagrama en filas de las páginas de SentinelOne y Veeam (no tienen render): texto a la izquierda, diagrama a la derecha.
 // Cada fila del diagrama queda a la altura del texto que la explica (fila 1 = «Para qué sirve», fila 2 = «Un ejemplo»).
 // El estado final está en el CSS; anime.js solo lo construye con el scroll. Con movimiento reducido no se anima.
 
@@ -63,10 +62,9 @@ function rowTimeline(row) {
   return tl;
 }
 
-export default function RowsStory({ product, variant, alt = false, links = [], level = 2 }) {
+export default function RowsStory({ product, links = [], level = 2 }) {
   const ref = useRef(null);
-  const home = variant === 'home';
-  const id = home ? product.slug : `${product.slug}-detalle`;
+  const id = `${product.slug}-detalle`;
   const Title = `h${level}`;
   const Sub = `h${level + 1}`;
   const d = product.diagrama;
@@ -81,36 +79,29 @@ export default function RowsStory({ product, variant, alt = false, links = [], l
         offs.push(scrub(tl, row, { enter: '95% top', leave: '65% top' }), () => tl.revert());
       });
     }
-    if (home) {
-      const seen = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) { clarityEvent(`capitulo_${product.slug}`); seen.disconnect(); }
-      }, { rootMargin: '-50% 0px' });
-      seen.observe(section);
-      offs.push(() => seen.disconnect());
-    }
     return () => offs.forEach((off) => off());
   }, []);
 
   return (
-    <section className={`rs${alt ? ' rs--alt' : ''}`} id={id} aria-labelledby={`${id}-title`} ref={ref}>
+    <section className="rs" id={id} aria-labelledby={`${id}-title`} ref={ref}>
       <div className="rs__grid">
         <header className="rs__head">
           <Title className="rs__title" id={`${id}-title`} translate="no">{product.brand}</Title>
           <p className="rs__que">{product.que}</p>
         </header>
-        <div className="rs__text rs__text--1" data-reveal>
+        <div className="rs__text rs__text--1">
           <Sub className="rs__sub">{brandPage.para}</Sub>
           {product.paraLista
             ? <ul className="rs__list">{product.paraLista.map((x) => <li key={x}>{x}</li>)}</ul>
             : <p>{product.para}</p>}
         </div>
-        <div className="rs__text rs__text--2" data-reveal>
+        <div className="rs__text rs__text--2">
           <Sub className="rs__sub">{brandPage.ejemplo}</Sub>
           <p>{product.ejemplo}</p>
           {first && (
             <p className="rs__links">
               <Button href={first.href}>{first.label}</Button>
-              {rest.map(({ href, label }) => <a className="link-more" href={href} key={href}>{label}</a>)}
+              {rest.map(({ href, label }) => <a className="arrow" href={href} key={href}>{label}</a>)}
             </p>
           )}
         </div>
@@ -124,7 +115,7 @@ export default function RowsStory({ product, variant, alt = false, links = [], l
             </div>
           ))}
         </div>
-        {!home && product.tech.note && <p className="rs__note">{product.tech.note}</p>}
+        {product.tech.note && <p className="rs__note mono">{product.tech.note}</p>}
       </div>
     </section>
   );

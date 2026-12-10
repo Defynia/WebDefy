@@ -1,22 +1,31 @@
 ---
-import { products, nav, footer, cookies } from '../content/site.js';
+// Pie: el logotipo a todo lo ancho, las demás marcas con las que se trabaja, enlaces y la nota de marcas registradas.
+import { products, nav, footer, cookies, brandsIntro } from '../content/site.js';
 import { url } from '../scripts/url.js';
+import Logo from './Logo.astro';
 const home = url();
 const { clarity = false } = Astro.props;
 ---
 <footer class="footer">
-  <div class="wrap">
-    <p class="footer__note">{footer.trademarks}</p>
-    <div class="footer__row">
-      <span>© 2026 <span translate="no">defynia</span></span>
-      <ul class="footer__links">
+  <Logo />
+  <div class="footer__cols">
+    <p class="footer__also">{brandsIntro.also}</p>
+    <nav class="footer__links mono" aria-label="Pie">
+      <ul>
         <li><a href={home}>{nav.home}</a></li>
-        {products.map((p) => <li><a href={url(p.slug + '/')} translate="no">{p.brand}</a></li>)}
-        <li><a href={`${home}#servicios`}>Servicios</a></li>
-        <li><a href={`${home}#contacto`}>Contacto</a></li>
-        <li><a class="footer__legal" href={url('aviso-de-privacidad/')}>{footer.privacy}</a></li>
-        {clarity && <li><button class="footer__legal footer__btn" type="button" data-cookies="open">{cookies.change}</button></li>}
+        {nav.links.map(([label, id]) => <li><a href={`${home}#${id}`}>{label}</a></li>)}
       </ul>
-    </div>
+      <ul translate="no">
+        {products.map((p) => <li><a href={url(p.slug + '/')}>{p.brand}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+  <p class="footer__note">{footer.trademarks}</p>
+  <div class="footer__row mono">
+    <span>© 2026 <span translate="no">defynia</span></span>
+    <ul>
+      <li><a class="footer__legal" href={url('aviso-de-privacidad/')}>{footer.privacy}</a></li>
+      {clarity && <li><button class="footer__legal footer__btn" type="button" data-cookies="open">{cookies.change}</button></li>}
+    </ul>
   </div>
 </footer>

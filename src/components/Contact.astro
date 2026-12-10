@@ -1,6 +1,8 @@
 ---
+// Contacto: título, formulario y qué pasa después (cómo trabajamos, canales). En teléfono van en ese orden;
+// en pantalla ancha el formulario queda a la derecha.
 import ContactForm from './ContactForm.jsx';
-import { contact, contactSection as t, form, services, products, visible } from '../content/site.js';
+import { contact, contactSection as t, form, services, products, steps, visible } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
 const digits = (v) => v.replace(/\D/g, '');
@@ -14,39 +16,40 @@ const interests = [
   { options: [{ id: 'otro', label: form.labels.other }] },
 ];
 ---
-<section class="section section--alt contact" id="contacto" aria-labelledby="contact-title">
-  <div class="wrap">
-    <h2 class="contact__title" id="contact-title">{t.title}</h2>
-    <p class="section__lead" data-reveal>{t.text}</p>
-    <div class="contact__grid">
-      <div data-reveal>
-        <ContactForm client:load form={form} interests={interests} turnstileSitekey={contact.turnstileSitekey} privacyHref={url('aviso-de-privacidad/')} />
-      </div>
-      <div class="contact__aside" data-reveal>
-        <dl class="channels">
-          <div><dt>{t.email}</dt><dd><a href={`mailto:${contact.email}`} data-evento="clic_correo">{contact.email}</a></dd></div>
-          <div><dt>{t.offices}</dt><dd>{contact.oficinas.map((o) => o.ciudad).join(' · ')}</dd></div>
-          {phones.map((o) => (
-            <div><dt>{t.phone}: {o.ciudad}</dt><dd><a href={`tel:+${digits(o.telefono.valor)}`} data-evento="clic_telefono">{o.telefono.valor}</a></dd></div>
-          ))}
-          {visible(contact.whatsapp) && (
-            <div><dt>{t.whatsapp}</dt><dd><a href={`https://wa.me/${digits(contact.whatsapp.valor)}`} target="_blank" rel="noopener" data-evento="clic_whatsapp">{contact.whatsapp.valor}</a></dd></div>
-          )}
-          {visible(contact.horario) && <div><dt>{t.hours}</dt><dd>{contact.horario.valor}</dd></div>}
-          {redes.length > 0 && (
-            <div><dt>{t.social}</dt><dd class="channels__social">{redes.map((r) => <a href={r.url} target="_blank" rel="noopener">{r.nombre}</a>)}</dd></div>
-          )}
-        </dl>
-        <div class="contact__actions">
-          <a class="link-more" href={`mailto:${contact.email}?subject=${subject}`} data-evento="clic_correo">{t.writeEmail}</a>
-        </div>
-        {visible(contact.emergencias) && (
-          <div class="emergency">
-            <h3 class="emergency__title">{contact.emergencias.titulo}</h3>
-            <p>{contact.emergencias.texto} <a href={`tel:+${digits(contact.emergencias.valor)}`} data-evento="clic_telefono">{contact.emergencias.valor}</a></p>
-          </div>
+<section class="section contact" id="contacto" aria-labelledby="contact-title">
+  <div class="split contact__grid">
+    <div class="contact__head">
+      <h2 class="contact__title" id="contact-title">{t.title}</h2>
+      <p class="section__lead">{t.text}</p>
+    </div>
+    <div class="contact__form">
+      <ContactForm client:load form={form} interests={interests} turnstileSitekey={contact.turnstileSitekey} privacyHref={url('aviso-de-privacidad/')} />
+    </div>
+    <div class="contact__aside">
+      <p class="section__label mono" id="steps-title">{steps.title}</p>
+      <ol class="steps" aria-labelledby="steps-title">
+        {steps.items.map((s) => <li>{s}</li>)}
+      </ol>
+      <dl class="channels">
+        <div><dt class="mono">{t.email}</dt><dd><a class="link" href={`mailto:${contact.email}?subject=${subject}`} data-evento="clic_correo">{contact.email}</a></dd></div>
+        <div><dt class="mono">{t.offices}</dt><dd>{contact.oficinas.map((o) => o.ciudad).join(' y ')}</dd></div>
+        {phones.map((o) => (
+          <div><dt class="mono">{t.phone}: {o.ciudad}</dt><dd><a class="link" href={`tel:+${digits(o.telefono.valor)}`} data-evento="clic_telefono">{o.telefono.valor}</a></dd></div>
+        ))}
+        {visible(contact.whatsapp) && (
+          <div><dt class="mono">{t.whatsapp}</dt><dd><a class="link" href={`https://wa.me/${digits(contact.whatsapp.valor)}`} target="_blank" rel="noopener" data-evento="clic_whatsapp">{contact.whatsapp.valor}</a></dd></div>
         )}
-      </div>
+        {visible(contact.horario) && <div><dt class="mono">{t.hours}</dt><dd>{contact.horario.valor}</dd></div>}
+        {redes.length > 0 && (
+          <div><dt class="mono">{t.social}</dt><dd class="channels__social">{redes.map((r) => <a class="link" href={r.url} target="_blank" rel="noopener">{r.nombre}</a>)}</dd></div>
+        )}
+      </dl>
+      {visible(contact.emergencias) && (
+        <div class="emergency">
+          <h3 class="emergency__title">{contact.emergencias.titulo}</h3>
+          <p>{contact.emergencias.texto} <a class="link" href={`tel:+${digits(contact.emergencias.valor)}`} data-evento="clic_telefono">{contact.emergencias.valor}</a></p>
+        </div>
+      )}
     </div>
   </div>
 </section>

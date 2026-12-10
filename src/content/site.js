@@ -34,58 +34,55 @@ export const contact = {
   turnstileSitekey: '',
 };
 
+// Menú: «Soluciones» despliega las páginas de marca; el resto son anclas del inicio.
 export const nav = {
+  soluciones: 'Soluciones',
   links: [
-    ['Qué hacemos', 'que-hacemos'],
-    ['Necesidades', 'necesidades'],
     ['Servicios', 'servicios'],
-    ['Marcas', 'marcas'], // desplegable con las páginas de marca
-    ['Por qué DEFYNIA', 'por-que'],
     ['Contacto', 'contacto'],
   ],
   cta: 'Solicitar diagnóstico',
+  menu: 'Menú',
   home: 'Inicio',
 };
 
+// El titular nombra cuatro verbos; cada uno (`chapters.verbos[].dice`) enlaza al capítulo de su solución.
 export const hero = {
-  eyebrow: 'Integrador de tecnología para empresas',
-  title: 'Protegemos su operación. Impulsamos su crecimiento.',
-  sub: 'Integramos ciberseguridad, redes, infraestructura y respaldo para su empresa, desde el diagnóstico hasta el soporte.',
-  support: 'Para empresas que dependen de su tecnología y no pueden detenerse.',
+  title: 'Protegemos, conectamos, modernizamos y respaldamos la tecnología de su empresa.',
+  sub: 'Integramos ciberseguridad, redes, infraestructura y respaldo, desde el diagnóstico hasta el soporte.',
   primary: 'Solicitar diagnóstico',
-  secondary: 'Ver cómo le ayudamos',
+  place: 'Integrador de tecnología para empresas',
+  brands: 'Marcas que integramos',
 };
 
-export const about = {
-  title: 'Qué hacemos',
-  text: 'DEFYNIA es una empresa mexicana de integración de soluciones de tecnologías de la información. Ayudamos a las organizaciones a proteger, conectar, modernizar y administrar su tecnología. No solo vendemos equipos: entendemos cómo opera su empresa, le recomendamos la tecnología adecuada, la implementamos y le acompañamos después del proyecto.',
-  stepsTitle: 'Cómo trabajamos',
-  stepsLabel: 'Usted recibe:',
-  steps: [
-    ['Entendemos lo que necesita', 'Un diagnóstico con hallazgos y prioridades.'],
-    ['Diseñamos la solución', 'Una propuesta técnica y económica a su medida.'],
-    ['La implementamos sin detener su operación', 'La solución instalada, configurada y probada.'],
-    ['La administramos, si usted lo pide', 'Nos encargamos de la operación diaria.'],
-    ['Le acompañamos', 'Soporte, mantenimiento y renovaciones.'],
+// Capítulos del inicio: uno por solución (`products`, en su orden), con su nombre como título. Aquí solo va el verbo
+// que agrupa a cada solución: rotula su capítulo, y en el titular («Protegemos, conectamos…») enlaza al capítulo de
+// la primera marca de su lista.
+export const chapters = {
+  title: 'Soluciones',
+  verbos: [
+    { verbo: 'Proteger', dice: 'Protegemos', marcas: ['fortinet', 'sentinelone'] },
+    { verbo: 'Conectar', dice: 'conectamos', marcas: ['aruba'] },
+    { verbo: 'Modernizar', dice: 'modernizamos', marcas: ['nutanix'] },
+    { verbo: 'Respaldar', dice: 'respaldamos', marcas: ['veeam'] },
   ],
 };
 
-export const needs = {
-  title: '¿Qué necesita su empresa?',
-  helpLabel: 'Cómo le ayudamos',
-  // links: slugs de marca (van a su página) o '#ancla' con texto.
+// Se muestran junto al formulario: qué pasa después de escribirnos.
+export const steps = {
+  title: 'Cómo trabajamos',
   items: [
-    { quote: 'Quiero proteger mi empresa de ataques', help: 'Detenemos ataques en la entrada de su red, en el correo y en cada computadora y servidor.', links: ['fortinet', 'sentinelone'] },
-    { quote: 'Necesito conectar mis oficinas y sucursales', help: 'Conectamos sus sitios y a su personal remoto de forma segura, con una red cableada y un Wi-Fi confiables.', links: ['fortinet', 'aruba'] },
-    { quote: 'Mis servidores ya son viejos o caros de mantener', help: 'Modernizamos servidores y almacenamiento en una sola plataforma que se actualiza sin detener la operación.', links: ['nutanix'] },
-    { quote: 'No quiero perder mi información', help: 'Respaldamos servidores, nube y Microsoft 365, y comprobamos que la información se pueda recuperar.', links: ['veeam'] },
-    { quote: 'No tengo un equipo de TI que se encargue', help: 'Administramos su tecnología día a día y le damos soporte cuando lo necesita.', links: [['#servicio-administrados', 'Servicios administrados']] },
+    'Entendemos lo que necesita',
+    'Diseñamos la solución',
+    'La implementamos sin detener su operación',
+    'La administramos, si usted lo pide',
+    'Le acompañamos',
   ],
-  foot: 'Trabajamos con empresas de manufactura, comercio, logística, servicios financieros, educación y gobierno, entre otras.',
 };
 
 export const services = {
   title: 'Servicios',
+  lead: 'Administramos su tecnología día a día y le damos soporte cuando lo necesita.',
   cta: 'Solicitar información',
   items: [
     {
@@ -117,18 +114,17 @@ export const services = {
 };
 
 export const brandsIntro = {
-  title: 'Las marcas con las que trabajamos',
-  text: 'Representamos a fabricantes líderes y los integramos en una sola solución para su empresa.',
   also: 'También trabajamos con Microsoft, Lenovo, HPE y Object First.',
   more: (brand) => `Conocer ${brand}`,
 };
 
-// Capa general (inicio y página de marca), ejemplos, productos, capítulo técnico y ficha.
+// Por marca: `corto` (una línea para el menú), capa general, ejemplos, productos, capítulo técnico y ficha.
 // En la ficha no van modelos específicos ni cifras de rendimiento (plan, regla 2.2).
 export const products = [
   {
     slug: 'fortinet',
     brand: 'Fortinet',
+    corto: 'Seguridad y conexión de la red',
     sequence: 'fortinet',
     que: 'Protege y conecta su red. Su equipo principal, el firewall, se coloca entre su empresa e internet y decide qué entra y qué sale.',
     para: 'Detener ataques, conectar sucursales y personal remoto de forma segura, y seguir operando aunque falle un proveedor de internet.',
@@ -170,6 +166,7 @@ export const products = [
   {
     slug: 'sentinelone',
     brand: 'SentinelOne',
+    corto: 'Protección de computadoras y servidores',
     que: 'Protege computadoras, servidores, cuentas de usuario y nube con inteligencia artificial que trabaja en el propio equipo, incluso sin internet.',
     para: 'Detener virus y ransomware, regresar un equipo atacado a como estaba antes del ataque y detectar cuentas robadas.',
     paraLista: ['Detiene virus y ransomware.', 'Regresa un equipo atacado a como estaba antes del ataque.', 'Detecta cuentas robadas y las bloquea.'],
@@ -235,7 +232,7 @@ export const products = [
   {
     slug: 'aruba',
     brand: 'HPE Aruba Networking',
-    short: 'Aruba',
+    corto: 'Red cableada y Wi-Fi',
     sequence: 'aruba',
     que: 'Arma la red interna de su empresa: cables, switches, Wi-Fi y el control de quién se conecta.',
     para: 'Una red estable que no falla, Wi-Fi separado para empleados y visitantes, y que solo se conecte quien debe.',
@@ -277,6 +274,7 @@ export const products = [
   {
     slug: 'nutanix',
     brand: 'Nutanix',
+    corto: 'Servidores y almacenamiento',
     sequence: 'nutanix',
     que: 'Junta servidores, almacenamiento y virtualización en una sola plataforma que se administra desde un solo lugar.',
     para: 'Modernizar equipos viejos, actualizar sin detener la operación y crecer por etapas, sin comprar de más.',
@@ -319,6 +317,7 @@ export const products = [
   {
     slug: 'veeam',
     brand: 'Veeam',
+    corto: 'Respaldo y recuperación',
     que: 'Respalda y recupera la información de su empresa: servidores, aplicaciones, correo y archivos.',
     para: 'Recuperar un archivo borrado, un servidor dañado o la operación completa después de un ataque.',
     ejemplo: 'Muchas empresas creen que Microsoft 365 respalda su correo y sus archivos. Nosotros los respaldamos aparte para que pueda recuperarlos.',
@@ -406,21 +405,19 @@ export const brandPage = {
   ],
   cta: (brand) => `Solicitar asesoría sobre ${brand}`,
   others: 'Otras marcas',
-  homeLink: 'Ver en el inicio',
 };
 
 export const why = {
   title: 'Por qué DEFYNIA',
-  // dato: complemento que se muestra solo cuando se confirma.
+  // cifra: el dato en grande; texto: lo que significa. dato: complemento que se muestra solo cuando se confirma.
   items: [
-    { title: 'Equipo certificado por Fortinet, Nutanix y HPE Aruba Networking' },
-    { title: 'Reconocimiento Best Seller de Fortinet', text: 'Por nuestras implementaciones.', dato: { valor: '', pendiente: true } }, // valor: el año
-    { title: 'Otras empresas del sector nos subcontratan', text: 'Para sus implementaciones.' },
-    { title: 'Capacitación constante', text: 'De nuestro equipo en cada fabricante.' },
-    { title: 'Atención personalizada', text: 'Le acompañamos antes, durante y después del proyecto.' },
-    { title: 'Tiempos de respuesta acordados por contrato (SLA)', dato: { valor: '24/7, los 365 días, con tiempo de respuesta de hasta 30 minutos.', pendiente: false } },
-    { title: '10 años de experiencia', pendiente: true },
+    { cifra: '24/7', texto: 'Atención los 365 días, con tiempos de respuesta acordados por contrato (SLA).' },
+    { cifra: '30 min', texto: 'Tiempo de respuesta de hasta 30 minutos.' },
+    { cifra: 'Best Seller', texto: 'Reconocimiento de Fortinet por nuestras implementaciones.', dato: { valor: '', pendiente: true } }, // valor: el año
+    { cifra: '10 años', title: '10 años de experiencia', pendiente: true },
   ],
+  nota: 'Otras empresas del sector nos subcontratan para sus implementaciones.',
+  sectores: 'Trabajamos con empresas de manufactura, comercio, logística, servicios financieros, educación y gobierno, entre otras.',
 };
 
 // Certificaciones personales de los ingenieros (no un nivel de partner). Sin fechas.
@@ -444,7 +441,6 @@ export const contactSection = {
   whatsapp: 'WhatsApp',
   hours: 'Horario',
   social: 'Redes',
-  writeEmail: 'Escribir por correo',
   emailSubject: 'Solicitud de información',
 };
 
@@ -460,6 +456,9 @@ export const form = {
     telefono: 'Teléfono',
     interes: 'Solución o servicio de interés',
     mensaje: 'Descripción breve',
+    // El tipo y el interés llegan elegidos según el botón que trajo a la persona; aquí se pueden cambiar.
+    context: 'Su solicitud',
+    change: 'Cambiar',
     optional: '(opcional)',
     choose: 'Seleccione…',
     servicesGroup: 'Servicios',
@@ -546,13 +545,12 @@ export const privacy = {
         ['Proveedor de hospedaje y correo:', 'recibe el formulario y nos entrega el mensaje.'], // + nombre cuando privacy.hosting se confirme
         ['Cloudflare Turnstile:', 'verifica que el envío lo hace una persona y no un programa automático.'],
         ['Microsoft Clarity:', 'mide cómo se navega el sitio, solo si usted lo acepta.'],
-        ['Google Fonts:', 'sirve la tipografía del sitio y recibe su dirección IP al cargarla.'],
       ],
     },
     {
       title: 'Cookies y almacenamiento en su navegador',
       text: [
-        'El sitio guarda en su navegador el tema que usted elige (claro u oscuro) y su respuesta al aviso de cookies.',
+        'El sitio guarda en su navegador su respuesta al aviso de cookies y, solo mientras dura su visita, que ya vio la animación de inicio.',
         'Usamos Microsoft Clarity para entender cómo se navega el sitio, con mapas de calor y grabaciones de sesión anónimas. Clarity solo se activa si usted lo acepta en el aviso de cookies; si lo rechaza, no se carga.',
         'Usted puede retirar su consentimiento cuando quiera desde «Preferencias de cookies», al pie de cada página. Al retirarlo, Clarity deja de medir y se borran sus cookies.',
         'Cloudflare Turnstile puede usar cookies técnicas propias para la verificación.',

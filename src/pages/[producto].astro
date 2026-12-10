@@ -1,6 +1,6 @@
 ---
-// Una página por marca: /fortinet, /sentinelone, /aruba, /nutanix, /veeam.
-// Orden: qué hace y para qué sirve → ejemplos de uso → productos → render y ficha → cómo lo implementa DEFYNIA → asesoría.
+// Una página por marca: /fortinet, /sentinelone, /aruba, /nutanix, /veeam. Aquí vive lo técnico.
+// Orden: qué hace y para qué sirve → ejemplos de uso → productos → render o diagrama → ficha → cómo lo implementa DEFYNIA → asesoría.
 import Base from '../layouts/Base.astro';
 import ProductStory from '../components/ProductStory.jsx';
 import RowsStory from '../components/RowsStory.jsx';
@@ -15,82 +15,79 @@ export function getStaticPaths() {
 const { product: p } = Astro.props;
 const others = products.filter((o) => o !== p);
 const ask = `${url()}?tipo=asesoria&interes=${p.slug}#contacto`;
+const links = [{ href: ask, label: t.cta(p.brand) }];
 ---
 <Base title={`${p.brand}: DEFYNIA`} description={p.tech.description} current={p.slug}>
 
-  <section class="section brand-intro" aria-labelledby="brand-title">
-    <div class="wrap">
-      <h1 class="brand-intro__title" id="brand-title" translate="no">{p.brand}</h1>
-      <p class="section__lead section__lead--wide">{p.que}</p>
-      <dl class="brand-intro__facts">
-        <div><dt>{t.para}</dt><dd>{p.para}</dd></div>
-        <div><dt>{t.ejemplo}</dt><dd>{p.ejemplo}</dd></div>
-      </dl>
-      <p class="next__cta"><Button size="lg" href={ask}>{t.cta(p.brand)}</Button></p>
-    </div>
+  <section class="brand-intro" aria-labelledby="brand-title">
+    <h1 class="brand-intro__title" id="brand-title" translate="no">{p.brand}</h1>
+    <p class="brand-intro__lead">{p.que}</p>
+    <dl class="brand-intro__facts">
+      <div><dt class="mono">{t.para}</dt><dd>{p.para}</dd></div>
+      <div><dt class="mono">{t.ejemplo}</dt><dd>{p.ejemplo}</dd></div>
+    </dl>
+    <p class="next__cta"><Button size="lg" href={ask}>{t.cta(p.brand)}</Button></p>
   </section>
 
-  <section class="section section--alt" aria-labelledby="uses-title">
-    <div class="wrap">
-      <h2 class="section__title" id="uses-title">{t.usos}</h2>
-      <ul class="uses" data-reveal>
+  <section class="section" aria-labelledby="uses-title">
+    <div class="split">
+      <header class="split__head"><h2 class="section__title" id="uses-title">{t.usos}</h2></header>
+      <ul class="uses">
         {p.usos.map((u) => <li>{u}</li>)}
       </ul>
     </div>
   </section>
 
   <section class="section" aria-labelledby="products-title">
-    <div class="wrap">
-      <h2 class="section__title" id="products-title">{t.productos}</h2>
-      <dl class="specs specs--products" data-reveal>
-        {p.productos.map(([name, line]) => <div><dt translate="no">{name}</dt><dd>{line}</dd></div>)}
-      </dl>
-      {p.note && <p class="brand-note" data-reveal>{p.note}</p>}
-      {p.rule && (
-        <div class="rule" data-reveal>
-          <h3 class="section__subtitle">{p.rule.title}</h3>
-          <ol class="rule__items">
-            {p.rule.items.map(([n, text]) => <li><span class="rule__n">{n}</span>{text}</li>)}
-          </ol>
-        </div>
-      )}
+    <div class="split">
+      <header class="split__head"><h2 class="section__title" id="products-title">{t.productos}</h2></header>
+      <div>
+        <dl class="specs">
+          {p.productos.map(([name, line]) => <div><dt translate="no">{name}</dt><dd>{line}</dd></div>)}
+        </dl>
+        {p.note && <p class="brand-note">{p.note}</p>}
+        {p.rule && (
+          <div class="brand-rule">
+            <h3>{p.rule.title}</h3>
+            <ol class="rule" aria-label={p.rule.title}>
+              {p.rule.items.map(([n, text], i) => <li><span class="rule__n" style={`--i:${i}`}>{n}</span><span class="rule__t">{text}</span></li>)}
+            </ol>
+          </div>
+        )}
+      </div>
     </div>
   </section>
 
   {p.diagrama ? (
-    <RowsStory client:load product={p} variant="tech" level={2} alt
-      links={[{ href: ask, label: t.cta(p.brand) }, { href: `${url()}#${p.slug}`, label: t.homeLink }]} />
+    <RowsStory client:load product={p} links={links} />
   ) : (
-    <ProductStory client:load product={p} variant="tech" level={2} alt
-      links={[{ href: ask, label: t.cta(p.brand) }, { href: `${url()}#${p.slug}`, label: t.homeLink }]} />
+    <ProductStory client:load variant="tech" id={`${p.slug}-detalle`} title={p.tech.title} sub={p.tech.sub}
+      eyebrow={p.brand !== p.tech.title ? p.brand : undefined} sequence={p.sequence}
+      captions={p.tech.captions} steps={p.steps} layers={p.tech.layers} note={p.tech.note} links={links} />
   )}
 
-  <section class="section section--alt" id="ficha" aria-labelledby="specs-title">
-    <div class="wrap">
-      <h2 class="section__title" id="specs-title">{t.specs}</h2>
-      <dl class="specs" data-reveal>
+  {/* La ficha va en papel blanco: se lee como una hoja de datos. */}
+  <section class="section invert" id="ficha" aria-labelledby="specs-title">
+    <div class="split">
+      <header class="split__head"><h2 class="section__title" id="specs-title">{t.specs}</h2></header>
+      <dl class="specs specs--sheet">
         {p.specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
     </div>
   </section>
 
   <section class="section" aria-labelledby="how-title">
-    <div class="wrap">
-      <h2 class="section__title" id="how-title">{t.how}</h2>
-      <svg class="steps__line" viewBox="0 0 1000 8" preserveAspectRatio="none" aria-hidden="true"><path d="M4 4H996" vector-effect="non-scaling-stroke" /></svg>
-      <ol class="steps">
-        {t.howSteps.map(([title, text], i) => (
-          <li><span class="steps__n">{i + 1}</span><h3>{title}</h3><p>{text}</p></li>
-        ))}
-      </ol>
-      <Certs marca={p.brand} />
-      <p class="next__cta" data-reveal><Button size="lg" href={ask}>{t.cta(p.brand)}</Button></p>
-      <nav class="others" aria-label={t.others} data-reveal>
-        <p class="others__lead">{t.others}</p>
-        <ul>
-          {others.map((o) => <li><a class="link-more" href={url(o.slug + '/')} translate="no">{o.brand}</a></li>)}
-        </ul>
-      </nav>
-    </div>
+    <h2 class="section__title" id="how-title">{t.how}</h2>
+    <ol class="how">
+      {t.howSteps.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
+    </ol>
+    <Certs marca={p.brand} />
+    <p class="next__cta"><Button size="lg" href={ask}>{t.cta(p.brand)}</Button></p>
+    <nav class="others" aria-label={t.others}>
+      <p class="others__lead mono">{t.others}</p>
+      <ul>
+        {others.map((o) => <li><a href={url(o.slug + '/')} translate="no">{o.brand}</a></li>)}
+      </ul>
+    </nav>
   </section>
 </Base>

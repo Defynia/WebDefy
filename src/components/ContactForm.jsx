@@ -5,13 +5,15 @@ import Button from './Button.jsx';
 import Field from './Field.jsx';
 
 // Valida al salir de cada campo y envía a contacto.php, que vuelve a validar todo (la validación real está en el servidor).
-// Los enlaces «Solicitar…» eligen el tipo y el interés: ?tipo=…&interes=… en la URL o data-tipo/data-interes en el enlace.
+// El tipo de solicitud y el interés llegan elegidos y van plegados («Su solicitud… Cambiar»): los enlaces «Solicitar…»
+// los fijan con ?tipo=…&interes=… en la URL o data-tipo/data-interes en el enlace; sin eso, asesoría y «aún no lo sé».
 
 export default function ContactForm({ form: t, interests, turnstileSitekey, privacyHref }) {
   const form = useRef(null);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ text: '', kind: '' });
   const [sending, setSending] = useState(false);
+  const [ctx, setCtx] = useState({ tipo: t.tipos[0], interes: t.labels.other });
 
   const errorOf = (input) => {
     if (input.type === 'checkbox') return input.checked ? '' : t.errors.privacy;
@@ -20,12 +22,8 @@ export default function ContactForm({ form: t, interests, turnstileSitekey, priv
   };
 
   useEffect(() => {
-    const el = form.current.elements;
     const label = (id) => interests.flatMap((g) => g.options).find((o) => o.id === id)?.label;
-    const choose = ({ tipo, interes }) => {
-      if (t.tipoIds[tipo]) el.tipo.value = t.tipoIds[tipo];
-      if (label(interes)) el.interes.value = label(interes);
-    };
+    const choose = ({ tipo, interes }) => setCtx((c) => ({ tipo: t.tipoIds[tipo] ?? c.tipo, interes: label(interes) ?? c.interes }));
     const q = new URLSearchParams(location.search);
     choose({ tipo: q.get('tipo'), interes: q.get('interes') });
     const onClick = (e) => {
@@ -86,22 +84,27 @@ export default function ContactForm({ form: t, interests, turnstileSitekey, priv
 
   return (
     <form className="form" ref={form} action={url('contacto.php')} method="post" noValidate onSubmit={onSubmit} onBlur={onBlur} onChange={onChange} onInput={onChange}>
-      <div className="form__row">
-        {field('tipo', L.tipo, (
-          <select {...aria('tipo')} required defaultValue="">
-            <option value="" disabled>{L.choose}</option>
-            {t.tipos.map((x) => <option key={x}>{x}</option>)}
-          </select>
-        ))}
-        {field('interes', L.interes, (
-          <select {...aria('interes')} required defaultValue="">
-            <option value="" disabled>{L.choose}</option>
-            {interests.map((g) => g.group
-              ? <optgroup key={g.group} label={g.group}>{g.options.map((o) => <option key={o.id}>{o.label}</option>)}</optgroup>
-              : g.options.map((o) => <option key={o.id}>{o.label}</option>))}
-          </select>
-        ))}
-      </div>
+      <details className="form__ctx">
+        <summary>
+          <span className="form__ctx-k mono">{L.context}</span>
+          <span className="form__ctx-v">{ctx.tipo} / {ctx.interes}</span>
+          <span className="form__ctx-edit mono">{L.change}</span>
+        </summary>
+        <div className="form__row">
+          {field('tipo', L.tipo, (
+            <select {...aria('tipo')} required value={ctx.tipo} onChange={(e) => setCtx((c) => ({ ...c, tipo: e.target.value }))}>
+              {t.tipos.map((x) => <option key={x}>{x}</option>)}
+            </select>
+          ))}
+          {field('interes', L.interes, (
+            <select {...aria('interes')} required value={ctx.interes} onChange={(e) => setCtx((c) => ({ ...c, interes: e.target.value }))}>
+              {interests.map((g) => g.group
+                ? <optgroup key={g.group} label={g.group}>{g.options.map((o) => <option key={o.id}>{o.label}</option>)}</optgroup>
+                : g.options.map((o) => <option key={o.id}>{o.label}</option>))}
+            </select>
+          ))}
+        </div>
+      </details>
       <div className="form__row">
         {field('nombre', L.nombre, <input {...aria('nombre')} autoComplete="name" required minLength={2} maxLength={80} placeholder={P.nombre} />)}
         {field('empresa', L.empresa, <input {...aria('empresa')} autoComplete="organization" required minLength={2} maxLength={120} placeholder={P.empresa} />)}

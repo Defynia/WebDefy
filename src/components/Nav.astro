@@ -1,54 +1,38 @@
 ---
-import { products, contact, nav } from '../content/site.js';
+// Barra de navegación: logo, «Soluciones» (las páginas de marca), anclas del inicio y el botón de diagnóstico.
+// Una sola lista: sin script es un popover nativo bajo la barra; nav.js la pone en línea cuando cabe.
+import { products, nav } from '../content/site.js';
 import { url } from '../scripts/url.js';
 import Button from './Button.jsx';
+import Logo from './Logo.astro';
 
 const { current = '' } = Astro.props;
 const home = url();
 ---
 <header class="nav" id="nav">
   <div class="nav__bar">
-    <a class="nav__brand" href={home} aria-label="defynia, inicio">
-      <img src={url('assets/logo-shield.svg')} width="26" height="26" alt="">
-      <span translate="no">defynia</span>
-    </a>
-    <nav class="nav__menu" id="nav-menu" aria-label="Principal">
-      <ul class="nav__links">
-        {nav.links.map(([label, id]) => id === 'marcas' ? (
-          <li class="nav__drop">
-            <button class="nav__drop-btn" type="button" aria-expanded="false" aria-controls="nav-marcas">{label}</button>
-            <ul class="nav__sub" id="nav-marcas">
-              <li><a href={`${home}#marcas`}>Todas las marcas</a></li>
-              {products.map((p) => (
-                <li><a href={url(p.slug + '/')} aria-current={current === p.slug ? 'page' : undefined} translate="no">{p.brand}</a></li>
-              ))}
-            </ul>
-          </li>
-        ) : (
-          <li><a href={`${home}#${id}`}>{label}</a></li>
-        ))}
+    <a class="nav__brand" href={home} aria-label="defynia, inicio"><Logo /></a>
+    <nav class="nav__nav" aria-label="Principal">
+      <button class="nav__toggle" type="button" popovertarget="nav-menu" popovertargetaction="toggle" aria-controls="nav-menu" aria-expanded="false">{nav.menu}</button>
+      <ul class="nav__menu" id="nav-menu" popover="auto">
+        <li>
+          {/* Angosta: rótulo con la lista siempre a la vista. Ancha: botón que abre la lista flotante. */}
+          <span class="nav__label">{nav.soluciones}</span>
+          <button class="nav__trigger" type="button" popovertarget="nav-soluciones" aria-controls="nav-soluciones" aria-expanded="false">{nav.soluciones}</button>
+          <ul class="nav__sub" id="nav-soluciones">
+            {products.map((p) => (
+              <li>
+                <a href={url(p.slug + '/')} aria-current={current === p.slug ? 'page' : undefined}>
+                  <span translate="no">{p.brand}</span>
+                  <small>{p.corto}</small>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
+        {nav.links.map(([label, id]) => <li><a href={`${home}#${id}`}>{label}</a></li>)}
       </ul>
-      <div class="nav__extra">
-        <div class="nav__theme">
-          <span id="theme-label">Tema</span>
-          <div class="seg" role="radiogroup" aria-labelledby="theme-label">
-            <button type="button" role="radio" data-theme-set="light">Claro</button>
-            <button type="button" role="radio" data-theme-set="dark">Oscuro</button>
-            <button type="button" role="radio" data-theme-set="system">Sistema</button>
-          </div>
-        </div>
-        <div class="nav__cta">
-          <p class="nav__contact"><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
-        </div>
-      </div>
     </nav>
-    <div class="nav__end">
-      <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Modo oscuro">
-        <span class="theme-switch__thumb" aria-hidden="true"></span>
-      </button>
-      <Button size="sm" arrow={false} href={`${home}#contacto`} data-tipo="diagnostico" data-interes="diagnostico">{nav.cta}</Button>
-      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menú"><span></span><span></span></button>
-    </div>
+    <Button size="sm" arrow={false} href={`${home}#contacto`} data-tipo="diagnostico" data-interes="diagnostico">{nav.cta}</Button>
   </div>
-  <span class="nav__progress" aria-hidden="true"></span>
 </header>

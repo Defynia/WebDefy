@@ -13,7 +13,7 @@ const shown = certificaciones.filter((c) => !marca || c.marca === marca).map((c)
 const groups = [...new Set(shown.map((c) => c.marca))].map((m) => [m, shown.filter((c) => c.marca === m)]);
 ---
 {groups.length > 0 && (
-  <div class="certs" data-reveal>
+  <div class="certs">
     <p class="certs__text">{certificacionesTexto}</p>
     <ul class="certs__groups" translate="no">
       {groups.map(([m, items]) => (

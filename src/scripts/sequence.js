@@ -1,10 +1,7 @@
 import { url } from './url.js';
 
-const dark = () => {
-  const t = document.documentElement.dataset.theme;
-  return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-};
-
+// Cuadros de un render de Blender (public/sequences/[id]) dibujados en un <canvas> según el progreso del scroll.
+// El sitio es de fondo negro: se usan siempre las variantes «dark» (d- en escritorio, m- en celular).
 export class SequenceStage {
   constructor(stage, id, ctx) {
     Object.assign(this, { stage, id, ctx, p: 0, target: 0, f: 0, raf: 0, gen: 0, frames: [], disposed: false });
@@ -34,17 +31,13 @@ export class SequenceStage {
     this.stage.prepend(this.canvas);
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(this.stage);
-    this.onTheme = () => this.load();
-    addEventListener('defy-theme', this.onTheme);
-    this.mq = matchMedia('(prefers-color-scheme: dark)');
-    this.mq.addEventListener('change', this.onTheme);
     this.resize();
     this.load();
     return true;
   }
 
   variant() {
-    const want = `${this.ctx.mobile ? 'm' : 'd'}-${dark() ? 'dark' : 'light'}`;
+    const want = `${this.ctx.mobile ? 'm' : 'd'}-dark`;
     const vs = this.tl.variants ?? [want];
     return vs.includes(want) ? want : vs.find((v) => v[0] === want[0]) ?? vs[0];
   }
@@ -136,8 +129,6 @@ export class SequenceStage {
     this.gen++;
     cancelAnimationFrame(this.raf);
     this.ro?.disconnect();
-    removeEventListener('defy-theme', this.onTheme);
-    this.mq?.removeEventListener('change', this.onTheme);
     this.frames.forEach((b) => b?.close());
     this.frames = [];
     this.canvas?.remove();

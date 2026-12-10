@@ -9,9 +9,8 @@ const cookies = t.sections[3];
 ---
 <Base title={seo.privacy.title} description={seo.privacy.description}>
   <div class="legal">
-    <div class="wrap">
       <h1 class="legal__title">{t.title}</h1>
-      {visible(t.updated) && <p class="legal__date">{t.updatedLabel} {t.updated.valor}</p>}
+      {visible(t.updated) && <p class="legal__date mono">{t.updatedLabel} {t.updated.valor}</p>}
 
       <h2>{t.responsable.title}</h2>
       <p>{t.responsable.text(val(t.razonSocial), val(t.domicilio))}</p>
@@ -40,7 +39,6 @@ const cookies = t.sections[3];
       <h2>{t.changes.title}</h2>
       <p>{t.changes.text}</p>
 
-      <p class="legal__back"><a class="link-more" href={`${url()}#contacto`}>{t.back}</a></p>
-    </div>
+      <p class="legal__back"><a class="arrow" href={`${url()}#contacto`}>{t.back}</a></p>
   </div>
 </Base>
