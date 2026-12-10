@@ -1,6 +1,7 @@
 ---
 // Una página por marca: /fortinet, /sentinelone, /aruba, /nutanix, /veeam. Aquí vive lo técnico.
 // Orden: qué hace y para qué sirve → ejemplos de uso → productos → render o escena → ficha → cómo lo implementa DEFYNIA → asesoría.
+import { Check } from 'lucide-react';
 import Base from '../layouts/Base.astro';
 import ProductStory from '../components/ProductStory.jsx';
 import Certs from '../components/Certs.astro';
@@ -15,41 +16,49 @@ const { product: p } = Astro.props;
 const others = products.filter((o) => o !== p);
 const ask = `${url()}?tipo=asesoria&interes=${p.slug}#contacto`;
 const links = [{ href: ask, label: t.cta(p.brand) }];
+// Sección en dos columnas: el título a la izquierda (se queda fijo mientras pasa el contenido) y el contenido a la derecha.
+const split = 'grid gap-x-16 gap-y-8 lg:grid-cols-[5fr_7fr]';
+const stick = 'lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)] lg:self-start';
+const row = 'grid gap-x-10 gap-y-1 border-t border-border py-5 sm:grid-cols-[2fr_3fr]';
 ---
 <Base title={`${p.brand}: DEFYNIA`} description={p.tech.description} current={p.slug}>
 
-  <section class="brand-intro" aria-labelledby="brand-title">
-    <h1 class="brand-intro__title" id="brand-title" translate="no">{p.brand}</h1>
-    <p class="brand-intro__lead">{p.que}</p>
-    <dl class="brand-intro__facts">
-      <div><dt class="mono">{t.para}</dt><dd>{p.para}</dd></div>
-      <div><dt class="mono">{t.ejemplo}</dt><dd>{p.ejemplo}</dd></div>
+  <section class="wrap pt-[calc(var(--spacing-nav)+clamp(3rem,9vw,7rem))] pb-section" aria-labelledby="brand-title">
+    <h1 class="type-display [view-transition-name:marca]" id="brand-title" translate="no">{p.brand}</h1>
+    <p class="mt-5 max-w-3xl text-[clamp(1.25rem,2.4vw,1.75rem)] leading-snug font-medium tracking-[-.02em] text-muted-foreground">{p.que}</p>
+    <p class="mt-8"><Button size="lg" href={ask}>{t.cta(p.brand)}</Button></p>
+    <dl class="mt-12 grid gap-3 md:grid-cols-2 lg:mt-16">
+      <div class="rounded-3xl bg-card p-7 lg:p-9"><dt class="type-caption font-medium text-subtle">{t.para}</dt><dd class="mt-2 type-lead">{p.para}</dd></div>
+      <div class="rounded-3xl bg-card p-7 lg:p-9"><dt class="type-caption font-medium text-subtle">{t.ejemplo}</dt><dd class="mt-2 type-lead">{p.ejemplo}</dd></div>
     </dl>
-    <p class="next__cta"><Button size="lg" href={ask}>{t.cta(p.brand)}</Button></p>
   </section>
 
-  <section class="section" aria-labelledby="uses-title">
-    <div class="split">
-      <header class="split__head"><h2 class="section__title" id="uses-title">{t.usos}</h2></header>
-      <ul class="uses">
-        {p.usos.map((u) => <li>{u}</li>)}
+  <section class="wrap pb-section" aria-labelledby="uses-title">
+    <div class={split}>
+      <header class={stick}><h2 class="type-title" id="uses-title">{t.usos}</h2></header>
+      <ul class="border-b border-border" role="list">
+        {p.usos.map((u) => <li class="flex gap-4 border-t border-border py-5 type-lead font-medium"><Check className="mt-1 size-5 shrink-0 text-signal" />{u}</li>)}
       </ul>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="products-title">
-    <div class="split">
-      <header class="split__head"><h2 class="section__title" id="products-title">{t.productos}</h2></header>
+  <section class="wrap pb-section" aria-labelledby="products-title">
+    <div class={split}>
+      <header class={stick}><h2 class="type-title" id="products-title">{t.productos}</h2></header>
       <div>
-        <dl class="specs">
-          {p.productos.map(([name, line]) => <div><dt translate="no">{name}</dt><dd>{line}</dd></div>)}
+        <dl class="border-b border-border">
+          {p.productos.map(([name, line]) => <div class={row}><dt class="font-semibold" translate="no">{name}</dt><dd class="text-muted-foreground">{line}</dd></div>)}
         </dl>
-        {p.note && <p class="brand-note">{p.note}</p>}
+        {p.note && <p class="mt-6 max-w-2xl rounded-2xl bg-card px-5 py-4 font-medium">{p.note}</p>}
         {p.rule && (
-          <div class="brand-rule">
-            <h3>{p.rule.title}</h3>
-            <ol class="rule" aria-label={p.rule.title}>
-              {p.rule.items.map(([n, text], i) => <li><span class="rule__n" style={`--i:${i}`}>{n}</span><span class="rule__t">{text}</span></li>)}
+          <div class="mt-12 rounded-3xl bg-card p-7 lg:p-9">
+            <h3 class="type-heading">{p.rule.title}</h3>
+            <ol class="mt-3" role="list" aria-label={p.rule.title}>
+              {p.rule.items.map(([n, text]) => (
+                <li class="flex items-baseline gap-5 border-t border-border py-3 first:border-0">
+                  <span class="w-10 shrink-0 type-title tabular-nums">{n}</span><span class="text-muted-foreground">{text}</span>
+                </li>
+              ))}
             </ol>
           </div>
         )}
@@ -62,27 +71,34 @@ const links = [{ href: ask, label: t.cta(p.brand) }];
     scene={p.escena && { kind: p.slug, data: p.escena, lista: p.paraLista, rule: p.rule }}
     captions={p.tech.captions} steps={p.steps} layers={p.tech.layers} note={p.tech.note} links={links} />
 
-  {/* La ficha va en papel blanco: se lee como una hoja de datos. */}
-  <section class="section invert" id="ficha" aria-labelledby="specs-title">
-    <div class="split">
-      <header class="split__head"><h2 class="section__title" id="specs-title">{t.specs}</h2></header>
-      <dl class="specs specs--sheet">
-        {p.specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+  {/* La ficha va sobre la superficie de tarjeta, a todo lo ancho: se lee como una hoja de datos. */}
+  <section class="bg-card" id="ficha" aria-labelledby="specs-title">
+    <div class:list={['wrap py-section', split]}>
+      <header class={stick}><h2 class="type-title" id="specs-title">{t.specs}</h2></header>
+      <dl class="border-b border-border">
+        {p.specs.map(([k, v]) => <div class={row}><dt class="text-muted-foreground">{k}</dt><dd class="font-medium">{v}</dd></div>)}
       </dl>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="how-title">
-    <h2 class="section__title" id="how-title">{t.how}</h2>
-    <ol class="how">
-      {t.howSteps.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
+  <section class="wrap py-section" aria-labelledby="how-title">
+    <h2 class="max-w-3xl type-title" id="how-title">{t.how}</h2>
+    {/* Es una secuencia real, por eso va numerada. */}
+    <ol class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-5" role="list">
+      {t.howSteps.map(([title, text], i) => (
+        <li class="rounded-3xl bg-card p-6 sm:last:odd:col-span-2 lg:last:odd:col-span-1">
+          <span class="grid size-8 place-items-center rounded-full bg-background text-sm font-semibold" aria-hidden="true">{i + 1}</span>
+          <h3 class="mt-6 text-[1.0625rem] leading-snug font-semibold lg:mt-10">{title}</h3>
+          <p class="mt-1.5 type-caption text-muted-foreground">{text}</p>
+        </li>
+      ))}
     </ol>
     <Certs marca={p.brand} />
-    <p class="next__cta"><Button size="lg" href={ask}>{t.cta(p.brand)}</Button></p>
-    <nav class="others" aria-label={t.others}>
-      <p class="others__lead mono">{t.others}</p>
-      <ul>
-        {others.map((o) => <li><a href={url(o.slug + '/')} translate="no">{o.brand}</a></li>)}
+    <p class="mt-10"><Button size="lg" href={ask}>{t.cta(p.brand)}</Button></p>
+    <nav class="mt-16 border-t border-border pt-8" aria-label={t.others}>
+      <p class="type-caption text-subtle">{t.others}</p>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        {others.map((o) => <li><Button variant="outline" href={url(o.slug + '/')} translate="no">{o.brand}</Button></li>)}
       </ul>
     </nav>
   </section>

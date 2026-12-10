@@ -1,6 +1,6 @@
 ---
 // Contacto: título, formulario y qué pasa después (cómo trabajamos, canales). En teléfono van en ese orden;
-// en pantalla ancha el formulario queda a la derecha.
+// en pantalla ancha el formulario queda a la derecha, en su tarjeta.
 import ContactForm from './ContactForm.jsx';
 import { contact, contactSection as t, form, services, products, steps, visible } from '../content/site.js';
 import { url } from '../scripts/url.js';
@@ -15,39 +15,48 @@ const interests = [
   { group: form.labels.brandsGroup, options: products.map((p) => ({ id: p.slug, label: p.brand })) },
   { options: [{ id: 'otro', label: form.labels.other }] },
 ];
+const link = 'rounded-sm underline decoration-input underline-offset-4 transition-colors hover:text-signal hover:decoration-current';
 ---
-<section class="section contact" id="contacto" aria-labelledby="contact-title">
-  <div class="split contact__grid">
-    <div class="contact__head">
-      <h2 class="contact__title" id="contact-title">{t.title}</h2>
-      <p class="section__lead">{t.text}</p>
+<section class="wrap pb-section" id="contacto" aria-labelledby="contact-title">
+  <div class="grid gap-x-16 gap-y-10 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr]">
+    <div>
+      <h2 class="type-title" id="contact-title">{t.title}</h2>
+      <p class="mt-4 max-w-md type-lead text-muted-foreground">{t.text}</p>
     </div>
-    <div class="contact__form">
+    <div class="rounded-3xl bg-card p-5 sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:p-10">
       <ContactForm client:load form={form} interests={interests} turnstileSitekey={contact.turnstileSitekey} privacyHref={url('aviso-de-privacidad/')} />
     </div>
-    <div class="contact__aside">
-      <p class="section__label mono" id="steps-title">{steps.title}</p>
-      <ol class="steps" aria-labelledby="steps-title">
-        {steps.items.map((s) => <li>{s}</li>)}
-      </ol>
-      <dl class="channels">
-        <div><dt class="mono">{t.email}</dt><dd><a class="link" href={`mailto:${contact.email}?subject=${subject}`} data-evento="clic_correo">{contact.email}</a></dd></div>
-        <div><dt class="mono">{t.offices}</dt><dd>{contact.oficinas.map((o) => o.ciudad).join(' y ')}</dd></div>
+    <div class="grid max-w-md content-start gap-9">
+      <div>
+        <h3 class="font-semibold" id="steps-title">{steps.title}</h3>
+        {/* Es una secuencia real, por eso va numerada. */}
+        <ol class="mt-4 grid gap-3" role="list" aria-labelledby="steps-title">
+          {steps.items.map((s, i) => (
+            <li class="flex items-start gap-3 text-muted-foreground">
+              <span class="grid size-7 shrink-0 place-items-center rounded-full bg-card text-[0.8125rem] font-semibold text-foreground" aria-hidden="true">{i + 1}</span>
+              <span class="pt-0.5">{s}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <dl class="grid gap-5">
+        <div><dt class="type-caption text-subtle">{t.email}</dt><dd class="font-medium"><a class={link} href={`mailto:${contact.email}?subject=${subject}`} data-evento="clic_correo">{contact.email}</a></dd></div>
+        <div><dt class="type-caption text-subtle">{t.offices}</dt><dd class="font-medium">{contact.oficinas.map((o) => o.ciudad).join(' y ')}</dd></div>
         {phones.map((o) => (
-          <div><dt class="mono">{t.phone}: {o.ciudad}</dt><dd><a class="link" href={`tel:+${digits(o.telefono.valor)}`} data-evento="clic_telefono">{o.telefono.valor}</a></dd></div>
+          <div><dt class="type-caption text-subtle">{t.phone}: {o.ciudad}</dt><dd class="font-medium"><a class={link} href={`tel:+${digits(o.telefono.valor)}`} data-evento="clic_telefono">{o.telefono.valor}</a></dd></div>
         ))}
         {visible(contact.whatsapp) && (
-          <div><dt class="mono">{t.whatsapp}</dt><dd><a class="link" href={`https://wa.me/${digits(contact.whatsapp.valor)}`} target="_blank" rel="noopener" data-evento="clic_whatsapp">{contact.whatsapp.valor}</a></dd></div>
+          <div><dt class="type-caption text-subtle">{t.whatsapp}</dt><dd class="font-medium"><a class={link} href={`https://wa.me/${digits(contact.whatsapp.valor)}`} target="_blank" rel="noopener" data-evento="clic_whatsapp">{contact.whatsapp.valor}</a></dd></div>
         )}
-        {visible(contact.horario) && <div><dt class="mono">{t.hours}</dt><dd>{contact.horario.valor}</dd></div>}
+        {visible(contact.horario) && <div><dt class="type-caption text-subtle">{t.hours}</dt><dd class="font-medium">{contact.horario.valor}</dd></div>}
         {redes.length > 0 && (
-          <div><dt class="mono">{t.social}</dt><dd class="channels__social">{redes.map((r) => <a class="link" href={r.url} target="_blank" rel="noopener">{r.nombre}</a>)}</dd></div>
+          <div><dt class="type-caption text-subtle">{t.social}</dt><dd class="flex flex-wrap gap-x-5 font-medium">{redes.map((r) => <a class={link} href={r.url} target="_blank" rel="noopener">{r.nombre}</a>)}</dd></div>
         )}
       </dl>
       {visible(contact.emergencias) && (
-        <div class="emergency">
-          <h3 class="emergency__title">{contact.emergencias.titulo}</h3>
-          <p>{contact.emergencias.texto} <a class="link" href={`tel:+${digits(contact.emergencias.valor)}`} data-evento="clic_telefono">{contact.emergencias.valor}</a></p>
+        <div class="rounded-2xl border border-input p-5">
+          <h3 class="font-semibold">{contact.emergencias.titulo}</h3>
+          <p class="mt-1 text-muted-foreground">{contact.emergencias.texto} <a class:list={[link, 'font-medium text-foreground']} href={`tel:+${digits(contact.emergencias.valor)}`} data-evento="clic_telefono">{contact.emergencias.valor}</a></p>
         </div>
       )}
     </div>

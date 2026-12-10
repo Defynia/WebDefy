@@ -6,9 +6,9 @@ const isOpen = (el) => (native ? el.matches(':popover-open') : el.classList.cont
 
 export function navMenu() {
   const nav = document.getElementById('nav');
-  const bar = nav.querySelector('.nav__bar');
-  const toggle = nav.querySelector('.nav__toggle');
-  const trigger = nav.querySelector('.nav__trigger');
+  const bar = nav.querySelector('[data-nav="bar"]');
+  const toggle = nav.querySelector('[data-nav="toggle"]');
+  const trigger = nav.querySelector('[data-nav="trigger"]');
   const menu = document.getElementById('nav-menu');
   const sub = document.getElementById('nav-soluciones');
   const pairs = [[toggle, menu], [trigger, sub]];
@@ -55,7 +55,7 @@ export function navMenu() {
 // Al bajar se esconde la barra y al subir vuelve. Siempre visible arriba de todo, con el menú abierto o con el foco dentro.
 export function navAutoHide() {
   const nav = document.getElementById('nav');
-  const lists = nav.querySelectorAll('.nav__menu, .nav__sub');
+  const lists = nav.querySelectorAll('#nav-menu, #nav-soluciones');
   let last = scrollY;
   const onScroll = () => {
     const y = scrollY;
@@ -70,27 +70,29 @@ export function navAutoHide() {
   onScroll();
 }
 
-// Tema claro u oscuro. El atributo data-theme ya viene puesto desde <head> (Base.astro); aquí el botón lo cambia, guarda
-// la elección y avisa con el evento «defy-theme» (lo escuchan el escudo 3D y los renders, que tienen variante por tema).
+// Tema claro u oscuro. La fuente de verdad es <meta name="color-scheme">: «light dark» sigue al sistema y el botón lo fija
+// en «light» o «dark» y lo guarda; si lo elegido coincide con el sistema, se borra lo guardado y se le vuelve a seguir.
+// Para los scripts (escudo 3D, renders): html[data-theme] lleva el tema que se ve y cada cambio lanza «defy-theme».
 export function themeSwitch() {
   const root = document.documentElement;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  const btns = document.querySelectorAll('[data-theme-toggle]');
-  const set = (theme) => {
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const seen = () => (meta.content !== 'light dark' ? meta.content : system.matches ? 'dark' : 'light');
+  const sync = () => {
+    const theme = seen();
+    for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.content = theme === 'dark' ? '#111113' : '#ffffff';
+    if (root.dataset.theme === theme) return;
     root.dataset.theme = theme;
-    meta.content = theme === 'dark' ? '#111113' : '#ffffff';
-    btns.forEach((b) => b.setAttribute('aria-checked', String(theme === 'dark')));
     dispatchEvent(new Event('defy-theme'));
   };
-  btns.forEach((b) => b.addEventListener('click', () => {
-    const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('defy-theme', theme); } catch {}
-    set(theme);
-  }));
-  // Sin elección guardada, el sitio sigue al sistema si este cambia.
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-    try { if (localStorage.getItem('defy-theme')) return; } catch {}
-    set(e.matches ? 'dark' : 'light');
+  const pin = (stored) => { meta.content = stored === 'light' || stored === 'dark' ? stored : 'light dark'; sync(); };
+  for (const b of document.querySelectorAll('[data-theme-toggle]')) b.addEventListener('click', () => {
+    const target = seen() === 'dark' ? 'light' : 'dark';
+    const stored = target === (system.matches ? 'dark' : 'light') ? null : target;
+    try { stored ? localStorage.setItem('defy-theme', stored) : localStorage.removeItem('defy-theme'); } catch {}
+    pin(stored);
   });
-  btns.forEach((b) => b.setAttribute('aria-checked', String(root.dataset.theme === 'dark')));
+  system.addEventListener('change', sync);
+  addEventListener('storage', (e) => { if (e.key === 'defy-theme') pin(e.newValue); }); // otra pestaña cambió el tema
+  sync();
 }

@@ -1,6 +1,7 @@
 ---
-// Franja de insignias de certificaciones, agrupadas por marca. Solo se muestran las que tienen imagen en
+// Tarjeta con las insignias de certificaciones, agrupadas por marca. Solo se muestran las que tienen imagen en
 // public/certificaciones/; sin ninguna, no se muestra nada (ni el texto). Las pruebas cambian la carpeta con CERTS_DIR.
+// Van en gris y pasan a color con el puntero o el foco (en pantallas táctiles, siempre a color); el globo dice su nombre.
 import fs from 'node:fs';
 import path from 'node:path';
 import { certificaciones, certificacionesTexto } from '../content/site.js';
@@ -13,16 +14,17 @@ const shown = certificaciones.filter((c) => !marca || c.marca === marca).map((c)
 const groups = [...new Set(shown.map((c) => c.marca))].map((m) => [m, shown.filter((c) => c.marca === m)]);
 ---
 {groups.length > 0 && (
-  <div class="certs">
-    <p class="certs__text">{certificacionesTexto}</p>
-    <ul class="certs__groups" translate="no">
+  <div class="mt-3 overflow-x-clip rounded-3xl bg-card p-7 lg:p-9">
+    <p class="max-w-md text-muted-foreground">{certificacionesTexto}</p>
+    <ul class="mt-6 flex flex-wrap gap-x-10 gap-y-5" translate="no">
       {groups.map(([m, items]) => (
         <li>
-          <ul class="certs__group" aria-label={m}>
+          <ul class="flex flex-wrap gap-4" aria-label={m}>
             {items.map((c) => (
-              <li class="cert">
-                <img src={url(`certificaciones/${c.src}`)} alt={c.nombre} width="88" height="88" loading="lazy" decoding="async" tabindex="0" />
-                <span class="cert__tip" aria-hidden="true">{c.nombre}</span>
+              <li class="group relative">
+                <img class="size-16 rounded-sm object-contain opacity-60 grayscale transition-[filter,opacity] duration-300 group-hover:opacity-100 group-hover:grayscale-0 focus-visible:opacity-100 focus-visible:grayscale-0 lg:size-22 [@media(hover:none)]:opacity-100 [@media(hover:none)]:grayscale-0"
+                  src={url(`certificaciones/${c.src}`)} alt={c.nombre} width="88" height="88" loading="lazy" decoding="async" tabindex="0" />
+                <span class="pointer-events-none invisible absolute bottom-[calc(100%+.6rem)] left-1/2 z-5 w-max max-w-60 -translate-x-1/2 rounded-lg bg-foreground px-3 py-2 text-center text-[0.8125rem] leading-snug text-balance text-background opacity-0 transition-[opacity,visibility] group-hover:visible group-hover:opacity-100 group-has-[img:focus-visible]:visible group-has-[img:focus-visible]:opacity-100" aria-hidden="true">{c.nombre}</span>
               </li>
             ))}
           </ul>

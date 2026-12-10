@@ -1,23 +1,24 @@
 ---
-// Inicio: una idea por pantalla. El logo → qué hacemos → qué resolvemos (cuatro capítulos) → servicios → por qué → contacto.
+// Inicio: una idea por pantalla. El logo → qué hacemos → qué resolvemos (un capítulo por solución) → servicios → por qué → contacto.
 // Lenguaje sencillo, para personas no técnicas. Lo técnico vive en cada página de marca ([producto].astro).
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.jsx';
 import ProductStory from '../components/ProductStory.jsx';
 import Contact from '../components/Contact.astro';
 import Certs from '../components/Certs.astro';
 import Icon from '../components/Icon.jsx';
-import { seo, hero, chapters, services, products, why, contact, brandsIntro, visible } from '../content/site.js';
+import { Button } from '../ui/button.jsx';
+import { seo, hero, chapters, services, products, why, brandsIntro, visible } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
 // El verbo que rotula a cada solución, y el enlace a su página.
 const verbOf = Object.fromEntries(chapters.verbos.flatMap((v) => v.marcas.map((m) => [m, v.verbo])));
 const more = (p) => ({ href: url(p.slug + '/'), label: brandsIntro.more(p.brand), vt: true });
-const place = contact.oficinas.map((o) => o.ciudad).join(' · ');
 ---
 <Base title={seo.home.title} description={seo.home.description} intro>
 
-  <Hero client:load hero={hero} place={place}
+  <Hero client:load hero={hero}
     verbs={chapters.verbos.map(({ verbo, icon, dice, marcas }) => ({ verbo, icon, dice, id: marcas[0] }))}
     brands={products.map((p) => ({ href: url(p.slug + '/'), label: p.brand }))} />
 
@@ -32,45 +33,56 @@ const place = contact.oficinas.map((o) => o.ciudad).join(' · ');
     ))}
   </section>
 
-  <section class="section" id="servicios" aria-labelledby="services-title">
-    <header class="section__head">
-      <h2 class="section__title" id="services-title">{services.title}</h2>
-      <p class="section__lead">{services.lead}</p>
-    </header>
-    <ul class="cards">
-      {services.items.map((s) => (
-        <li class:list={['card', s.featured && 'card--wide', s.cifra && 'card--alert']} id={`servicio-${s.id}`}>
-          <span class="card__icon"><Icon name={s.icon} /></span>
-          <h3 class="card__title">{s.title}</h3>
-          <p>{s.text}</p>
-          {s.niveles?.some(visible) && (
-            <dl class="card__levels">
-              {s.niveles.filter(visible).map((n) => <div><dt>{n.nombre}</dt><dd>{n.incluye}</dd></div>)}
-            </dl>
-          )}
-          {visible(s.condiciones) && <p>{s.condiciones.valor}</p>}
-          {s.note && <p class="card__note">{s.note}</p>}
-          {s.cifra && <span class="card__figure" aria-hidden="true">{s.cifra}</span>}
-          <a class="arrow" href="#contacto" data-interes={s.id} data-tipo={s.id === 'diagnostico' ? 'diagnostico' : undefined}>
-            {services.cta}<span class="sr-only">: {s.title}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+  {/* Servicios: acordeón nativo (details). Se lee la lista de un vistazo y cada uno se abre para ver el detalle;
+      el primero llega abierto y pueden quedar varios abiertos. Abrir y cerrar se anima donde el navegador lo permite. */}
+  <section class="wrap py-section" id="servicios" aria-labelledby="services-title">
+    <div class="grid gap-x-16 gap-y-10 lg:grid-cols-[5fr_7fr]">
+      <header class="lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)] lg:self-start">
+        <h2 class="type-title" id="services-title">{services.title}</h2>
+        <p class="mt-4 max-w-md type-lead text-muted-foreground">{services.lead}</p>
+      </header>
+      <div class="border-b border-border">
+        {services.items.map((s, i) => (
+          <details class="group border-t border-border details-content:overflow-clip details-content:[contain:layout] details-content:[interpolate-size:allow-keywords] not-open:details-content:h-0 motion-safe:details-content:transition-[height,content-visibility,display] motion-safe:details-content:transition-discrete motion-safe:details-content:duration-300" id={`servicio-${s.id}`} open={i === 0}>
+            <summary class="flex list-none items-center gap-4 rounded-sm py-5 [&::-webkit-details-marker]:hidden">
+              <span class="grid size-11 shrink-0 place-items-center rounded-full bg-card text-signal"><Icon name={s.icon} className="size-5" /></span>
+              <span class="type-heading">{s.title}<ChevronDown className="ml-2 inline size-[.8em] align-[-.08em] text-subtle transition-transform group-open:rotate-180" /></span>
+            </summary>
+            <div class="grid justify-items-start gap-3 pb-6 pl-15 text-muted-foreground">
+              <p class="max-w-xl">{s.text}</p>
+              {s.niveles?.some(visible) && (
+                <dl class="grid w-full gap-4 sm:grid-cols-2">
+                  {s.niveles.filter(visible).map((n) => <div><dt class="font-semibold text-foreground">{n.nombre}</dt><dd>{n.incluye}</dd></div>)}
+                </dl>
+              )}
+              {visible(s.condiciones) && <p class="max-w-xl">{s.condiciones.valor}</p>}
+              {s.note && <p class="max-w-xl rounded-xl bg-card px-4 py-3 type-caption">{s.note}</p>}
+              <Button variant="link" className="text-[1.0625rem]" href="#contacto" data-interes={s.id} data-tipo={s.id === 'diagnostico' ? 'diagnostico' : undefined}>
+                {services.cta}<span class="sr-only">: {s.title}</span><ChevronRight />
+              </Button>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
   </section>
 
-  <section class="section invert" id="por-que" aria-labelledby="why-title">
-    <header class="section__head section__head--row">
-      <h2 class="section__title" id="why-title">{why.title}</h2>
-      <p class="proof__note">{why.nota}</p>
+  {/* Por qué DEFYNIA: cada hecho en su tarjeta, con la cifra por delante. Solo los datos confirmados. */}
+  <section class="wrap pb-section" id="por-que" aria-labelledby="why-title">
+    <header class="max-w-3xl">
+      <h2 class="type-title" id="why-title">{why.title}</h2>
+      <p class="mt-4 type-lead text-muted-foreground">{why.nota}</p>
     </header>
-    <dl class="facts">
+    <dl class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
       {why.items.filter(visible).map((w) => (
-        <div><dt>{w.cifra}</dt><dd>{w.texto}{visible(w.dato) && ` ${w.dato.valor}`}</dd></div>
+        <div class="flex flex-col justify-between gap-4 rounded-3xl bg-card p-7 sm:min-h-44 sm:gap-8 sm:last:odd:col-span-2 lg:min-h-60 lg:p-9 lg:last:odd:col-span-1">
+          <dt class="type-title">{w.cifra}</dt>
+          <dd class="max-w-sm text-muted-foreground">{w.texto}{visible(w.dato) && ` ${w.dato.valor}`}</dd>
+        </div>
       ))}
     </dl>
     <Certs />
-    <p class="proof__foot">{why.sectores}</p>
+    <p class="mt-8 max-w-2xl type-caption text-muted-foreground">{why.sectores}</p>
   </section>
 
   <Contact />

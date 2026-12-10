@@ -194,10 +194,16 @@ test('4c. Cada servicio lleva al formulario con su interés elegido', async ({ p
   await expect(items).toHaveCount(site.services.items.length);
   await page.waitForFunction(() => !document.querySelector('#contacto form').closest('astro-island').hasAttribute('ssr'));
   const s = site.services.items.find((x) => x.id === 'soporte');
-  await page.locator('#servicio-soporte').getByRole('link').click();
+  // Los servicios son un acordeón: el enlace de cada uno aparece al desplegarlo.
+  const ask = async (id) => {
+    const item = page.locator(`#servicio-${id}`);
+    if (!(await item.getByRole('link').isVisible())) await item.locator('summary').click();
+    await item.getByRole('link').click();
+  };
+  await ask('soporte');
   await expect(page.locator('[name="interes"]')).toHaveValue(s.title);
   // El de diagnóstico además cambia el tipo de solicitud.
-  await page.locator('#servicio-diagnostico').getByRole('link').click();
+  await ask('diagnostico');
   await expect(page.locator('[name="tipo"]')).toHaveValue(site.form.tipoIds.diagnostico);
 });
 
@@ -426,4 +432,33 @@ test('12. Teléfono primero: ninguna página se desborda a lo ancho', async ({ p
       expect(await overflowX(page), `${path} a ${width} px`).toBeLessThanOrEqual(0);
     }
   }
+});
+
+test.describe('13. Tema claro y oscuro', () => {
+  test.use({ colorScheme: 'light' });
+  test('sigue al sistema; el botón del menú lo cambia y lo recuerda', async ({ page }) => {
+    await rejectCookies(page);
+    await page.goto('/');
+    const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const stored = () => page.evaluate(() => localStorage.getItem('defy-theme'));
+    // Sin elección guardada manda el sistema.
+    const light = await bg();
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const dark = await bg();
+    expect(dark).not.toBe(light);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.emulateMedia({ colorScheme: 'light' });
+    expect(await bg()).toBe(light);
+    // El botón pasa a oscuro, lo guarda y sigue así al recargar.
+    await page.getByRole('button', { name: site.nav.theme.dark }).click();
+    expect(await bg()).toBe(dark);
+    expect(await stored()).toBe('dark');
+    await page.reload();
+    expect(await bg()).toBe(dark);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    // Volver al tema del sistema borra lo guardado: el sitio vuelve a seguirlo.
+    await page.getByRole('button', { name: site.nav.theme.light }).click();
+    expect(await bg()).toBe(light);
+    expect(await stored()).toBeNull();
+  });
 });

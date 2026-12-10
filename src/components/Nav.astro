@@ -1,44 +1,54 @@
 ---
-// Barra de navegación: logo, «Soluciones» (las páginas de marca), anclas del inicio y el botón de diagnóstico.
-// Una sola lista: sin script es un popover nativo bajo la barra; nav.js la pone en línea cuando cabe.
+// Barra de navegación: logo, «Soluciones» (las páginas de marca), anclas del inicio, botón de tema y el de diagnóstico.
+// Una sola lista: sin script es un popover nativo bajo la barra; nav.js la pone en línea cuando cabe (variante wide:).
+// La clase «nav» es un gancho: hero.css esconde la barra durante la entrada del logo.
+import { ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
 import { products, nav } from '../content/site.js';
 import { url } from '../scripts/url.js';
 import { Button } from '../ui/button.jsx';
 import Logo from './Logo.astro';
-import { Sun, Moon } from 'lucide-react';
 
 const { current = '' } = Astro.props;
 const home = url();
+// Enlace del menú: grande en la hoja del teléfono, discreto en línea.
+const link = 'block rounded-sm py-2 type-heading wide:inline-flex wide:min-h-11 wide:items-center wide:gap-1 wide:py-0 wide:text-sm wide:font-medium wide:tracking-normal wide:text-foreground/80 wide:transition-colors wide:hover:text-foreground';
 ---
-<header class="nav" id="nav">
-  <div class="nav__bar">
-    <a class="nav__brand" href={home} aria-label="defynia, inicio"><Logo /></a>
-    <nav class="nav__nav" aria-label="Principal">
-      <button class="nav__toggle" type="button" popovertarget="nav-menu" popovertargetaction="toggle" aria-controls="nav-menu" aria-expanded="false">{nav.menu}</button>
-      <ul class="nav__menu" id="nav-menu" popover="auto">
+<header id="nav" class="nav fixed inset-x-0 top-0 z-50 border-b border-transparent bg-background/80 backdrop-blur-xl backdrop-saturate-150 transition-[border-color] duration-300 [view-transition-name:nav] anim:transition-[border-color,translate] [&.is-measuring_*]:transition-none! [&.nav--hidden]:-translate-y-full [&.nav--scrolled]:border-border">
+  <div class="wrap flex h-nav items-center gap-1.5 *:shrink-0 *:whitespace-nowrap sm:gap-3 wide:gap-6" data-nav="bar">
+    <a class="mr-auto inline-flex min-h-11 items-center rounded-sm max-[22.5rem]:w-[1.4rem] max-[22.5rem]:overflow-hidden" href={home} aria-label="defynia, inicio"><Logo /></a>
+    <nav class="order-1 flex items-center wide:order-none" aria-label="Principal">
+      <Button variant="ghost" size="icon" className="group wide:hidden" popoverTarget="nav-menu" popoverTargetAction="toggle" aria-controls="nav-menu" aria-expanded="false" aria-label={nav.menu} data-nav="toggle">
+        <Menu className="group-aria-expanded:hidden" />
+        <X className="hidden group-aria-expanded:block" />
+      </Button>
+      <ul id="nav-menu" popover="auto" class="fixed inset-x-0 top-nav bottom-auto m-0 max-h-[calc(100dvh-var(--spacing-nav))] w-full max-w-none overflow-auto overscroll-contain border-t border-border bg-background px-gutter pt-4 pb-8 text-foreground backdrop:top-nav backdrop:bg-black/40 anim:transition-[opacity,translate,display,overlay] anim:transition-discrete anim:duration-200 anim:shown:starting:-translate-y-2 anim:shown:starting:opacity-0 wide:static wide:flex wide:max-h-none wide:w-auto wide:items-center wide:gap-7 wide:overflow-visible wide:border-0 wide:bg-transparent wide:p-0">
         <li>
           {/* Angosta: rótulo con la lista siempre a la vista. Ancha: botón que abre la lista flotante. */}
-          <span class="nav__label">{nav.soluciones}</span>
-          <button class="nav__trigger" type="button" popovertarget="nav-soluciones" aria-controls="nav-soluciones" aria-expanded="false">{nav.soluciones}</button>
-          <ul class="nav__sub" id="nav-soluciones">
+          <span class="block pb-1 type-caption text-subtle wide:hidden">{nav.soluciones}</span>
+          <button class:list={[link, 'group hidden wide:inline-flex']} type="button" popovertarget="nav-soluciones" aria-controls="nav-soluciones" aria-expanded="false" data-nav="trigger">
+            {nav.soluciones}<ChevronDown className="size-4 transition-transform group-aria-expanded:rotate-180" />
+          </button>
+          <ul id="nav-soluciones" class="mb-4 grid border-b border-border pb-4 text-foreground wide:fixed wide:inset-auto wide:m-0 wide:mt-2 wide:w-80 wide:gap-0.5 wide:overflow-visible wide:rounded-2xl wide:border wide:bg-popover wide:p-2 wide:shadow-xl wide:[position-area:block-end_span-inline-end] wide:[position-try-fallbacks:flip-inline] anim:wide:transition-[opacity,translate,display,overlay] anim:wide:transition-discrete anim:wide:duration-200 anim:wide:shown:starting:-translate-y-1 anim:wide:shown:starting:opacity-0 wide:not-shown:hidden">
             {products.map((p) => (
               <li>
-                <a href={url(p.slug + '/')} aria-current={current === p.slug ? 'page' : undefined}>
-                  <span translate="no">{p.brand}</span>
-                  <small>{p.corto}</small>
+                <a class="flex flex-col rounded-xl py-2 transition-colors aria-[current=page]:text-signal wide:px-3 wide:py-2.5 wide:hover:bg-accent" href={url(p.slug + '/')} aria-current={current === p.slug ? 'page' : undefined}>
+                  <span class="type-heading wide:text-[0.9375rem] wide:leading-snug wide:tracking-normal" translate="no">{p.brand}</span>
+                  <small class="type-caption text-muted-foreground wide:text-[0.8125rem]">{p.corto}</small>
                 </a>
               </li>
             ))}
           </ul>
         </li>
-        {nav.links.map(([label, id]) => <li><a href={`${home}#${id}`}>{label}</a></li>)}
+        {nav.links.map(([label, id]) => <li><a class={link} href={`${home}#${id}`}>{label}</a></li>)}
       </ul>
     </nav>
-    {/* Tema claro u oscuro. role="switch": encendido = oscuro. nav.js guarda la elección y avisa con el evento «defy-theme». */}
-    <Button variant="ghost" size="icon" role="switch" aria-checked="true" aria-label={nav.theme} data-theme-toggle>
-      <Sun className="dark:hidden" />
-      <Moon className="hidden dark:block" />
+    {/* Tema: muestra la acción disponible (luna = pasar a oscuro). El texto oculto es su nombre accesible; nav.js lo opera. */}
+    <Button variant="ghost" size="icon" data-theme-toggle>
+      <span class="contents dark:hidden"><Moon /><span class="sr-only">{nav.theme.dark}</span></span>
+      <span class="hidden dark:contents"><Sun /><span class="sr-only">{nav.theme.light}</span></span>
     </Button>
-    <Button size="sm" href={`${home}#contacto`} data-tipo="diagnostico" data-interes="diagnostico">{nav.cta}</Button>
+    <Button size="sm" href={`${home}#contacto`} aria-label={nav.cta} data-tipo="diagnostico" data-interes="diagnostico">
+      <span class="sm:hidden">{nav.ctaShort}</span><span class="max-sm:hidden">{nav.cta}</span>
+    </Button>
   </div>
 </header>

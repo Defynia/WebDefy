@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { Button } from '../ui/button.jsx';
 import { url } from '../scripts/url.js';
 import { seo, privacy as t, visible } from '../content/site.js';
 // Los datos legales pendientes (razón social, domicilio, correo ARCO…) se omiten hasta que se confirmen.
@@ -8,9 +9,9 @@ const sections = t.sections.slice(0, 3);
 const cookies = t.sections[3];
 ---
 <Base title={seo.privacy.title} description={seo.privacy.description}>
-  <div class="legal">
-      <h1 class="legal__title">{t.title}</h1>
-      {visible(t.updated) && <p class="legal__date mono">{t.updatedLabel} {t.updated.valor}</p>}
+  <div class="mx-auto max-w-[calc(46rem+2*var(--spacing-gutter))] px-gutter pt-[calc(var(--spacing-nav)+clamp(3rem,8vw,6rem))] pb-24 [&_h2]:mt-11 [&_h2]:type-heading [&_li+li]:mt-1.5 [&_p]:mt-3 [&_p]:text-muted-foreground [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:text-muted-foreground">
+      <h1 class="type-title">{t.title}</h1>
+      {visible(t.updated) && <p class="type-caption">{t.updatedLabel} {t.updated.valor}</p>}
 
       <h2>{t.responsable.title}</h2>
       <p>{t.responsable.text(val(t.razonSocial), val(t.domicilio))}</p>
@@ -39,6 +40,6 @@ const cookies = t.sections[3];
       <h2>{t.changes.title}</h2>
       <p>{t.changes.text}</p>
 
-      <p class="legal__back"><a class="arrow" href={`${url()}#contacto`}>{t.back}</a></p>
+      <div class="mt-12"><Button variant="outline" href={`${url()}#contacto`}>{t.back}</Button></div>
   </div>
 </Base>

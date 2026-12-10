@@ -3,11 +3,11 @@ import { cookies as t } from '../content/site.js';
 import { url } from '../scripts/url.js';
 import { Button } from '../ui/button.jsx';
 ---
-<div class="cookies" id="cookies" role="region" aria-label={t.change} hidden>
-  <p class="cookies__text">{t.text} <a href={url('aviso-de-privacidad/')}>{t.more}</a></p>
-  <div class="cookies__actions">
-    <Button variant="outline" data-cookies="reject">{t.reject}</Button>
-    <Button data-cookies="accept">{t.accept}</Button>
+<div class="fixed inset-x-gutter bottom-[calc(1rem+env(safe-area-inset-bottom))] z-60 mx-auto grid max-w-xl gap-4 rounded-3xl border border-border bg-popover p-5 type-caption text-popover-foreground shadow-xl sm:p-6" id="cookies" role="region" aria-label={t.change} hidden>
+  <p>{t.text} <a class="underline underline-offset-4 hover:text-signal" href={url('aviso-de-privacidad/')}>{t.more}</a></p>
+  <div class="flex flex-wrap justify-end gap-2">
+    <Button variant="outline" size="sm" data-cookies="reject">{t.reject}</Button>
+    <Button size="sm" data-cookies="accept">{t.accept}</Button>
   </div>
 </div>
 <script>

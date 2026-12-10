@@ -42,8 +42,9 @@ export const nav = {
     ['Contacto', 'contacto'],
   ],
   cta: 'Solicitar diagnóstico',
+  ctaShort: 'Diagnóstico', // en teléfono, donde no cabe el texto completo
   menu: 'Menú',
-  theme: 'Tema oscuro',
+  theme: { dark: 'Cambiar a tema oscuro', light: 'Cambiar a tema claro' },
   home: 'Inicio',
 };
 
@@ -88,7 +89,7 @@ export const services = {
   cta: 'Solicitar información',
   items: [
     {
-      id: 'administrados', icon: 'monitor', featured: true,
+      id: 'administrados', icon: 'monitor',
       title: 'Servicios administrados de TI',
       text: 'Nos encargamos de la operación diaria de su tecnología, en dos niveles: Advance y +.',
       niveles: [
@@ -107,7 +108,7 @@ export const services = {
     { id: 'soporte', icon: 'headset', title: 'Soporte técnico especializado', text: 'Prevención y atención de fallas y solicitudes.' },
     { id: 'mantenimiento', icon: 'wrench', title: 'Mantenimiento de infraestructura', text: 'Revisiones y actualizaciones programadas.' },
     {
-      id: 'emergencias', icon: 'zap', cifra: '24/7',
+      id: 'emergencias', icon: 'zap',
       title: 'Atención de emergencias 24/7',
       text: 'Respuesta a incidentes graves a cualquier hora.',
       condiciones: { valor: '', pendiente: true },
@@ -476,6 +477,8 @@ export const cookies = {
 };
 
 export const footer = {
+  about: 'Integrador de tecnología para empresas.',
+  site: 'Sitio',
   privacy: 'Aviso de privacidad',
   trademarks: 'Fortinet, FortiGate, SentinelOne, HPE Aruba Networking, Nutanix, Veeam, Microsoft, Lenovo, HPE y Object First son marcas de sus respectivos dueños.',
 };

@@ -1,31 +1,43 @@
 ---
-// Pie: el logotipo a todo lo ancho, las demás marcas con las que se trabaja, enlaces y la nota de marcas registradas.
-import { products, nav, footer, cookies, brandsIntro } from '../content/site.js';
+// Pie, sobre la superficie de tarjeta: logotipo, qué es defynia y dónde está, enlaces, nota de marcas y lo legal.
+import { products, nav, contact, footer, cookies, brandsIntro } from '../content/site.js';
 import { url } from '../scripts/url.js';
 import Logo from './Logo.astro';
 const home = url();
 const { clarity = false } = Astro.props;
+const link = 'inline-flex min-h-9 items-center rounded-sm transition-colors hover:text-foreground';
 ---
-<footer class="footer">
-  <Logo />
-  <div class="footer__cols">
-    <p class="footer__also">{brandsIntro.also}</p>
-    <nav class="footer__links mono" aria-label="Pie">
-      <ul>
-        <li><a href={home}>{nav.home}</a></li>
-        {nav.links.map(([label, id]) => <li><a href={`${home}#${id}`}>{label}</a></li>)}
+<footer class="bg-card type-caption text-muted-foreground">
+  <div class="wrap pt-14 pb-8 lg:pt-20">
+    <div class="flex flex-col gap-12 lg:flex-row lg:justify-between">
+      <div class="max-w-sm">
+        <a class="inline-flex rounded-sm text-foreground" href={home} aria-label="defynia, inicio"><Logo /></a>
+        <p class="mt-5">{footer.about} {contact.oficinas.map((o) => o.ciudad).join(' y ')}.</p>
+        <p class="mt-2">{brandsIntro.also}</p>
+      </div>
+      <nav class="grid grid-cols-2 gap-x-10 sm:flex sm:gap-x-24" aria-label="Pie">
+        <div>
+          <p class="mb-2 font-semibold text-foreground">{footer.site}</p>
+          <ul>
+            <li><a class={link} href={home}>{nav.home}</a></li>
+            {nav.links.map(([label, id]) => <li><a class={link} href={`${home}#${id}`}>{label}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <p class="mb-2 font-semibold text-foreground">{nav.soluciones}</p>
+          <ul translate="no">
+            {products.map((p) => <li><a class={link} href={url(p.slug + '/')}>{p.brand}</a></li>)}
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-1 border-t border-border pt-6 text-xs">
+      <p class="w-full max-w-4xl pb-2 text-subtle">{footer.trademarks}</p>
+      <span>© 2026 <span translate="no">defynia</span></span>
+      <ul class="flex flex-wrap gap-x-6">
+        <li><a class:list={[link, 'underline underline-offset-4']} href={url('aviso-de-privacidad/')}>{footer.privacy}</a></li>
+        {clarity && <li><button class:list={[link, 'underline underline-offset-4']} type="button" data-cookies="open">{cookies.change}</button></li>}
       </ul>
-      <ul translate="no">
-        {products.map((p) => <li><a href={url(p.slug + '/')}>{p.brand}</a></li>)}
-      </ul>
-    </nav>
-  </div>
-  <p class="footer__note">{footer.trademarks}</p>
-  <div class="footer__row mono">
-    <span>© 2026 <span translate="no">defynia</span></span>
-    <ul>
-      <li><a class="footer__legal" href={url('aviso-de-privacidad/')}>{footer.privacy}</a></li>
-      {clarity && <li><button class="footer__legal footer__btn" type="button" data-cookies="open">{cookies.change}</button></li>}
-    </ul>
+    </div>
   </div>
 </footer>
