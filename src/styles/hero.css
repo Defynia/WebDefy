@@ -1,74 +1,13 @@
-/* CSS anterior a Tailwind del hero y de la entrada del logo (Hero.jsx, shield.js). Capa «components». */
+/* Lo único del hero que no va en utilidades (Hero.jsx): la entrada del logo, que depende de la fase que Hero.jsx
+   marca en <html data-phase> («intro» → «enter» → sin atributo). Capa «components». */
 
-/* ═════════ INICIO: primero el logo, después el mensaje ═════════ */
-/* El lienzo del escudo 3D cubre todo el hero (shield.js): empieza centrado con las letras y, al terminar, las letras se
-   deshacen y el escudo se posa en .hero__slot. Hero.jsx marca la fase en <html data-phase>. */
-.hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: var(--nav-h) var(--pad) 0; overflow: clip; }
-/* Fondo: una rejilla técnica que se desvanece y, detrás del escudo, su resplandor. */
-.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 3.5rem, linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 3.5rem 100%; -webkit-mask-image: radial-gradient(ellipse 50% 62% at 74% 46%, #000 5%, transparent 78%); mask-image: radial-gradient(ellipse 50% 62% at 74% 46%, #000 5%, transparent 78%); }
-/* El lienzo va encima del perímetro (.hero__slot) y debajo del texto. */
-.hero__stage { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
-.hero__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: center; gap: var(--gap); }
-.hero__copy { position: relative; z-index: 2; display: grid; gap: 1.5rem; justify-items: start; padding-block: 2rem; }
-.hero__eyebrow { display: flex; align-items: center; gap: .7em; color: var(--fg-2); }
-.hero__eyebrow::before { content: ""; flex: none; width: .5rem; height: .5rem; background: var(--purple); }
-.hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.75rem; }
-/* Los cuatro verbos, uno por línea (Hero.jsx); el complemento, debajo y más chico.
-   El tamaño también mira el alto de la pantalla para que el botón nunca quede fuera del primer cuadro. */
-.hero__title { font-size: clamp(2.5rem, min(5.6vw, 9.6svh), 6.5rem); line-height: .98; letter-spacing: -.035em; text-wrap: wrap; }
-.hero__line, .hero__tail { display: block; }
-.hero__tail { margin-top: .42em; font-size: .5em; line-height: 1.05; letter-spacing: -.03em; }
-/* Cada palabra vive en una caja recortada para poder subir desde abajo; el relleno evita cortar acentos y colas. */
-.w { display: inline-block; padding: .16em 0; margin: -.16em 0; overflow: clip; vertical-align: top; }
-.w__in { display: inline-block; }
-.hero__title a { text-decoration: underline; text-decoration-color: var(--purple); text-decoration-thickness: .07em; text-underline-offset: .13em; text-decoration-skip-ink: none; transition: background-color var(--out), text-decoration-color var(--out); }
-.hero__title a:hover { background: var(--purple); text-decoration-color: transparent; transition-duration: 0s; }
-.hero__sub { max-width: 33rem; font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.4; color: var(--fg-2); }
-.hero__slot { position: relative; height: min(60svh, 38rem); container-type: size; }
-.hero__slot::before { content: ""; position: absolute; inset: -18%; background: radial-gradient(closest-side, rgb(102 16 242 / .34), rgb(102 16 242 / 0)); pointer-events: none; }
-/* Perímetro (Hero.jsx): los cuatro verbos como nodos de una red que llegan al escudo. Cuadrado, centrado en el hueco. */
-.perimeter { position: absolute; inset: 0; width: 100cqmin; height: 100cqmin; margin: auto; }
-.perimeter > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; }
-.perimeter__ring { stroke: var(--line); vector-effect: non-scaling-stroke; }
-.perimeter__ring--dash { stroke: var(--line-2); stroke-dasharray: 2 7; }
-.perimeter__link { stroke: var(--line-2); vector-effect: non-scaling-stroke; }
-.perimeter__pulse { stroke: var(--purple-hi); stroke-width: .9; stroke-linecap: round; stroke-dasharray: .4 1; stroke-dashoffset: .4; }
-.js-anim .perimeter__pulse { animation: pulse 2.8s linear infinite; animation-delay: calc(var(--i) * -.7s); }
-@keyframes pulse { to { stroke-dashoffset: -1; } }
-.perimeter__node { --half: 1.275rem; position: absolute; left: calc(50% + var(--x) * .5%); top: calc(50% + var(--y) * .5%); }
-.perimeter__node .icon { position: absolute; translate: -50% -50%; box-sizing: content-box; max-width: none; width: 1.125rem; height: 1.125rem; padding: .65rem; border: 1px solid var(--line-2); background: var(--black); color: var(--signal); }
-.perimeter__node .mono { position: absolute; top: calc(var(--half) + .4rem); font-size: .6875rem; white-space: nowrap; color: var(--fg-2); }
-.perimeter__node--l .mono { right: calc(var(--half) * -1); }
-.perimeter__node--r .mono { left: calc(var(--half) * -1); }
-.hero__shield-fallback { position: absolute; inset: 0; width: auto; height: 62%; margin: auto; }
-/* Con animación, la imagen fija solo se usa si el 3D no arranca (data-three="off"). */
-.js-anim .hero:not([data-three="off"]) .hero__shield-fallback { visibility: hidden; }
-.hero__foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem clamp(1.25rem, 3vw, 2.75rem); padding-block: 1rem; border-top: 1px solid var(--line); color: var(--fg-3); }
-.hero__brands { display: flex; flex-wrap: wrap; gap: 0 clamp(1.1rem, 2.6vw, 2.5rem); font: 800 clamp(1rem, 1.35vw, 1.1875rem)/1 var(--sans); letter-spacing: -.015em; color: var(--fg-2); }
-.hero__brands a { display: inline-flex; align-items: center; min-height: 2.25rem; transition: color var(--out); }
-.hero__brands a:hover { color: var(--fg); transition-duration: 0s; }
-.hero__place { margin-left: auto; }
-
-html[data-phase] .hero__title .w__in { transition: translate .9s var(--ease) calc(var(--i) * 45ms + .15s); }
-html[data-phase] :is(.hero__eyebrow, .hero__sub, .hero__cta, .hero__foot, .perimeter) { transition: opacity .7s var(--ease) .75s, translate .7s var(--ease) .75s; }
-html[data-phase] .hero__cta { transition-delay: .85s; }
-html[data-phase] :is(.hero__foot, .perimeter) { transition-delay: .95s; }
-html[data-phase] :is(.hero::before, .hero__slot::before) { transition: opacity 1.2s ease-out .6s; }
-html[data-phase] .nav { transition: translate .7s var(--ease) .35s; }
-html[data-phase="intro"] .hero__title .w__in { translate: 0 118%; transition: none; }
-html[data-phase="intro"] :is(.hero__eyebrow, .hero__sub, .hero__cta, .hero__foot) { opacity: 0; translate: 0 .75rem; transition: none; }
-html[data-phase="intro"] :is(.perimeter, .hero::before, .hero__slot::before) { opacity: 0; transition: none; }
+/* hero-word: cada palabra del titular sube desde abajo · hero-late: lo demás aparece después, en el orden de --late. */
+html[data-phase] .hero-word { transition: translate .9s var(--ease-soft) calc(var(--i) * 45ms + .15s); }
+html[data-phase] .hero-late { transition: opacity .7s var(--ease-soft) calc(.75s + var(--late, 0) * .1s), translate .7s var(--ease-soft) calc(.75s + var(--late, 0) * .1s); }
+html[data-phase] .nav { transition: translate .7s var(--ease-soft) .35s; }
+html[data-phase="intro"] .hero-word { translate: 0 118%; transition: none; }
+html[data-phase="intro"] .hero-late { opacity: 0; translate: 0 .75rem; transition: none; }
 html[data-phase="intro"] .nav { translate: 0 -101%; transition: none; }
 
-@media (max-width: 56rem) {
-  .hero__grid { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0; }
-  .hero::before { -webkit-mask-image: radial-gradient(ellipse 90% 34% at 50% 24%, #000 5%, transparent 80%); mask-image: radial-gradient(ellipse 90% 34% at 50% 24%, #000 5%, transparent 80%); }
-  .hero__slot { order: -1; height: clamp(9rem, 27svh, 15rem); }
-  .perimeter__node { --half: .95rem; }
-  .perimeter__node .icon { width: 1rem; height: 1rem; padding: .4rem; }
-  .perimeter__node .mono { font-size: .625rem; letter-spacing: .04em; }
-  .hero__copy { gap: 1.1rem; padding-block: 1rem 2rem; }
-  .hero__title { font-size: clamp(2.125rem, 9.6vw, 3.5rem); }
-  .hero__place { margin-left: 0; }
-}
+/* Con animación, la imagen fija del escudo solo se usa si el 3D no arranca (data-three="off"). */
+.js-anim .hero:not([data-three="off"]) .hero-fallback { visibility: hidden; }

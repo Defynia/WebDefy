@@ -22,7 +22,7 @@ const EXTRUDE = { depth: 0.42, bevelEnabled: true, bevelThickness: 0.05, bevelSi
 const EXTRUDE_WORD = { ...EXTRUDE, depth: 0.3, bevelThickness: 0.025, bevelSize: 0.008, bevelSegments: 3 }; // bisel fino: las letras no se tocan
 const PIECE_DIR = { left: [-1, 0.1], stem: [0, -1], arm: [1, 0.3], right: [1, -0.1] };
 const PURPLE = [0x6610f2, 0x4a12b8]; // cara y canto
-const INK = [0xf5f5f7, 0xb8b8c0];    // letras: blancas sobre el fondo negro
+const INK = { light: [0x1d1d1f, 0x000000], dark: [0xf5f5f7, 0xb8b8c0] }; // letras, por tema: cara y canto
 
 const NOISE = `
 float dHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -98,6 +98,10 @@ export function mountShield(stage, { slot, pointer, intro, onReady, onFail }) {
 
   const edge = new THREE.Color(0x8b5cf6);
   const materials = [];
+  const inkMats = []; // los de las letras: cambian de color con el tema
+  const inkColors = () => INK[document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'];
+  const paintTheme = () => { const [face, side] = inkColors(); for (const [f, s] of inkMats) { f.color.set(face); s.color.set(side); } };
+  addEventListener('defy-theme', paintTheme);
   const makeMats = (u, [face, side]) => {
     const m = [
       dissolvable(new THREE.MeshPhysicalMaterial({ color: face, metalness: 0.1, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.55 }), u),
@@ -142,7 +146,10 @@ export function mountShield(stage, { slot, pointer, intro, onReady, onFail }) {
         const c = geo.boundingBox.getCenter(new THREE.Vector3());
         geo.translate(-c.x, -c.y, -c.z);
         const u = { uDissolve: { value: 1 }, uGlow: { value: 0 }, uEdge: { value: edge } };
-        const mesh = new THREE.Mesh(geo, makeMats(u, !ink || kind === 'dot' ? PURPLE : INK));
+        const purple = !ink || kind === 'dot';
+        const mats = makeMats(u, purple ? PURPLE : inkColors());
+        if (!purple) inkMats.push(mats);
+        const mesh = new THREE.Mesh(geo, mats);
         mesh.userData = { id, u, home: new THREE.Vector3(c.x - center.x, c.y - center.y, 0) };
         mesh.position.copy(mesh.userData.home);
         mesh.visible = false;
@@ -278,6 +285,7 @@ export function mountShield(stage, { slot, pointer, intro, onReady, onFail }) {
       anims.dock?.pause();
       ro.disconnect(); io.disconnect(); offScroll();
       removeEventListener('pointermove', onMove);
+      removeEventListener('defy-theme', paintTheme);
       for (const m of [...pieces, ...letters]) m.geometry.dispose();
       materials.forEach((m) => m.dispose());
       envRT?.dispose();

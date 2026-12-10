@@ -1,12 +1,8 @@
 import { Fragment, useEffect, useRef } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { reducedMotion, useMedia } from '../scripts/media.js';
 import { url } from '../scripts/url.js';
-import Button from './Button.jsx';
-import Icon from './Icon.jsx';
-
-// Perímetro: los cuatro verbos alrededor del escudo, dos a cada lado. [x, y] del nodo y [x, y] donde su línea toca
-// al escudo, en un lienzo de 200 × 200 con el centro en 0,0.
-const NODES = [[-85, -30, -62, -22], [-85, 30, -58, 20], [85, -30, 62, -22], [85, 30, 58, 20]];
+import { Button } from '../ui/button.jsx';
 
 // GPU por software (máquinas virtuales, escritorio remoto) o sin WebGL: se queda la imagen fija del escudo.
 const softGPU = () => {
@@ -30,14 +26,16 @@ const words = (title, verbs) => title.split(' ').map((raw) => {
   return { word, tail, href: verb && `#${verb.id}` };
 });
 
-// Inicio. Primera visita: sale solo el logo (escudo y «defynia») armándose en 3D; después las letras se deshacen, el
-// escudo se posa a un lado y aparecen el menú y el mensaje. La fase vive en <html data-phase> (la pone Base.astro antes
-// de pintar): «intro» → «enter» → sin atributo. Cualquier gesto (scroll, tecla, clic) salta la entrada.
+// Inicio: el titular a la izquierda y el escudo 3D, solo, como único objeto de la pantalla.
+// Primera visita: sale solo el logo (escudo y «defynia») armándose en 3D; después las letras se deshacen, el escudo
+// se posa en su hueco y aparecen el menú y el mensaje. La fase vive en <html data-phase> (la pone Base.astro antes de
+// pintar): «intro» → «enter» → sin atributo; hero.css mueve con ella las piezas marcadas hero-word y hero-late.
+// Cualquier gesto (scroll, tecla, clic) salta la entrada.
 // Sin WebGL o con movimiento reducido no hay entrada: mensaje completo y el escudo como imagen fija.
-// Alrededor del escudo, el perímetro: los cuatro verbos como nodos de una red que llegan a él (decorativo; el
-// titular ya enlaza cada verbo a su capítulo).
-export default function Hero({ hero, verbs, brands, place }) {
+export default function Hero({ hero, verbs, brands }) {
   const ref = useRef(null);
+  const stage = useRef(null);
+  const slot = useRef(null);
   const pointer = useMedia('(hover: hover) and (pointer: fine)');
 
   useEffect(() => {
@@ -63,8 +61,8 @@ export default function Hero({ hero, verbs, brands, place }) {
     hold = setTimeout(release, 1600); // si el 3D tarda en cargar, el mensaje no espera
     import('../scripts/shield.js').then(({ mountShield, ASSEMBLE_MS }) => {
       if (dead) return;
-      shield = mountShield(el.querySelector('.hero__stage'), {
-        slot: el.querySelector('.hero__slot'),
+      shield = mountShield(stage.current, {
+        slot: slot.current,
         pointer,
         intro: root.dataset.phase === 'intro',
         onReady: () => {
@@ -90,7 +88,12 @@ export default function Hero({ hero, verbs, brands, place }) {
   const word = ({ word: text, tail, href }, i) => (
     <Fragment key={i}>
       {i > 0 && ' '}
-      <span className="w"><span className="w__in" style={{ '--i': i }}>{href ? <a href={href}>{text}</a> : text}{tail}</span></span>
+      {/* Caja recortada para que la palabra suba desde abajo; el relleno evita cortar acentos y colas. */}
+      <span className="-my-[.16em] inline-block overflow-clip py-[.16em] align-top">
+        <span className="hero-word inline-block" style={{ '--i': i }}>
+          {href ? <a className="transition-colors hover:text-signal" href={href}>{text}</a> : text}{tail}
+        </span>
+      </span>
     </Fragment>
   );
   const lines = [[]];
@@ -100,50 +103,31 @@ export default function Hero({ hero, verbs, brands, place }) {
   });
 
   return (
-    <section className="hero" id="top" aria-labelledby="hero-title" ref={ref}>
-      <div className="hero__stage" aria-hidden="true" />
-      <div className="hero__grid">
-        <div className="hero__copy">
-          <p className="hero__eyebrow mono">{hero.place}</p>
-          <h1 className="hero__title" id="hero-title">
-            {lines.map((line, k) => <span className="hero__line" key={k}>{line}</span>)}
-            <span className="hero__tail">{all.slice(cut).map((p, i) => word(p, cut + i))}</span>
+    <section className="hero relative grid min-h-svh grid-rows-[minmax(0,1fr)_auto] overflow-clip pt-nav" id="top" aria-labelledby="hero-title" ref={ref}>
+      {/* El lienzo 3D cubre todo el hero: el logo se arma al centro y el escudo viaja a su hueco. */}
+      <div className="pointer-events-none absolute inset-0 z-1 [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:size-full" aria-hidden="true" ref={stage} />
+      <div className="wrap relative grid content-center items-center gap-x-16 min-[56.01rem]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="relative z-2 grid justify-items-start gap-5 pb-8 pt-2 min-[56.01rem]:gap-7 min-[56.01rem]:py-8">
+          <h1 className="type-display" id="hero-title">
+            {lines.map((line, k) => <span className="block" key={k}>{line}</span>)}
+            <span className="mt-[.5em] block text-[.42em] leading-[1.15] tracking-[-.02em]">{all.slice(cut).map((p, i) => word(p, cut + i))}</span>
           </h1>
-          <p className="hero__sub">{hero.sub}</p>
-          <p className="hero__cta">
+          <p className="hero-late max-w-[34rem] type-lead text-muted-foreground">{hero.sub}</p>
+          <p className="hero-late flex flex-wrap items-center gap-x-6 gap-y-1 [--late:1]">
             <Button size="lg" href="#contacto" data-tipo="diagnostico" data-interes="diagnostico">{hero.primary}</Button>
-            <a className="arrow" href="#soluciones">{hero.secondary}</a>
+            <Button variant="link" size="lg" href="#soluciones">{hero.secondary}<ChevronRight /></Button>
           </p>
         </div>
-        <div className="hero__slot" aria-hidden="true">
-          <div className="perimeter">
-            <svg viewBox="-100 -100 200 200">
-              <circle className="perimeter__ring" r="58" />
-              <circle className="perimeter__ring perimeter__ring--dash" r="90" />
-              <circle className="perimeter__ring" r="118" />
-              {NODES.map(([x1, y1, x2, y2], i) => (
-                <g key={i}>
-                  <line className="perimeter__link" x1={x1} y1={y1} x2={x2} y2={y2} />
-                  <line className="perimeter__pulse" x1={x1} y1={y1} x2={x2} y2={y2} pathLength="1" style={{ '--i': i }} />
-                </g>
-              ))}
-            </svg>
-            {verbs.map(({ verbo, icon }, i) => (
-              <span className={`perimeter__node perimeter__node--${NODES[i][0] < 0 ? 'l' : 'r'}`} key={verbo} style={{ '--x': NODES[i][0], '--y': NODES[i][1] }}>
-                <Icon name={icon} />
-                <span className="mono">{verbo}</span>
-              </span>
-            ))}
-          </div>
-          <img className="hero__shield-fallback" src={url('assets/logo-shield.svg')} alt="" width="390" height="386" />
+        <div className="relative order-first h-[clamp(9rem,27svh,15rem)] min-[56.01rem]:order-none min-[56.01rem]:h-[min(60svh,38rem)]" aria-hidden="true" ref={slot}>
+          <img className="hero-fallback absolute inset-0 m-auto h-[62%] w-auto" src={url('assets/logo-shield.svg')} alt="" width="390" height="386" />
         </div>
       </div>
-      <div className="hero__foot">
-        <p className="hero__foot-label mono">{hero.brands}</p>
-        <ul className="hero__brands" aria-label={hero.brands} translate="no">
-          {brands.map(({ href, label }) => <li key={href}><a href={href} data-vt="">{label}</a></li>)}
+      <div className="hero-late wrap relative z-2 [--late:2]">
+        <ul className="flex flex-wrap gap-x-7 border-t py-3 type-caption text-subtle" aria-label={hero.brands} translate="no">
+          {brands.map(({ href, label }) => (
+            <li key={href}><a className="inline-flex min-h-9 items-center transition-colors hover:text-foreground" href={href} data-vt="">{label}</a></li>
+          ))}
         </ul>
-        <p className="hero__place mono">{place}</p>
       </div>
     </section>
   );

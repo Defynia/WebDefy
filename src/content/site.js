@@ -60,14 +60,14 @@ export const hero = {
 
 // Capítulos del inicio: uno por solución (`products`, en su orden), con su nombre como título. Aquí solo va el verbo
 // que agrupa a cada solución: rotula su capítulo, y en el titular («Protegemos, conectamos…») enlaza al capítulo de
-// la primera marca de su lista. `icon`: el nodo de ese verbo alrededor del escudo del hero.
+// la primera marca de su lista.
 export const chapters = {
   title: 'Soluciones',
   verbos: [
-    { verbo: 'Proteger', icon: 'shield-check', dice: 'Protegemos', marcas: ['fortinet', 'sentinelone'] },
-    { verbo: 'Conectar', icon: 'wifi', dice: 'conectamos', marcas: ['aruba'] },
-    { verbo: 'Modernizar', icon: 'server', dice: 'modernizamos', marcas: ['nutanix'] },
-    { verbo: 'Respaldar', icon: 'database', dice: 'respaldamos', marcas: ['veeam'] },
+    { verbo: 'Proteger', dice: 'Protegemos', marcas: ['fortinet', 'sentinelone'] },
+    { verbo: 'Conectar', dice: 'conectamos', marcas: ['aruba'] },
+    { verbo: 'Modernizar', dice: 'modernizamos', marcas: ['nutanix'] },
+    { verbo: 'Respaldar', dice: 'respaldamos', marcas: ['veeam'] },
   ],
 };
 
