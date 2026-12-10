@@ -6,93 +6,71 @@ import Hero from '../components/Hero.jsx';
 import ProductStory from '../components/ProductStory.jsx';
 import Contact from '../components/Contact.astro';
 import Certs from '../components/Certs.astro';
+import Icon from '../components/Icon.jsx';
 import { seo, hero, chapters, services, products, why, contact, brandsIntro, visible } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
 // El verbo que rotula a cada solución, y el enlace a su página.
 const verbOf = Object.fromEntries(chapters.verbos.flatMap((v) => v.marcas.map((m) => [m, v.verbo])));
 const more = (p) => ({ href: url(p.slug + '/'), label: brandsIntro.more(p.brand), vt: true });
-const place = `${hero.place}. ${contact.oficinas.map((o) => o.ciudad).join(' y ')}.`;
+const place = contact.oficinas.map((o) => o.ciudad).join(' · ');
 ---
 <Base title={seo.home.title} description={seo.home.description} intro>
 
   <Hero client:load hero={hero} place={place}
-    verbs={chapters.verbos.map(({ dice, marcas }) => ({ dice, id: marcas[0] }))}
+    verbs={chapters.verbos.map(({ verbo, icon, dice, marcas }) => ({ verbo, icon, dice, id: marcas[0] }))}
     brands={products.map((p) => ({ href: url(p.slug + '/'), label: p.brand }))} />
 
-  {/* Una solución por capítulo. Con render: se fija y el render corre completo. Sin render: un bloque corto. */}
+  {/* Una solución por capítulo; el capítulo se fija y su animación corre completa: un render de Blender o, en
+      SentinelOne y Veeam, una escena dibujada (Scenes.jsx). */}
   <section class="chapters" id="soluciones" aria-labelledby="chapters-title">
     <h2 class="sr-only" id="chapters-title">{chapters.title}</h2>
-    {products.map((p) => p.sequence ? (
+    {products.map((p) => (
       <ProductStory client:idle variant="home" level={3} id={p.slug} eyebrow={verbOf[p.slug]} title={p.brand} sub={p.que}
-        sequence={p.sequence} links={[more(p)]} event={`capitulo_${p.slug}`} />
-    ) : (
-      <section class="section brief" id={p.slug} aria-labelledby={`${p.slug}-title`}>
-        <div class="split">
-          <header class="split__head">
-            <p class="chapter__eyebrow mono">{verbOf[p.slug]}</p>
-            <h3 class="section__title" id={`${p.slug}-title`} translate="no">{p.brand}</h3>
-          </header>
-          <div class="brief__body">
-            <p class="brief__lead">{p.que}</p>
-            {p.paraLista && <ul class="points">{p.paraLista.map((x) => <li>{x}</li>)}</ul>}
-            {p.rule && (
-              <ol class="points points--tally" aria-label={p.rule.title}>
-                {p.rule.items.map(([n, text]) => <li><b>{n}</b><span>{text}</span></li>)}
-              </ol>
-            )}
-            <a class="arrow" href={more(p).href} data-vt>{more(p).label}</a>
-          </div>
-        </div>
-      </section>
+        sequence={p.sequence} scene={p.escena && { kind: p.slug, data: p.escena, lista: p.paraLista, rule: p.rule }}
+        links={[more(p)]} event={`capitulo_${p.slug}`} />
     ))}
   </section>
 
   <section class="section" id="servicios" aria-labelledby="services-title">
-    <div class="split">
-      <header class="split__head">
-        <h2 class="section__title" id="services-title">{services.title}</h2>
-        <p class="section__lead">{services.lead}</p>
-      </header>
-      <div class="svc">
-        {services.items.map((s, i) => (
-          <details class="svc__item" name="servicios" id={`servicio-${s.id}`} open={i === 0}>
-            <summary><h3>{s.title}</h3><span class="svc__mark" aria-hidden="true"></span></summary>
-            <div class="svc__body">
-              <p>{s.text}</p>
-              {s.niveles?.some(visible) && (
-                <dl class="svc__levels">
-                  {s.niveles.filter(visible).map((n) => <div><dt>{n.nombre}</dt><dd>{n.incluye}</dd></div>)}
-                </dl>
-              )}
-              {visible(s.condiciones) && <p>{s.condiciones.valor}</p>}
-              {s.note && <p class="svc__note">{s.note}</p>}
-              <a class="arrow" href="#contacto" data-interes={s.id} data-tipo={s.id === 'diagnostico' ? 'diagnostico' : undefined}>
-                {services.cta}<span class="sr-only">: {s.title}</span>
-              </a>
-            </div>
-          </details>
-        ))}
-      </div>
-    </div>
+    <header class="section__head">
+      <h2 class="section__title" id="services-title">{services.title}</h2>
+      <p class="section__lead">{services.lead}</p>
+    </header>
+    <ul class="cards">
+      {services.items.map((s) => (
+        <li class:list={['card', s.featured && 'card--wide', s.cifra && 'card--alert']} id={`servicio-${s.id}`}>
+          <span class="card__icon"><Icon name={s.icon} /></span>
+          <h3 class="card__title">{s.title}</h3>
+          <p>{s.text}</p>
+          {s.niveles?.some(visible) && (
+            <dl class="card__levels">
+              {s.niveles.filter(visible).map((n) => <div><dt>{n.nombre}</dt><dd>{n.incluye}</dd></div>)}
+            </dl>
+          )}
+          {visible(s.condiciones) && <p>{s.condiciones.valor}</p>}
+          {s.note && <p class="card__note">{s.note}</p>}
+          {s.cifra && <span class="card__figure" aria-hidden="true">{s.cifra}</span>}
+          <a class="arrow" href="#contacto" data-interes={s.id} data-tipo={s.id === 'diagnostico' ? 'diagnostico' : undefined}>
+            {services.cta}<span class="sr-only">: {s.title}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
 
   <section class="section invert" id="por-que" aria-labelledby="why-title">
-    <div class="split">
-      <header class="split__head">
-        <h2 class="section__title" id="why-title">{why.title}</h2>
-      </header>
-      <div>
-        <dl class="facts">
-          {why.items.filter(visible).map((w) => (
-            <div><dt>{w.cifra}</dt><dd>{w.texto}{visible(w.dato) && ` ${w.dato.valor}`}</dd></div>
-          ))}
-        </dl>
-        <p class="proof__note">{why.nota}</p>
-        <Certs />
-        <p class="proof__foot">{why.sectores}</p>
-      </div>
-    </div>
+    <header class="section__head section__head--row">
+      <h2 class="section__title" id="why-title">{why.title}</h2>
+      <p class="proof__note">{why.nota}</p>
+    </header>
+    <dl class="facts">
+      {why.items.filter(visible).map((w) => (
+        <div><dt>{w.cifra}</dt><dd>{w.texto}{visible(w.dato) && ` ${w.dato.valor}`}</dd></div>
+      ))}
+    </dl>
+    <Certs />
+    <p class="proof__foot">{why.sectores}</p>
   </section>
 
   <Contact />

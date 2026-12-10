@@ -2,6 +2,11 @@ import { Fragment, useEffect, useRef } from 'react';
 import { reducedMotion, useMedia } from '../scripts/media.js';
 import { url } from '../scripts/url.js';
 import Button from './Button.jsx';
+import Icon from './Icon.jsx';
+
+// Perímetro: los cuatro verbos alrededor del escudo, dos a cada lado. [x, y] del nodo y [x, y] donde su línea toca
+// al escudo, en un lienzo de 200 × 200 con el centro en 0,0.
+const NODES = [[-85, -30, -62, -22], [-85, 30, -58, 20], [85, -30, 62, -22], [85, 30, 58, 20]];
 
 // GPU por software (máquinas virtuales, escritorio remoto) o sin WebGL: se queda la imagen fija del escudo.
 const softGPU = () => {
@@ -29,6 +34,8 @@ const words = (title, verbs) => title.split(' ').map((raw) => {
 // escudo se posa a un lado y aparecen el menú y el mensaje. La fase vive en <html data-phase> (la pone Base.astro antes
 // de pintar): «intro» → «enter» → sin atributo. Cualquier gesto (scroll, tecla, clic) salta la entrada.
 // Sin WebGL o con movimiento reducido no hay entrada: mensaje completo y el escudo como imagen fija.
+// Alrededor del escudo, el perímetro: los cuatro verbos como nodos de una red que llegan a él (decorativo; el
+// titular ya enlaza cada verbo a su capítulo).
 export default function Hero({ hero, verbs, brands, place }) {
   const ref = useRef(null);
   const pointer = useMedia('(hover: hover) and (pointer: fine)');
@@ -97,6 +104,7 @@ export default function Hero({ hero, verbs, brands, place }) {
       <div className="hero__stage" aria-hidden="true" />
       <div className="hero__grid">
         <div className="hero__copy">
+          <p className="hero__eyebrow mono">{hero.place}</p>
           <h1 className="hero__title" id="hero-title">
             {lines.map((line, k) => <span className="hero__line" key={k}>{line}</span>)}
             <span className="hero__tail">{all.slice(cut).map((p, i) => word(p, cut + i))}</span>
@@ -104,17 +112,38 @@ export default function Hero({ hero, verbs, brands, place }) {
           <p className="hero__sub">{hero.sub}</p>
           <p className="hero__cta">
             <Button size="lg" href="#contacto" data-tipo="diagnostico" data-interes="diagnostico">{hero.primary}</Button>
+            <a className="arrow" href="#soluciones">{hero.secondary}</a>
           </p>
         </div>
         <div className="hero__slot" aria-hidden="true">
+          <div className="perimeter">
+            <svg viewBox="-100 -100 200 200">
+              <circle className="perimeter__ring" r="58" />
+              <circle className="perimeter__ring perimeter__ring--dash" r="90" />
+              <circle className="perimeter__ring" r="118" />
+              {NODES.map(([x1, y1, x2, y2], i) => (
+                <g key={i}>
+                  <line className="perimeter__link" x1={x1} y1={y1} x2={x2} y2={y2} />
+                  <line className="perimeter__pulse" x1={x1} y1={y1} x2={x2} y2={y2} pathLength="1" style={{ '--i': i }} />
+                </g>
+              ))}
+            </svg>
+            {verbs.map(({ verbo, icon }, i) => (
+              <span className={`perimeter__node perimeter__node--${NODES[i][0] < 0 ? 'l' : 'r'}`} key={verbo} style={{ '--x': NODES[i][0], '--y': NODES[i][1] }}>
+                <Icon name={icon} />
+                <span className="mono">{verbo}</span>
+              </span>
+            ))}
+          </div>
           <img className="hero__shield-fallback" src={url('assets/logo-shield.svg')} alt="" width="390" height="386" />
         </div>
       </div>
       <div className="hero__foot">
-        <p className="mono">{place}</p>
-        <ul className="hero__brands mono" aria-label={hero.brands} translate="no">
+        <p className="hero__foot-label mono">{hero.brands}</p>
+        <ul className="hero__brands" aria-label={hero.brands} translate="no">
           {brands.map(({ href, label }) => <li key={href}><a href={href} data-vt="">{label}</a></li>)}
         </ul>
+        <p className="hero__place mono">{place}</p>
       </div>
     </section>
   );

@@ -1,9 +1,8 @@
 ---
 // Una página por marca: /fortinet, /sentinelone, /aruba, /nutanix, /veeam. Aquí vive lo técnico.
-// Orden: qué hace y para qué sirve → ejemplos de uso → productos → render o diagrama → ficha → cómo lo implementa DEFYNIA → asesoría.
+// Orden: qué hace y para qué sirve → ejemplos de uso → productos → render o escena → ficha → cómo lo implementa DEFYNIA → asesoría.
 import Base from '../layouts/Base.astro';
 import ProductStory from '../components/ProductStory.jsx';
-import RowsStory from '../components/RowsStory.jsx';
 import Certs from '../components/Certs.astro';
 import Button from '../components/Button.jsx';
 import { products, brandPage as t } from '../content/site.js';
@@ -58,13 +57,10 @@ const links = [{ href: ask, label: t.cta(p.brand) }];
     </div>
   </section>
 
-  {p.diagrama ? (
-    <RowsStory client:load product={p} links={links} />
-  ) : (
-    <ProductStory client:load variant="tech" id={`${p.slug}-detalle`} title={p.tech.title} sub={p.tech.sub}
-      eyebrow={p.brand !== p.tech.title ? p.brand : undefined} sequence={p.sequence}
-      captions={p.tech.captions} steps={p.steps} layers={p.tech.layers} note={p.tech.note} links={links} />
-  )}
+  <ProductStory client:load variant="tech" id={`${p.slug}-detalle`} title={p.tech.title} sub={p.tech.sub}
+    eyebrow={p.brand !== p.tech.title ? p.brand : undefined} sequence={p.sequence}
+    scene={p.escena && { kind: p.slug, data: p.escena, lista: p.paraLista, rule: p.rule }}
+    captions={p.tech.captions} steps={p.steps} layers={p.tech.layers} note={p.tech.note} links={links} />
 
   {/* La ficha va en papel blanco: se lee como una hoja de datos. */}
   <section class="section invert" id="ficha" aria-labelledby="specs-title">

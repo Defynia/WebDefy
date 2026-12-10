@@ -51,20 +51,21 @@ export const hero = {
   title: 'Protegemos, conectamos, modernizamos y respaldamos la tecnología de su empresa.',
   sub: 'Integramos ciberseguridad, redes, infraestructura y respaldo, desde el diagnóstico hasta el soporte.',
   primary: 'Solicitar diagnóstico',
+  secondary: 'Ver soluciones',
   place: 'Integrador de tecnología para empresas',
   brands: 'Marcas que integramos',
 };
 
 // Capítulos del inicio: uno por solución (`products`, en su orden), con su nombre como título. Aquí solo va el verbo
 // que agrupa a cada solución: rotula su capítulo, y en el titular («Protegemos, conectamos…») enlaza al capítulo de
-// la primera marca de su lista.
+// la primera marca de su lista. `icon`: el nodo de ese verbo alrededor del escudo del hero.
 export const chapters = {
   title: 'Soluciones',
   verbos: [
-    { verbo: 'Proteger', dice: 'Protegemos', marcas: ['fortinet', 'sentinelone'] },
-    { verbo: 'Conectar', dice: 'conectamos', marcas: ['aruba'] },
-    { verbo: 'Modernizar', dice: 'modernizamos', marcas: ['nutanix'] },
-    { verbo: 'Respaldar', dice: 'respaldamos', marcas: ['veeam'] },
+    { verbo: 'Proteger', icon: 'shield-check', dice: 'Protegemos', marcas: ['fortinet', 'sentinelone'] },
+    { verbo: 'Conectar', icon: 'wifi', dice: 'conectamos', marcas: ['aruba'] },
+    { verbo: 'Modernizar', icon: 'server', dice: 'modernizamos', marcas: ['nutanix'] },
+    { verbo: 'Respaldar', icon: 'database', dice: 'respaldamos', marcas: ['veeam'] },
   ],
 };
 
@@ -86,7 +87,7 @@ export const services = {
   cta: 'Solicitar información',
   items: [
     {
-      id: 'administrados', featured: true,
+      id: 'administrados', icon: 'monitor', featured: true,
       title: 'Servicios administrados de TI',
       text: 'Nos encargamos de la operación diaria de su tecnología, en dos niveles: Advance y +.',
       niveles: [
@@ -95,17 +96,17 @@ export const services = {
       ],
     },
     {
-      id: 'diagnostico',
+      id: 'diagnostico', icon: 'search',
       title: 'Diagnóstico tecnológico',
       text: 'Un cuestionario y una entrevista para revisar un área o un panorama general. Usted recibe un resumen con hallazgos y recomendaciones.',
       note: 'No es una auditoría completa ni una prueba de penetración, y no incluye configurar ni corregir nada.',
     },
-    { id: 'consultoria', title: 'Consultoría tecnológica', text: 'Un análisis a fondo con recomendaciones y un plan de trabajo.' },
-    { id: 'implementacion', title: 'Diseño e implementación', text: 'Planeamos, instalamos, configuramos y probamos la solución.' },
-    { id: 'soporte', title: 'Soporte técnico especializado', text: 'Prevención y atención de fallas y solicitudes.' },
-    { id: 'mantenimiento', title: 'Mantenimiento de infraestructura', text: 'Revisiones y actualizaciones programadas.' },
+    { id: 'consultoria', icon: 'clipboard-list', title: 'Consultoría tecnológica', text: 'Un análisis a fondo con recomendaciones y un plan de trabajo.' },
+    { id: 'implementacion', icon: 'layers', title: 'Diseño e implementación', text: 'Planeamos, instalamos, configuramos y probamos la solución.' },
+    { id: 'soporte', icon: 'headset', title: 'Soporte técnico especializado', text: 'Prevención y atención de fallas y solicitudes.' },
+    { id: 'mantenimiento', icon: 'wrench', title: 'Mantenimiento de infraestructura', text: 'Revisiones y actualizaciones programadas.' },
     {
-      id: 'emergencias',
+      id: 'emergencias', icon: 'zap', cifra: '24/7',
       title: 'Atención de emergencias 24/7',
       text: 'Respuesta a incidentes graves a cualquier hora.',
       condiciones: { valor: '', pendiente: true },
@@ -170,27 +171,12 @@ export const products = [
     que: 'Protege computadoras, servidores, cuentas de usuario y nube con inteligencia artificial que trabaja en el propio equipo, incluso sin internet.',
     para: 'Detener virus y ransomware, regresar un equipo atacado a como estaba antes del ataque y detectar cuentas robadas.',
     paraLista: ['Detiene virus y ransomware.', 'Regresa un equipo atacado a como estaba antes del ataque.', 'Detecta cuentas robadas y las bloquea.'],
-    // Diagrama del capítulo (RowsStory.jsx): la fila 1 va con «Para qué sirve» y la fila 2 con «Un ejemplo».
-    // links: color del conector entre tarjetas: bad = amenaza, ok = recuperación, brand = protegido, block = amenaza detenida (✕).
-    diagrama: {
-      label: 'Dos secuencias. Primera: llega un ransomware, SentinelOne detecta la computadora cifrada y el equipo vuelve a como estaba antes del ataque. Segunda: un acceso a deshoras, a las 23:00 y desde otro país, se detiene y la cuenta queda bloqueada.',
-      filas: [
-        {
-          cards: [
-            { icon: 'file-warning', title: 'Ransomware', step: 'Llega el ataque', tone: 'bad' },
-            { icon: 'laptop', title: 'Computadora', status: 'cifrada', step: 'SentinelOne lo detecta' },
-            { icon: 'rotate-ccw', title: 'Estado anterior', step: 'El equipo vuelve a como estaba', check: true },
-          ],
-          links: ['bad', 'ok'],
-        },
-        {
-          cards: [
-            { icon: 'user', title: 'Acceso a deshoras', chips: ['23:00', 'Otro país'], tone: 'bad' },
-            { icon: 'lock', title: 'Cuenta bloqueada', lock: true },
-          ],
-          links: ['block'],
-        },
-      ],
+    // Escena del capítulo (Scenes.jsx), ligada al scroll. Sigue los cuatro momentos de `tech.captions`.
+    escena: {
+      label: 'Animación en cuatro momentos. SentinelOne revisa los archivos de una computadora. Llega un ransomware y empieza a cifrarlos; SentinelOne lo detiene. Los archivos vuelven a como estaban. Después, un acceso a las 23:00 desde otro país termina con la cuenta bloqueada.',
+      equipo: 'Computadora de contabilidad',
+      estados: ['Protegida', 'Ransomware detectado', 'Ataque detenido', 'Archivos restaurados'],
+      acceso: { title: 'Acceso a deshoras', chips: ['23:00', 'Otro país'], result: 'Cuenta bloqueada' },
     },
     ejemplo: 'Alguien entra con la contraseña del contador a las once de la noche y desde otro país; la plataforma lo detecta y bloquea la cuenta.',
     usos: [
@@ -321,25 +307,12 @@ export const products = [
     que: 'Respalda y recupera la información de su empresa: servidores, aplicaciones, correo y archivos.',
     para: 'Recuperar un archivo borrado, un servidor dañado o la operación completa después de un ataque.',
     ejemplo: 'Muchas empresas creen que Microsoft 365 respalda su correo y sus archivos. Nosotros los respaldamos aparte para que pueda recuperarlos.',
-    diagrama: {
-      label: 'Dos secuencias. Primera: desde la copia inmutable se recupera la información, con 0 errores. Segunda: los servidores y Microsoft 365 se respaldan en una copia local y en una copia externa.',
-      filas: [
-        {
-          cards: [
-            { icon: 'lock', title: 'Copia inmutable', lock: true },
-            { icon: 'server', title: 'Información recuperada', chips: ['0 errores'], check: true },
-          ],
-          links: ['ok'],
-        },
-        {
-          cards: [
-            { icon: 'server', title: 'Servidores y Microsoft 365' },
-            { icon: 'database', title: 'Copia local' },
-            { icon: 'cloud', title: 'Copia externa' },
-          ],
-          links: ['brand', 'brand'],
-        },
-      ],
+    // Escena del capítulo (Scenes.jsx), ligada al scroll. Sigue los cuatro momentos de `tech.captions`.
+    escena: {
+      label: 'Animación en cuatro momentos. Los servidores y Microsoft 365 se respaldan en una copia local. Otra copia viaja fuera del sitio. La copia externa queda protegida: no se puede modificar. Falla el servidor y la información se recupera desde las copias, con 0 errores.',
+      titulo: 'Respaldo de su información',
+      estados: ['Respaldando', 'Copia fuera de sitio', 'Copia protegida', 'Falla el servidor', 'Información recuperada'],
+      nodos: ['Servidores y Microsoft 365', 'Copia local', 'Copia externa'],
     },
     usos: [
       'Empresas que respaldan, pero nunca han probado recuperar.',

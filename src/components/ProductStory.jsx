@@ -5,20 +5,23 @@ import { SequenceStage } from '../scripts/sequence.js';
 import { buildLayers } from '../scripts/layers.js';
 import { reducedMotion, useMedia } from '../scripts/media.js';
 import { LAYERS } from './Layers.jsx';
+import { SCENES } from './Scenes.jsx';
 import { clarityEvent } from '../scripts/clarity.js';
 
-// Un capítulo con render de Blender ligado al scroll. El capítulo se fija a la pantalla y el render corre completo
+// Un capítulo ligado al scroll: con un render de Blender (`sequence`) o, en las marcas sin render, con una escena
+// dibujada (`scene`: { kind, data, lista, rule }, ver Scenes.jsx). El capítulo se fija a la pantalla y el render corre completo
 // mientras está fijo: empieza cuando el capítulo llega arriba y termina justo antes de soltarse.
 // variant="home" (inicio): etiqueta (el verbo), nombre de la solución, qué hace y el enlace a su página, con un contador de cuadros.
 // variant="tech" (página de marca): además, textos (captions) que cambian con la cámara en las ventanas de recorrido
 //   `steps`, capas de software (layers) y nota al pie.
 // links: [{ href, label, vt? }] · event: evento de Clarity al llegar al capítulo (una vez por visita).
-export default function ProductStory({ id, variant, title, sub, eyebrow, sequence, links = [], captions = [], steps = [], layers = [], note, event, level = 2 }) {
+export default function ProductStory({ id, variant, title, sub, eyebrow, sequence, scene, links = [], captions = [], steps = [], layers = [], note, event, level = 2 }) {
   const ref = useRef(null);
   const mobile = useMedia('(max-width: 56rem)');
   const home = variant === 'home';
   const Title = `h${level}`;
   const Cap = `h${level + 1}`;
+  const Scene = scene && SCENES[scene.kind];
 
   useEffect(() => {
     const chapter = ref.current;
@@ -51,10 +54,17 @@ export default function ProductStory({ id, variant, title, sub, eyebrow, sequenc
         },
       }));
       if (layers.length) offs.push(buildLayers(chapter));
+      if (Scene) {
+        const tl = createTimeline({ autoplay: false, defaults: { ease: 'out(2)' } });
+        Scene.build(stage, tl);
+        tl.add({ duration: 1 }, 999);
+        offs.push(scrub(tl, chapter, { enter: 'top top', leave: 'bottom bottom' }), () => tl.revert());
+      }
     }
 
     // Los cuadros se cargan solo cerca de la pantalla y se liberan al alejarse.
     const io = new IntersectionObserver(([entry]) => {
+      if (Scene) return;
       if (entry.isIntersecting && !state.view) {
         state.view = new SequenceStage(stage, sequence, { mobile, staticOnly: reduce });
         state.view.setProgress(state.p, true);
@@ -88,14 +98,16 @@ export default function ProductStory({ id, variant, title, sub, eyebrow, sequenc
             {links.map(({ href, label, vt }) => <a className="arrow" href={href} key={href} data-vt={vt ? '' : undefined}>{label}</a>)}
           </p>
         </header>
-        <div className="stage" aria-hidden="true" />
+        {Scene
+          ? <div className="stage stage--scene" data-state="ready"><Scene.View scene={scene} /></div>
+          : <div className="stage" aria-hidden="true" />}
         {layers.map((name) => { const Layer = LAYERS[name]; return <Layer key={name} />; })}
         {captions.length > 0 && (
           <ol className="captions">
             {captions.map(([h, p]) => <li key={h}><Cap>{h}</Cap><p>{p}</p></li>)}
           </ol>
         )}
-        {home && <p className="chapter__meter mono" aria-hidden="true"><b>001</b><span>/ 200</span></p>}
+        {home && !Scene && <p className="chapter__meter mono" aria-hidden="true"><b>001</b><span>/ 200</span></p>}
         {note && <p className="chapter__note mono">{note}</p>}
       </div>
     </section>
