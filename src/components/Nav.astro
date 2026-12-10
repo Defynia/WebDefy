@@ -3,8 +3,9 @@
 // Una sola lista: sin script es un popover nativo bajo la barra; nav.js la pone en línea cuando cabe.
 import { products, nav } from '../content/site.js';
 import { url } from '../scripts/url.js';
-import Button from './Button.jsx';
+import { Button } from '../ui/button.jsx';
 import Logo from './Logo.astro';
+import { Sun, Moon } from 'lucide-react';
 
 const { current = '' } = Astro.props;
 const home = url();
@@ -33,6 +34,11 @@ const home = url();
         {nav.links.map(([label, id]) => <li><a href={`${home}#${id}`}>{label}</a></li>)}
       </ul>
     </nav>
-    <Button size="sm" arrow={false} href={`${home}#contacto`} data-tipo="diagnostico" data-interes="diagnostico">{nav.cta}</Button>
+    {/* Tema claro u oscuro. role="switch": encendido = oscuro. nav.js guarda la elección y avisa con el evento «defy-theme». */}
+    <Button variant="ghost" size="icon" role="switch" aria-checked="true" aria-label={nav.theme} data-theme-toggle>
+      <Sun className="dark:hidden" />
+      <Moon className="hidden dark:block" />
+    </Button>
+    <Button size="sm" href={`${home}#contacto`} data-tipo="diagnostico" data-interes="diagnostico">{nav.cta}</Button>
   </div>
 </header>

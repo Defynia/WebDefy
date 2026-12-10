@@ -43,6 +43,7 @@ export const nav = {
   ],
   cta: 'Solicitar diagnóstico',
   menu: 'Menú',
+  theme: 'Tema oscuro',
   home: 'Inicio',
 };
 
@@ -523,7 +524,7 @@ export const privacy = {
     {
       title: 'Cookies y almacenamiento en su navegador',
       text: [
-        'El sitio guarda en su navegador su respuesta al aviso de cookies y, solo mientras dura su visita, que ya vio la animación de inicio.',
+        'El sitio guarda en su navegador el tema que usted elige (claro u oscuro), su respuesta al aviso de cookies y, solo mientras dura su visita, que ya vio la animación de inicio.',
         'Usamos Microsoft Clarity para entender cómo se navega el sitio, con mapas de calor y grabaciones de sesión anónimas. Clarity solo se activa si usted lo acepta en el aviso de cookies; si lo rechaza, no se carga.',
         'Usted puede retirar su consentimiento cuando quiera desde «Preferencias de cookies», al pie de cada página. Al retirarlo, Clarity deja de medir y se borran sus cookies.',
         'Cloudflare Turnstile puede usar cookies técnicas propias para la verificación.',

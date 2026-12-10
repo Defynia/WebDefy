@@ -1,12 +1,12 @@
 ---
 import { cookies as t } from '../content/site.js';
 import { url } from '../scripts/url.js';
-import Button from './Button.jsx';
+import { Button } from '../ui/button.jsx';
 ---
 <div class="cookies" id="cookies" role="region" aria-label={t.change} hidden>
   <p class="cookies__text">{t.text} <a href={url('aviso-de-privacidad/')}>{t.more}</a></p>
   <div class="cookies__actions">
-    <Button variant="ghost" data-cookies="reject">{t.reject}</Button>
+    <Button variant="outline" data-cookies="reject">{t.reject}</Button>
     <Button data-cookies="accept">{t.accept}</Button>
   </div>
 </div>

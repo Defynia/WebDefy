@@ -14,15 +14,15 @@ const clarityId = import.meta.env.PUBLIC_CLARITY_ID || '';
 const canonical = site ? new URL(Astro.url.pathname, site).href : null;
 ---
 <!doctype html>
-<html lang="es-MX" data-intro={intro ? '' : undefined}>
+<html lang="es-MX" data-theme="dark" data-intro={intro ? '' : undefined}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content={description}>
 {!site && <meta name="robots" content="noindex">}
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#111113">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_MX">
 <meta property="og:site_name" content="defynia">
@@ -34,12 +34,18 @@ const canonical = site ? new URL(Astro.url.pathname, site).href : null;
 <meta name="twitter:card" content={site ? 'summary_large_image' : 'summary'}>
 <link rel="icon" type="image/svg+xml" href={url('assets/favicon.svg')}>
 <!-- Tipografías servidas por el propio sitio (astro.config.mjs → fonts). -->
-<Font cssVariable="--font-sans" preload />
-<Font cssVariable="--font-mono" preload />
+<Font cssVariable="--font-inter" preload />
+<Font cssVariable="--font-plex" preload />
 <script is:inline>
-  // Antes de pintar: si habrá animación y, en el inicio, si toca la entrada del logo (una vez por visita).
-  // ?motion=1 fuerza la experiencia completa aunque el sistema pida movimiento reducido (revisión/QA).
+  // Antes de pintar: el tema, si habrá animación y, en el inicio, si toca la entrada del logo (una vez por visita).
   var root = document.documentElement;
+  // Tema: el que la persona eligió con el botón del menú; si no ha elegido, el de su sistema.
+  var theme = null;
+  try { theme = localStorage.getItem('defy-theme'); } catch (e) {}
+  if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  root.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#111113' : '#ffffff';
+  // ?motion=1 fuerza la experiencia completa aunque el sistema pida movimiento reducido (revisión/QA).
   if (matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]motion=1\b/.test(location.search)) {
     root.classList.add('reduce-motion');
   } else {
@@ -70,7 +76,7 @@ const canonical = site ? new URL(Astro.url.pathname, site).href : null;
 )}
 </head>
 <body>
-<a class="skip" href="#contenido">Saltar al contenido</a>
+<a class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-background" href="#contenido">Saltar al contenido</a>
 <Nav current={current} />
 <main id="contenido" data-marca={current || undefined}>
   <slot />
@@ -78,9 +84,10 @@ const canonical = site ? new URL(Astro.url.pathname, site).href : null;
 <Footer clarity={Boolean(clarityId)} />
 {clarityId && <CookieBanner />}
 <script>
-  import { navMenu, navAutoHide } from '../scripts/nav.js';
+  import { navMenu, navAutoHide, themeSwitch } from '../scripts/nav.js';
   import { trackClicks, clarityEvent } from '../scripts/clarity.js';
   window.__defyReady = true;
+  themeSwitch();
   navMenu();
   navAutoHide();
   trackClicks();

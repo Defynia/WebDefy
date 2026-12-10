@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { url } from '../scripts/url.js';
 import { clarityEvent } from '../scripts/clarity.js';
-import Button from './Button.jsx';
+import { Loader2 } from 'lucide-react';
+import { Button } from '../ui/button.jsx';
 import Field from './Field.jsx';
 
 // Valida al salir de cada campo y envía a contacto.php, que vuelve a validar todo (la validación real está en el servidor).
@@ -125,8 +126,8 @@ export default function ContactForm({ form: t, interests, turnstileSitekey, priv
       <label className="form__hp" aria-hidden="true">{t.honeypot}<input name="sitio_web" tabIndex={-1} autoComplete="off" /></label>
       {turnstileSitekey && <div className="cf-turnstile" data-sitekey={turnstileSitekey} data-language="es" />}
       <div className="form__foot">
-        <Button size="lg" type="submit" disabled={sending} arrow={!sending}>
-          {sending && <span className="spinner" aria-hidden="true" />}{t.submit}
+        <Button size="lg" type="submit" disabled={sending}>
+          {sending && <Loader2 className="anim:animate-spin" />}{t.submit}
         </Button>
         <p className="form__status" role="status" aria-live="polite" data-kind={status.kind}>{status.text}</p>
       </div>

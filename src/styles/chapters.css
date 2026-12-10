@@ -1,0 +1,125 @@
+/* CSS anterior a Tailwind de los capítulos fijos y sus escenas (ProductStory.jsx, Scenes.jsx). Capa «components». */
+
+/* ═════════ CAPÍTULOS: un render de Blender ligado al scroll (ProductStory.jsx) ═════════ */
+/* El capítulo mide varias pantallas; su contenido se fija y el render corre completo mientras está fijo.
+   Teléfono primero: arriba el texto, y el render ocupa el resto de la pantalla. */
+.chapter { position: relative; height: 300vh; --card: var(--black); }
+.chapter__pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; padding: calc(var(--nav-h) + .5rem) 0 calc(1rem + env(safe-area-inset-bottom)); overflow: clip; }
+.chapter__head { position: relative; z-index: 2; display: grid; justify-items: start; gap: .6rem; padding: 0 var(--pad); }
+.chapter__eyebrow { color: var(--signal); }
+.chapter__title { font-size: clamp(2.5rem, 11.5vw, 3.75rem); line-height: .92; letter-spacing: -.04em; }
+.chapter__sub { max-width: 30rem; font-size: 1.0625rem; line-height: 1.4; color: var(--fg-2); }
+.chapter__links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.stage { position: relative; flex: 1 1 0; min-height: 0; -webkit-mask-image: linear-gradient(180deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(180deg, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); }
+.product-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage:not([data-state])::before { content: ""; position: absolute; inset: 50% auto auto 50%; width: 3rem; height: 1px; margin-left: -1.5rem; background: var(--line-2); }
+.js-anim .stage:not([data-state])::before { animation: load 1s var(--ease) infinite alternate; }
+@keyframes load { from { scale: .2 1; } }
+.stage[data-state="error"]::before { content: "No se pudo cargar la animación."; position: absolute; inset: 0; display: grid; place-items: center; color: var(--fg-2); }
+/* Contador de cuadros del render: avanza con el scroll. */
+.chapter__meter { display: none; align-items: center; gap: .75em; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.chapter__meter::before { content: ""; width: 3rem; height: 1px; background: linear-gradient(90deg, var(--purple-hi) calc(var(--p, 0) * 100%), var(--line-2) 0); }
+.chapter__meter b { font-weight: 500; color: var(--fg); }
+/* Página de marca: textos que cambian con la cámara. */
+.captions { position: relative; z-index: 2; display: grid; margin: .5rem var(--pad) 0; }
+.captions li { grid-area: 1 / 1; align-self: end; }
+.captions :is(h3, h4) { font-size: clamp(1.375rem, 2.3vw, 2rem); line-height: 1.08; }
+.captions p { margin-top: .5rem; color: var(--fg-2); }
+.js-anim .captions li { opacity: 0; translate: 0 1rem; transition: opacity .5s var(--ease), translate .6s var(--ease); }
+.js-anim .captions li.is-on { opacity: 1; translate: 0 0; }
+.chapter__note { position: relative; z-index: 2; margin: .75rem var(--pad) 0; color: var(--fg-3); }
+.chapter--tech { height: 320vh; }
+.chapter--tech .chapter__title { font-size: clamp(2rem, 9vw, 2.75rem); }
+
+/* Pantalla ancha: texto a la izquierda y el render a todo el cuadro, con un velo para que el texto se lea siempre. */
+@media (min-width: 56.01rem) {
+  .chapter { height: 320vh; }
+  .chapter__pin { display: block; padding: 0; }
+  .stage { position: absolute; inset: 0; -webkit-mask-image: none; mask-image: none; }
+  .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--bg) 0%, rgb(0 0 0 / .88) 24%, rgb(0 0 0 / 0) 54%); }
+  .chapter__head { position: absolute; left: var(--pad); padding: 0; }
+  .chapter--home .chapter__head { top: 50%; translate: 0 -50%; width: min(30rem, 36%); gap: 1.1rem; }
+  .chapter--home .chapter__title { font-size: clamp(3rem, 5.6vw, 6.25rem); }
+  .chapter--home .chapter__sub { font-size: clamp(1.0625rem, 1.35vw, 1.25rem); }
+  .chapter__meter { display: inline-flex; position: absolute; z-index: 2; right: var(--pad); bottom: clamp(1.5rem, 6svh, 3.5rem); }
+  .chapter--tech { height: 340vh; }
+  .chapter--tech .chapter__head { top: calc(var(--nav-h) + 2.5rem); width: min(27rem, 34%); gap: .7rem; }
+  .chapter--tech .chapter__title { font-size: clamp(2.5rem, 4.8vw, 4.75rem); }
+  .chapter--tech .chapter__sub { font-size: clamp(1.125rem, 1.6vw, 1.375rem); font-weight: 600; line-height: 1.25; }
+  .captions { position: absolute; left: var(--pad); bottom: 14vh; width: min(24rem, 32%); margin: 0; }
+  .chapter__note { position: absolute; left: var(--pad); bottom: 4vh; width: min(24rem, 32%); margin: 0; }
+}
+
+/* ═════════ ESCENAS: la «consola» de las soluciones sin render (Scenes.jsx) ═════════ */
+/* El CSS dibuja el estado final; el scroll lo construye con variables: --on (encendido), --enc (cifrado), --safe
+   (restaurado), --fail (caído), --f (avance de una línea), --y (barrido). Los tamaños van en em: la escena crece con
+   el alto de su lienzo. */
+.stage--scene { container-type: size; display: grid; place-items: center; margin: .75rem var(--pad) 0; -webkit-mask-image: none; mask-image: none; }
+.sc { --on: 1; display: grid; gap: 1em; width: min(100%, 36em); font-size: clamp(.75rem, 2.9cqh, 1.25rem); }
+.sc__art { position: relative; border: 1px solid var(--line-2); background: linear-gradient(180deg, rgb(102 16 242 / .2), rgb(102 16 242 / 0) 60%), var(--black); }
+.sc__bar { display: flex; align-items: center; gap: .6em; padding: .7em .9em; border-bottom: 1px solid var(--line); }
+.sc__bar > .icon { flex: none; width: 1.15em; height: 1.15em; color: var(--signal); }
+.sc__name { font-weight: 700; line-height: 1.2; }
+.sc-status { display: grid; margin-left: auto; font-size: .6875em; text-align: right; color: var(--signal); }
+.sc-status span { grid-area: 1 / 1; }
+.sc-status span:not(:last-child) { opacity: 0; }
+
+.sc-files { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .45em; padding: .9em; }
+.sc-file { --enc: 0; --safe: 0; position: relative; aspect-ratio: 1; border: 1px solid var(--line-2); border-color: color-mix(in srgb, var(--purple-hi) calc(var(--safe) * 100%), var(--line-2)); }
+.sc-file--hit { --safe: 1; }
+.sc-file::before { content: ""; position: absolute; inset: 26% 22%; opacity: calc(1 - var(--enc)); background: linear-gradient(var(--fg-3) 0 0) 0 0 / 100% 1.5px, linear-gradient(var(--fg-3) 0 0) 0 50% / 65% 1.5px, linear-gradient(var(--fg-3) 0 0) 0 100% / 85% 1.5px; background-repeat: no-repeat; }
+.sc-file::after { content: ""; position: absolute; inset: -1px; opacity: var(--enc); border: 1px dashed var(--fg); background: repeating-linear-gradient(135deg, var(--fg) 0 1px, transparent 1px 5px); }
+.sc-scan { --y: 0; position: absolute; inset: calc(var(--y) * 100%) 0 auto; height: 2px; margin-top: -1px; opacity: 0; background: var(--purple-hi); box-shadow: 0 0 1.2em .15em var(--purple); pointer-events: none; }
+.sc-scan::before { content: ""; position: absolute; inset: auto 0 0; height: 3.5em; background: linear-gradient(rgb(102 16 242 / 0), rgb(102 16 242 / .3)); }
+.sc-access { position: absolute; z-index: 1; left: 50%; bottom: .9em; translate: -50% 0; width: calc(100% - 1.8em); display: flex; flex-wrap: wrap; align-items: center; gap: .4em .8em; padding: .65em .8em; border: 1px dashed var(--fg); background: var(--black); line-height: 1.2; }
+.sc-access::after { content: ""; position: absolute; inset: -1px; opacity: var(--on); border: 1px solid var(--purple-hi); pointer-events: none; }
+.sc-access__swap { display: grid; align-items: center; margin-right: auto; }
+.sc-access__swap > * { grid-area: 1 / 1; display: flex; align-items: center; gap: .55em; font-weight: 800; }
+.sc-access__swap .icon { flex: none; width: 1.2em; height: 1.2em; }
+.sc-access__try { opacity: 0; }
+.sc-chips { display: flex; gap: .35em; }
+.sc-chip { padding: .2em .5em; border: 1px solid var(--line-2); font-size: .6875em; }
+.sc-access__result { color: var(--signal); }
+.sc-list { display: grid; gap: .4em; font-size: 1.0625em; }
+.sc-list li { display: flex; align-items: baseline; gap: .6em; line-height: 1.3; opacity: calc(.4 + var(--on) * .6); }
+.sc-list .icon { flex: none; width: 1em; height: 1em; translate: 0 .15em; color: var(--signal); stroke-width: 3; opacity: var(--on); }
+
+.sc-flow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(1.25em, .7fr) minmax(0, 1fr) minmax(1.25em, .7fr) minmax(0, 1fr); align-items: start; padding: 1.5em .9em 1.3em; }
+.sc-node { --fail: 0; display: grid; justify-items: center; gap: .6em; text-align: center; }
+.sc-node__icon { position: relative; display: grid; place-items: center; width: 3.6em; height: 3.6em; border: 1px solid var(--line-2); border-color: color-mix(in srgb, var(--purple-hi) calc(var(--on) * 100%), var(--line-2)); background: color-mix(in srgb, var(--purple) calc(var(--on) * 26%), var(--black)); }
+.sc-node__icon > .icon:first-child { width: 1.6em; height: 1.6em; opacity: calc(.45 + var(--on) * .55); }
+.sc-node__icon::after { content: ""; position: absolute; inset: -1px; opacity: var(--fail); border: 1px dashed var(--fg); background: rgb(0 0 0 / .78); }
+.sc-node__x, .sc-node__ok, .sc-node__lock { position: absolute; z-index: 1; top: -.6em; right: -.6em; width: 1.35em; height: 1.35em; padding: .22em; stroke-width: 3; background: var(--purple); color: #fff; }
+.sc-node__x { opacity: 0; background: var(--white); color: var(--black); }
+.sc-node__t { font: 500 .6875em/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--fg-2); }
+.sc-beam { position: relative; height: 1px; margin-top: 1.8em; background: var(--line-2); }
+.sc-beam i { position: absolute; inset: -1px 0 auto; height: 3px; scale: var(--f) 1; background: var(--purple-hi); box-shadow: 0 0 .7em var(--purple); }
+.sc-beam__go { --f: 1; transform-origin: 0 50%; }
+.sc-beam__back { --f: 0; transform-origin: 100% 50%; }
+.sc-tally li { display: grid; grid-template-columns: 1.7em minmax(0, 1fr); align-items: baseline; padding: .3em 0; border-bottom: 1px solid var(--line); line-height: 1.25; opacity: calc(.35 + var(--on) * .65); }
+.sc-tally b { font: 800 1.3em/1 var(--sans); color: var(--signal); }
+/* Lienzo ancho: la regla 3-2-1-1-0 en cinco columnas. Lienzo bajo (teléfonos chicos): solo el dibujo. */
+@container (min-width: 40rem) {
+  .sc-tally { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1em; }
+  .sc-tally li { grid-template-columns: minmax(0, 1fr); align-content: start; gap: .6em; padding: .8em 0 0; border-bottom: 0; border-top: 1px solid var(--line-2); }
+  .sc-tally b { font-size: 2.75em; letter-spacing: -.04em; }
+  .sc-tally span { font-size: .8125em; color: var(--fg-2); }
+}
+@container (max-height: 19rem) { .sc-list, .sc-tally { display: none; } }
+/* En la página de marca los textos que cambian ya dicen lo mismo que la lista. */
+.chapter--tech .sc-list { display: none; }
+@media (min-width: 56.01rem) {
+  .stage--scene { inset: var(--nav-h) var(--pad) 0 42%; margin: 0; background: radial-gradient(closest-side, rgb(102 16 242 / .2), rgb(102 16 242 / 0)); }
+  .stage--scene::after { content: none; }
+}
+
+/* ═════════ MOVIMIENTO REDUCIDO: nada fijado, todo visible ═════════ */
+.reduce-motion .chapter { height: auto; }
+.reduce-motion .chapter__pin { position: relative; height: auto; display: grid; gap: 1.5rem; padding: calc(var(--nav-h) + 2rem) var(--pad) 4rem; }
+.reduce-motion :is(.chapter__head, .captions, .chapter__note) { position: relative; inset: auto; width: auto; margin: 0; padding: 0; translate: none; }
+.reduce-motion .stage { position: relative; inset: auto; height: 56vh; }
+.reduce-motion .stage::after { content: none; }
+.reduce-motion .stage--scene { height: auto; margin: 0; container-type: inline-size; }
+.reduce-motion .captions { gap: 1.5rem; }
+.reduce-motion .captions li { grid-area: auto; }
+.reduce-motion .chapter__meter { display: none; }

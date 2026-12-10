@@ -69,3 +69,28 @@ export function navAutoHide() {
   nav.addEventListener('focusin', () => nav.classList.remove('nav--hidden'));
   onScroll();
 }
+
+// Tema claro u oscuro. El atributo data-theme ya viene puesto desde <head> (Base.astro); aquí el botón lo cambia, guarda
+// la elección y avisa con el evento «defy-theme» (lo escuchan el escudo 3D y los renders, que tienen variante por tema).
+export function themeSwitch() {
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const btns = document.querySelectorAll('[data-theme-toggle]');
+  const set = (theme) => {
+    root.dataset.theme = theme;
+    meta.content = theme === 'dark' ? '#111113' : '#ffffff';
+    btns.forEach((b) => b.setAttribute('aria-checked', String(theme === 'dark')));
+    dispatchEvent(new Event('defy-theme'));
+  };
+  btns.forEach((b) => b.addEventListener('click', () => {
+    const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('defy-theme', theme); } catch {}
+    set(theme);
+  }));
+  // Sin elección guardada, el sitio sigue al sistema si este cambia.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    try { if (localStorage.getItem('defy-theme')) return; } catch {}
+    set(e.matches ? 'dark' : 'light');
+  });
+  btns.forEach((b) => b.setAttribute('aria-checked', String(root.dataset.theme === 'dark')));
+}
