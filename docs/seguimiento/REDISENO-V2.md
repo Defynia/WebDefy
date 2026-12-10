@@ -1,6 +1,6 @@
 # Rediseño v2: estado y relevo
 
-Estado al 10 de diciembre de 2026, por la tarde. Rama `rediseno-v2`, que sale de `main` en el commit `247f749`. **Sin subir.**
+Estado al 10 de diciembre de 2026, por la tarde. Rama `rediseno-v2`, que sale de `main` en el commit `247f749`. **Subida a GitHub el 10 de diciembre; `main` no se ha tocado.**
 Este archivo sirve para retomar el trabajo en otra sesión sin releer la conversación: qué se pidió, cómo quedó decidido,
 cómo está hecho, qué falta y cómo se trabaja.
 
@@ -118,8 +118,8 @@ DEFYNIA (cinco pasos) → insignias → otras marcas.
 
 ## 5. Lo que falta
 
-**A. Subir y revisar con Axel.** Todo está en commits locales de la rama `rediseno-v2`. Axel vio el resultado el 10 de
-diciembre («me gusta») y pidió subirlo; la subida necesita su sesión de GitHub como AxelDefy (sección 7).
+**A. Pasar a `main`.** Axel vio el resultado el 10 de diciembre («me gusta») y pidió subirlo: la rama `rediseno-v2`
+está en GitHub. Falta que él decida cuándo se une a `main`, porque eso publica la vista previa en GitHub Pages.
 
 **B. Sin verificar.** Safari y Firefox, un teléfono real, la transición entre páginas, y el rendimiento de la primera
 carga con la entrada del logo. El tema claro se revisó con capturas en Chromium; los renders tienen variante clara
@@ -168,8 +168,10 @@ se pueden pasar a utilidades junto con el capítulo.
 
 - Los commits van con la misma identidad del historial del repo (en este clon se puso con `git config --local`).
 - Se sube a la rama `rediseno-v2`. **No a `main`**: cada push a `main` publica la vista previa en GitHub Pages.
-- La subida debe hacerse con la cuenta AxelDefy. En esta máquina la sesión guardada de `gh` es de otra cuenta y su
-  token está vencido. El inicio de sesión lo hace Axel; el asistente no recibe contraseñas ni tokens.
+- La subida se hace con la cuenta AxelDefy. Axel inició sesión con `gh auth login` (el asistente no recibe contraseñas
+  ni tokens). El Git global de esta máquina guarda otra cuenta, así que cada subida usa la sesión de `gh` solo para
+  ese comando: `git -c credential.helper= -c "credential.helper=!gh auth git-credential" push origin rediseno-v2`,
+  después de comprobar la cuenta activa con `gh api user --jq .login`.
 
 ## 8. Medidas
 
