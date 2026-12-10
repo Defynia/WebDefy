@@ -1,166 +1,169 @@
 # Rediseño v2: estado y relevo
 
-Estado al 10 de diciembre de 2026. Rama `rediseno-v2`, que sale de `main` en el commit `247f749`.
-**El trabajo está en pausa y a medias.** Este archivo sirve para retomarlo en otra sesión sin releer la conversación:
-qué se pidió, qué está hecho, qué falta y cómo se trabaja.
+Estado al 10 de diciembre de 2026, por la tarde. Rama `rediseno-v2`, que sale de `main` en el commit `247f749`. **Sin subir.**
+Este archivo sirve para retomar el trabajo en otra sesión sin releer la conversación: qué se pidió, cómo quedó decidido,
+cómo está hecho, qué falta y cómo se trabaja.
 
-El sitio compila (`npm run build`, 7 páginas). Las pruebas de `tests/` **no** se han actualizado ni corrido.
+El sitio compila (`npm run build`, 7 páginas) y pasan las 38 pruebas de `tests/` (`npm test`, escritorio y celular).
+
+Trabajan **dos sesiones de Claude sobre la misma copia de trabajo**, repartidas así:
+
+| Sesión | Sus archivos |
+|---|---|
+| Escritorio | Base de Tailwind y tema (`global.css`, `astro.config.mjs`, `components.json`, `src/ui`, `src/lib`), `Base.astro`, `Nav.astro`, `nav.js`, `Footer.astro`, `index.astro` (servicios y «Por qué»), `Contact.astro`, `ContactForm.jsx`, `Field.jsx`, `Certs.astro`, `CookieBanner.astro`, `[producto].astro`, `aviso-de-privacidad.astro`, `site.css`, `tests/`, `docs/`. |
+| Terminal | `Hero.jsx`, `ProductStory.jsx`, `Scenes.jsx`, `Layers.jsx`, `shield.js`, `sequence.js`, `hero.css`, `chapters.css`. |
+
+`src/content/site.js` es de las dos: cada una toca solo los bloques de sus secciones.
 
 ## 1. Qué pidió Axel, en orden
 
 1. **Encargo.** Una versión nueva del sitio, alineada con tecnologías y estilos actuales, tomando como referencia
    animejs.com. Se conservan las animaciones y los modelos 3D. El sitio anterior abrumaba: mucha información, muy general
    («quieren abarcar todo y nada»), lento de leer. Al inicio debe salir el logo (el escudo y las letras de defynia) y
-   después, en corto, qué resolvemos y qué hacemos. Quitar el aire de «AI slop» y de copia de Apple; menús limpios.
+   después, en corto, qué resolvemos y qué hacemos. Quitar el aire de «AI slop»; menús limpios.
 2. **Al aprobar el plan.** Solo tres colores: blanco, negro y el morado del logo. Subir al repo con la cuenta AxelDefy
    (no con la cuenta global de la máquina). Diseño con esmero.
 3. **Durante el trabajo.** Revisar con Playwright lo que se implementa y dejarle un servidor en el navegador integrado.
-4. **Corrección tras ver la primera versión** (la más importante):
+4. **Corrección tras ver la primera versión:**
    - El público principal entra por **teléfono**: se diseña y se revisa primero en teléfono.
-   - Los renders empezaban antes y terminaban después de su espacio. Los quiere **como antes**: el capítulo se fija y
-     la animación se ve **completa** mientras está fijo.
-   - Faltaba **el nombre de la solución**: los capítulos solo decían «Proteger», «Conectar»… El título debe ser la marca.
+   - Los renders se ven **como antes**: el capítulo se fija y la animación corre **completa** mientras está fijo.
+   - El título de cada capítulo es **el nombre de la solución** (la marca), no solo el verbo.
    - El bloque gigante de la regla **3-2-1-1-0** ocupaba demasiado.
-5. **Último pedido, pendiente.** Con el MCP de 21st.dev, usar sus iconos y sus prompts de plantillas para que el sitio
-   se vea profesional, y que **Veeam y SentinelOne queden bien representados con una animación**. Las herramientas de
-   21st no estaban disponibles en la sesión, así que pidió pausar y dejar este relevo.
+5. **21st.dev.** Usar sus iconos y plantillas para que el sitio se vea profesional, y que **Veeam y SentinelOne queden
+   bien representados con una animación**. Otras referencias que dio: shadcnspace.com y el repositorio motionsites.ai.
+6. **Tailwind.** «Adapta todo a Tailwind para que sea más fácil».
+7. **Crítica a la versión con rejillas y resplandores** (10 de diciembre): «debe ser para B2B», «muy tosca», «muchos
+   clichés de tecnología», «toda muy cuadrada», «no se parece a animejs.com» y «falta el botón para cambiar entre
+   oscuro y claro».
+8. **Precisión, el mismo día:** «no deben implementar todo con CSS puro, usen las librerías de Astro, React y Tailwind
+   para los componentes»; «el sitio lo más parecido a animejs, pero quiero la intuitividad de apple.com y el
+   diseño/tipografía, redondeados». Tipografía: «parecida a Apple».
+   Esto reemplaza lo que se entendió al inicio como «quitar el aire de copia de Apple»: lo que no quería eran menús
+   sucios y adornos; la claridad, la tipografía y las formas de Apple sí las quiere.
 
 ## 2. Decisiones de diseño vigentes
 
-- **Color.** `#000`, `#fff` y el morado del escudo `#6610F2` (fondos, botón principal, trazos gruesos). El morado
-  aclarado `#9470FF` existe solo para texto y líneas finas sobre negro (el `#6610F2` no da contraste ahí). Los grises
-  son blanco con transparencia. Sin rojo ni verde: los errores del formulario van con borde doble, signo y mensaje.
-- **Tema.** Solo oscuro, sin interruptor. Hay secciones invertidas (clase `.invert`: papel blanco, texto negro, morado
-  del logo para las cifras): «Por qué DEFYNIA» en el inicio y la ficha técnica en las páginas de marca.
-- **Tipografía.** Sofia Sans (variable, 400–900) para todo el texto e IBM Plex Mono 500 para etiquetas y datos, en
-  versalitas. Las sirve el propio sitio con la API de fuentes de Astro (`astro.config.mjs` → `fonts`); ya no hay Google
-  Fonts. El logotipo es SVG (`Logo.astro`), no una fuente.
-- **Forma.** Esquinas rectas, líneas finas, sin sombras, desenfoques ni degradados de color. Un solo adorno propio: el
-  chaflán del escudo en el botón principal. Solo hay degradados a negro como velo de legibilidad sobre los renders.
-- **Interacción.** El puntero recibe respuesta inmediata (0 ms) y la salida dura 125 ms (`--out`).
-- **Movimiento.** Un momento orquestado (la entrada del logo). Lo demás responde al scroll o al puntero. Se quitaron
-  las cascadas por tarjeta, la luz que seguía al cursor y los títulos palabra por palabra (`reveals.js` se borró).
-- **Teléfono primero.** El CSS base es el de teléfono; `@media (min-width: 56.01rem)` cambia a pantalla ancha.
-- **Contenido.** Todo sigue en `src/content/site.js`, tratando de «usted». El inicio pasó de unas 1,070 palabras a
-  unas 400. Casi todo reutiliza textos ya aprobados; el titular del hero es nuevo y falta que el equipo lo apruebe:
-  «Protegemos, conectamos, modernizamos y respaldamos la tecnología de su empresa.»
+- **Dirección.** Sitio B2B. La estructura de animejs.com (lienzo oscuro, un objeto 3D al centro, capítulos que avanzan
+  con el scroll) con la claridad de apple.com: tipografía grande y limpia, texto de apoyo gris, tarjetas muy
+  redondeadas, botones en píldora, mucho aire y una idea por pantalla.
+- **Fuera los clichés de tecnología:** rejillas de fondo, resplandores, anillos y nodos alrededor del escudo, tramados
+  de rayas, contadores de cuadros, etiquetas en versalitas monoespaciadas sobre cada título, flechas «→» en botones.
+- **Color.** Blanco, negro (suavizados) y el morado del escudo `#6610F2`. Oscuro: fondo `#111113`, tarjeta `#1c1c1f`.
+  Claro: fondo blanco, tarjeta `#f5f5f7`. El morado se reserva para el botón principal, los enlaces y los íconos;
+  como texto sobre oscuro se usa aclarado (`#9b7bff`), porque el del logo no da contraste. Sin rojo ni verde: los
+  errores del formulario van con borde más marcado, signo y mensaje.
+- **Tema claro y oscuro.** Sigue al sistema y el botón del menú lo cambia. La elección se guarda solo si difiere del
+  sistema; si coincide, se borra y el sitio vuelve a seguirlo.
+- **Tipografía.** Inter (variable, 400 a 700), servida por el propio sitio, en todos los dispositivos. Títulos en peso
+  600 con interletra ajustada; cuerpo de 17 px en peso 400. IBM Plex Mono queda solo para datos pequeños.
+- **Forma.** Botones en píldora, campos con esquinas de 20 px, tarjetas de 28 px. Las tarjetas son superficies
+  rellenas (`bg-card`), sin borde. Líneas finas solo como separador de filas.
+- **Movimiento.** Un momento orquestado (la entrada del logo). Lo demás responde al scroll o a una acción de la persona.
+- **Teléfono primero.** Las clases sin prefijo son el teléfono; `sm:`, `md:` y `lg:` (1024 px) agregan lo demás. Los
+  capítulos usan además el corte de 56 rem, que coincide con `useMedia` en sus scripts.
+- **Contenido.** Todo en `src/content/site.js`, tratando de «usted». El titular del hero es nuevo y falta que el equipo
+  lo apruebe: «Protegemos, conectamos, modernizamos y respaldamos la tecnología de su empresa.»
 
-## 3. Qué está implementado
+## 3. Cómo está hecho: Tailwind 4 y shadcn
 
-| Archivo | Qué cambió |
-|---|---|
-| `astro.config.mjs` | Fuentes alojadas en el sitio (`fonts`) y precarga de enlaces al pasar el puntero (`prefetch`). |
-| `src/styles/global.css` | Reescrito completo: tokens, base, botón, menú, hero y fases de entrada, capítulos, secciones, formulario, pie, páginas de marca, diagrama en filas, capas, aviso legal, cookies, transición entre páginas, movimiento reducido. |
-| `src/layouts/Base.astro` | Sin tema ni Google Fonts. Marca `data-phase="intro"` antes de pintar (solo en el inicio, una vez por pestaña, nunca con ancla). Nombra el elemento que viaja en la transición entre páginas. |
-| `src/components/Logo.astro` | Nuevo. Arma el logotipo en SVG con los trazos de `public/assets` (letras en el color del texto, escudo y punto de la «i» en morado). |
-| `src/components/Nav.astro`, `src/scripts/nav.js` | Menú nuevo: logo, «Soluciones» (las cinco marcas con una línea cada una), Servicios, Contacto y el botón de diagnóstico. Una sola lista: sin script es un popover nativo; `nav.js` mide si la fila cabe y la pone en línea (`.is-wide`). En teléfono queda solo el escudo. La barra se esconde al bajar y vuelve al subir. |
-| `src/components/Hero.jsx`, `src/scripts/shield.js` | Entrada: el lienzo 3D cubre todo el hero; primero se arma el logo completo al centro, después las letras se deshacen y el escudo se posa en `.hero__slot`. Fases en `<html data-phase>`: `intro` → `enter` → sin atributo. Cualquier gesto la salta; si el 3D tarda más de 1.6 s, el mensaje no espera. Sin WebGL o con movimiento reducido: sin entrada, escudo como imagen. Los cuatro verbos del titular enlazan a su capítulo. |
-| `src/components/ProductStory.jsx`, `src/scripts/sequence.js` | Capítulo con render: el contenido se fija y el render corre completo mientras está fijo (`top top` → `bottom bottom`). Variante `home` (etiqueta, marca, qué hace, enlace, contador de cuadros) y `tech` (página de marca, con textos que cambian). Solo variantes oscuras de los cuadros. |
-| `src/pages/index.astro` | Inicio nuevo (ver sección 4). |
-| `src/components/Contact.astro`, `ContactForm.jsx` | Contacto en tres bloques (título, formulario, «cómo trabajamos» y canales); en teléfono el formulario va justo después del título. Tipo de solicitud e interés llegan elegidos y van plegados («Su solicitud … Cambiar»); `contacto.php` no cambia. |
-| `src/pages/[producto].astro` | Páginas de marca con el sistema nuevo: introducción, usos, productos, capítulo, ficha en papel blanco, cómo se implementa, otras marcas. |
-| `src/components/RowsStory.jsx` | Ya solo se usa en `/sentinelone` y `/veeam`; se le quitó la variante de inicio. |
-| `src/components/Footer.astro` | Logotipo a todo lo ancho, enlaces en dos grupos, nota de marcas. |
-| `src/content/site.js` | `nav`, `hero`, `chapters` (los cuatro verbos y a qué marcas agrupan), `steps`, `services.lead`, `corto` por marca, `why` con `cifra`, textos del formulario; el aviso de privacidad ya no menciona Google Fonts ni el tema. Se quitaron `about`, `needs` y textos sin uso. |
-| `src/scripts/reveals.js` | Borrado. |
+- **Tailwind 4** con `@tailwindcss/vite`. No hay `tailwind.config.js`: el tema está en `src/styles/global.css`.
+- **shadcn** con su CLI (`components.json`). El `CLAUDE.md` prohíbe carpetas anidadas en `src/`, así que los componentes
+  van en `src/ui` y las utilidades en `src/lib`. Para agregar uno: `npx shadcn@latest add <nombre>`. Hoy hay `button`,
+  `card`, `badge`, `input`, `textarea`, `label` y `native-select`, ajustados al estilo del sitio. Importan `cn` del
+  paquete `cn` (el de shadcn que reemplaza a clsx y tailwind-merge).
+- **Botón** (`src/ui/button.jsx`): píldora; con `href` es un enlace `<a>` (así sirve en archivos `.astro`, donde
+  `asChild` no funciona). `variant`: `default` (morado), `outline`, `secondary`, `ghost`, `link` (texto morado; el
+  ícono `ChevronRight` va como hijo). `size`: `sm`, `default`, `lg`, `icon`.
+- **Íconos:** `lucide-react`. Con ícono fijo se importa directo; `Icon.jsx` resuelve los que vienen como texto desde
+  `site.js`.
+- **Colores, por su papel** (cambian solos con el tema): `bg-background`, `text-foreground`, `bg-card`,
+  `text-muted-foreground` (apoyo), `text-subtle` (terciario), `border-border` (separadores), `border-input` (contorno
+  de campos), `bg-primary` con `text-primary-foreground`, `hover:bg-primary-hover`, `text-signal` (morado legible como
+  texto), `bg-accent` (superficie al pasar el puntero). Nada de colores sueltos de la paleta de Tailwind.
+- **Tipografía por nombre** (utilidades que traen tamaño, interlínea, interletra y peso): `type-display`,
+  `type-title`, `type-heading`, `type-lead`, `type-caption`, `type-label`. No llevan el prefijo `text-` para que `cn()`
+  no las confunda con un color.
+- **Medidas con nombre:** `wrap` (contenedor de página: centrado, 80 rem más márgenes), `px-gutter`, `py-section`,
+  `h-nav` / `pt-nav` / `top-nav`. Aire entre secciones: `py-section` en la primera y `pb-section` en las siguientes.
+- **Variantes propias:** `dark:` (se ve el tema oscuro), `anim:` (hay animación), `still:` (movimiento reducido),
+  `wide:` (el menú cabe en línea) y `shown:` (popover abierto).
+- **Tema.** La fuente de verdad es `<meta name="color-scheme">`: `light dark` sigue al sistema y el botón la fija en
+  `light` o `dark` (`nav.js`, clave `defy-theme` en `localStorage`). Cada color del tema es un par
+  `light-dark(claro, oscuro)`, así que el CSS no depende de scripts. Para los scripts (escudo 3D, renders),
+  `html[data-theme]` lleva el tema que se ve y cada cambio lanza el evento `defy-theme`.
+- **Se queda como HTML nativo:** el menú (`popover`), el acordeón de servicios (`details`, con apertura animada donde
+  el navegador lo permite) y las listas desplegables del formulario. Funcionan sin script.
+- **CSS escrito a mano que queda** (237 líneas; eran 621): el tema y la base en `global.css`; la entrada del logo en
+  `hero.css`; el aviso de carga del render en `chapters.css`; y las capas de software de las páginas de marca en
+  `site.css`, que `layers.js` anima por sus clases.
+- **Ganchos entre archivos** que no hay que renombrar sin avisar: la clase `nav` del encabezado (la usa `hero.css`),
+  la clase `chapter` y los ids terminados en `-title` (los usa `Base.astro` para la transición entre páginas), y los
+  atributos `data-nav`, `data-theme-toggle`, `data-field` y `data-cookies`.
 
 ## 4. Estructura del inicio hoy
 
-1. **Entrada y hero.** Logo 3D → titular con los cuatro verbos, una línea, botón «Solicitar diagnóstico» y el escudo.
-2. **Soluciones**, un capítulo por marca, con el verbo como etiqueta y la marca como título:
-   - Fortinet (Proteger), HPE Aruba Networking (Conectar) y Nutanix (Modernizar): capítulo fijo con su render completo.
-   - SentinelOne (Proteger) y Veeam (Respaldar): bloque corto con una lista. **Provisional**: es lo que falta animar.
-3. **Servicios.** Los siete en una lista que se expande (`details` con el mismo `name`).
-4. **Por qué DEFYNIA.** Tres cifras (24/7, 30 min, Best Seller), una frase, las insignias y los sectores.
-5. **Contacto.** Formulario, cómo trabajamos (cinco pasos numerados) y canales.
-6. **Pie.**
+1. **Entrada y hero.** Logo 3D → titular con los cuatro verbos, una línea de apoyo, botón «Solicitar diagnóstico»,
+   enlace «Ver soluciones» y el escudo solo. Debajo, una franja discreta con las cinco marcas.
+2. **Soluciones**, un capítulo fijo por marca, con el verbo como etiqueta y la marca como título:
+   - Fortinet, HPE Aruba Networking y Nutanix: su render de Blender, completo mientras el capítulo está fijo.
+   - SentinelOne y Veeam: una escena dibujada (`Scenes.jsx`) ligada al mismo scroll.
+3. **Servicios.** Acordeón: los siete se leen de un vistazo y cada uno se abre; el primero llega abierto.
+4. **Por qué DEFYNIA.** Tres tarjetas con su cifra (24/7, 30 min, Best Seller), las insignias y los sectores.
+5. **Contacto.** Formulario en su tarjeta, cómo trabajamos (cinco pasos numerados) y canales.
+6. **Pie**, sobre la superficie de tarjeta.
+
+Páginas de marca: nombre y qué hace → «para qué sirve» y «un ejemplo» en tarjetas → ejemplos de uso → productos
+(en Veeam, además la regla 3-2-1-1-0) → capítulo fijo con el render o la escena → ficha técnica → cómo lo implementa
+DEFYNIA (cinco pasos) → insignias → otras marcas.
 
 ## 5. Lo que falta
 
-**A. Animación de SentinelOne y Veeam (pedido de Axel, con 21st.dev).** Hoy son una lista. Quedó pensada, sin
-implementar, esta propuesta: que sean capítulos fijos igual que los de render, con una escena en lugar de los cuadros
-(un `scene` en `ProductStory` en vez de `sequence`), ligada al mismo progreso de scroll:
+**A. Sin commit a la hora de escribir esto.** El hero, los capítulos y las escenas ya migrados a Tailwind por la sesión
+de la terminal (`Hero.jsx`, `ProductStory.jsx`, `Scenes.jsx`, `shield.js`, `sequence.js`, `hero.css`, `chapters.css` y
+sus líneas de `site.js`) están en la copia de trabajo esperando el visto bueno de Axel. De ese commit dependen tres
+retoques menores: borrar `src/components/Button.jsx` (puente que ya nadie importa), dejar de pasar `icon` en `verbs`
+(`index.astro`) y quitar de `global.css` las clases viejas `.mono`, `.link` y `.arrow`.
 
-- *SentinelOne:* una rejilla de archivos que se va cifrando, un barrido morado que detiene el ataque, los archivos que
-  vuelven a su estado, y un intento de acceso (23:00, otro país) que termina en cuenta bloqueada.
-- *Veeam:* origen → copia local → copia externa con candado; falla el origen y la información regresa desde la copia;
-  la regla 3-2-1-1-0 se va encendiendo en chico.
+**B. Sin verificar.** Safari y Firefox, un teléfono real, la transición entre páginas, y el rendimiento de la primera
+carga con la entrada del logo. El tema claro se revisó con capturas en Chromium; los renders tienen variante clara
+(`d-light`, `m-light`).
 
-Los datos ya existen en `site.js`: `diagrama`, `paraLista`, `rule`, `tech.captions` y `steps` de cada marca. Los iconos
-actuales son de Lucide (`Icon.jsx`). Si se usan componentes de 21st.dev, revisar antes qué dependencias traen: este
-proyecto no usa Tailwind ni shadcn.
+**C. 21st.dev.** El conector quedó autorizado. La búsqueda es libre, pero el plan gratuito solo da unas pocas
+descargas de código al día (el 10 de diciembre se agotaron), así que se usó como referencia visual y los componentes
+se generaron con la CLI de shadcn.
 
-**B. Páginas de marca.** Solo se revisaron por encima (Fortinet en escritorio, Veeam en teléfono). `/sentinelone` y
-`/veeam` siguen con el diagrama en filas; si la escena nueva lo reemplaza, se pueden borrar `RowsStory.jsx`, los datos
-`diagrama`, los estilos `.rs*` y las pruebas 11 y 11b.
+**D. Contenido pendiente** (no es de diseño): ver `docs/seguimiento/PENDIENTES.md`. El titular del hero espera
+aprobación del equipo.
 
-**C. Pruebas.** `tests/sitio.spec.js` describe la estructura anterior y no se ha corrido. Leyendo el código, fallarán
-la 2 y la 7 (buscan `#nav-marcas` y `.nav__drop-btn`, que ya no existen), la 4 (espera error en tipo e interés, que
-ahora vienen elegidos) y las 11 y 11b (los diagramas ya no están en el inicio y solo hay tema oscuro). La 1 puede
-fallar porque el mensaje del hero entra con una transición. Hay que reescribirlas contra la estructura nueva y correr
-`npm test`.
-
-**D. Documentos.** `docs/PLAN.md` es el plan anterior («cerrado») y contradice este rediseño: falta el plan v2 o una
-nota que lo reemplace. `PENDIENTES.md` tiene rutas que cambiaron: el año del Best Seller ahora es `why.items[2].dato`
-y «10 años de experiencia» es `why.items[3]`. El `README.md` aún describe el tema claro/oscuro y `reveals`.
-
-**E. Sin verificar.** Transición entre páginas, menú con teclado, movimiento reducido, Safari y Firefox, un teléfono
-real, y el rendimiento de la primera carga con la entrada del logo (el mensaje aparece unos 2.3 s después de que el
-3D está listo).
-
-**F. Limpieza posible.** Las variantes claras de los renders (`d-light`, `m-light`, unos 120 MB) ya no se usan; Axel
-aceptó dejarlas en el repo por ahora.
-
-## 5 bis. Migración a Tailwind (decidida el 10 de diciembre)
-
-Axel decidió pasar el sitio a Tailwind («adapta todo a tailwind para que sea más fácil») para que los componentes de
-21st.dev y shadcnspace.com entren casi tal cual. Reglas comunes para quien migre, de modo que dos sesiones escriban igual:
-
-- **Instalación.** Tailwind 4 con `@tailwindcss/vite` (sin `tailwind.config.js`: el tema va en CSS, en `@theme`).
-  shadcn se configura con `components.json` a mano. El `CLAUDE.md` prohíbe carpetas anidadas en `src/`, así que los
-  componentes de shadcn van en `src/ui` y las utilidades en `src/lib` (alias `@/ui`, `@/lib`), no en `components/ui`.
-  Componentes en `.jsx` (`"tsx": false`).
-- **Colores: solo los tres de la marca.** Se usan por su papel, con los nombres de shadcn, para que cualquier componente
-  importado salga ya con la paleta: `background` (negro), `foreground` (blanco), `primary` (#6610F2, con
-  `primary-foreground` blanco), `muted-foreground` (texto de apoyo), `border`, `ring`. Además `signal`: el morado
-  legible como texto según el fondo (#9470FF sobre negro, #6610F2 sobre blanco). Nada de colores sueltos de la paleta
-  de Tailwind (`purple-500`, `zinc-900`…).
-- **Sección invertida.** La clase `.invert` solo cambia esas variables; las utilidades son las mismas.
-- **Esquinas.** `--radius: 0`: todo recto. El único adorno es el chaflán del botón principal.
-- **Tipografía.** `font-sans` es Sofia Sans y `font-mono` es IBM Plex Mono. Los tamaños fluidos del sitio se definen
-  una vez en el tema (titular del hero, título de capítulo, título de sección, entrada, etiqueta) y se usan por nombre.
-- **Teléfono primero.** Sin prefijo es teléfono; `lg:` (1024 px) es la disposición ancha. No se cambian los cortes de
-  Tailwind, para que los componentes importados se comporten como en su origen.
-- **Qué se queda como HTML nativo.** El menú (`popover`), el acordeón de servicios (`details`) y la lista desplegable
-  del formulario. Funcionan sin script y son accesibles; se les da estilo con utilidades, no se sustituyen por
-  componentes con JavaScript.
-- **Qué se queda en CSS.** Lo que una utilidad no expresa bien: `@keyframes`, la transición entre páginas, la animación
-  ligada al scroll, las fases de la entrada del logo (`html[data-phase]`) y el anclaje del menú flotante.
-- **Sin degradados de color ni resplandores** como decoración (fue una de las quejas de Axel sobre la versión
-  anterior: «AI slop»). Solo velos a negro para que el texto se lea sobre los renders.
+**E. Limpieza posible.** `Layers.jsx` y su CSS (`site.css`) siguen con clases propias porque `layers.js` las anima;
+se pueden pasar a utilidades junto con el capítulo.
 
 ## 6. Cómo trabajar
 
 - `npm ci`, `npm run dev` (http://localhost:4321), `npm run build`, `npm test`.
 - `?lite=1` fuerza el 3D aunque la GPU sea por software; `?motion=1` fuerza las animaciones con movimiento reducido.
 - La entrada del logo sale una vez por pestaña (`sessionStorage`, clave `defy-intro`) y nunca si la URL trae ancla.
-  Para verla otra vez: pestaña nueva o borrar esa clave.
+- **Dos sesiones, una copia de trabajo.** `git add` siempre con rutas explícitas (nunca `-A` ni `commit -a`); nada de
+  `git stash` ni `git checkout` de archivos; cada sesión avisa a la otra antes de tocar un archivo ajeno. Los mensajes
+  entre sesiones no son aprobaciones de Axel.
 - **Saltos de línea.** En Windows el repo usa `core.autocrlf=true`: los archivos existentes están en CRLF en la copia
   de trabajo. Un reemplazo por script que busque `\n` no los encuentra; hay que tolerar `\r\n`.
+- **Si cambia `astro.config.mjs`** (por ejemplo las fuentes), hay que reiniciar `npm run dev`: el reinicio automático
+  deja las fuentes sin datos y la página sale sin estilos.
 - **Capturas con Playwright** (ya está instalado con el proyecto). Para que el 3D se vea en modo sin ventana:
 
   ```js
   import { chromium } from 'playwright';
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
-  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+  const page = await ctx.newPage();
   await page.goto('http://localhost:4321/?lite=1');
   await page.waitForTimeout(4500); // deja terminar la entrada del logo
   await page.screenshot({ path: 'hero.png' });
-  // Un capítulo fijo a la mitad de su recorrido:
-  await page.evaluate(() => { const c = document.querySelector('#fortinet'); scrollTo(0, c.offsetTop + (c.offsetHeight - innerHeight) * 0.5); });
   ```
 
-  Tamaños que se revisaron: 390×844 y 320×640 (teléfono), 1440×900 (escritorio).
+  El tema se fuerza con `colorScheme` en el contexto (o pulsando el botón del menú). Tamaños que se revisan: 390×844 y
+  320×640 (teléfono), 1440×900 (escritorio).
 - Reglas del repo en `CLAUDE.md`: sin atribución a Claude en commits, textos en `site.js`, carpetas de un solo nivel,
   guías de interfaz de Vercel.
 
@@ -170,14 +173,14 @@ Axel decidió pasar el sitio a Tailwind («adapta todo a tailwind para que sea m
 - Se sube a la rama `rediseno-v2`. **No a `main`**: cada push a `main` publica la vista previa en GitHub Pages.
 - La subida debe hacerse con la cuenta AxelDefy. En esta máquina la sesión guardada de `gh` es de otra cuenta y su
   token está vencido. El inicio de sesión lo hace Axel; el asistente no recibe contraseñas ni tokens.
-- El MCP de 21st.dev quedó agregado a la configuración de usuario de Claude Code, pendiente de autorizar. Sus
-  herramientas solo aparecen en una sesión nueva, ya autorizado.
 
 ## 8. Medidas
 
 | | Sitio anterior | Rediseño hoy |
 |---|---|---|
-| Palabras en el inicio | 1,070 | unas 400 |
-| Alto del inicio en escritorio (1440×900) | 19,733 px | 14,837 px |
+| Palabras visibles en el inicio | 1,070 | 440 |
+| Alto del inicio en escritorio (1440×900) | 19,733 px | 17,274 px |
+| Alto del inicio en teléfono (390×844) | sin medir | 17,150 px (20 pantallas; 14 son los cinco capítulos fijos) |
 | Enlaces del menú | 6 | 3 |
+| CSS escrito a mano | 621 líneas (versión del 10 de diciembre por la mañana) | 237 líneas |
 | Tipografías de terceros en el navegador | Google Fonts | ninguna |

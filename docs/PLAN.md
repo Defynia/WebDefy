@@ -2,7 +2,8 @@
 
 > **Nota (diciembre de 2026).** Este es el plan de la versión anterior del sitio. El rediseño v2 (rama `rediseno-v2`)
 > cambia lo que aquí se daba por conservado: el diseño visual, el menú (sección 3), el hero (4.1) y el orden y la
-> cantidad de secciones del inicio (4.2 a 4.6). Su estado y sus decisiones están en `docs/seguimiento/REDISENO-V2.md`.
+> cantidad de secciones del inicio (4.2 a 4.6), y pasa los estilos a Tailwind con componentes de shadcn. Su estado y
+> sus decisiones están en `docs/seguimiento/REDISENO-V2.md`.
 > Siguen vigentes las reglas de contenido (sección 2), los textos por marca (4.5 y 5), el aviso de privacidad (7),
 > Clarity (8) y la regla de pendientes.
 
