@@ -58,6 +58,22 @@ export const hero = {
   brands: 'Marcas que integramos',
 };
 
+// Entre el hero y los capítulos: el problema en palabras del visitante. Cada frase baja al capítulo de su primera marca
+// (marcas: slugs de `products`) o, si no es de una marca, al servicio indicado (servicio: id de `services.items`).
+export const needs = {
+  title: '¿Qué necesita su empresa?',
+  lead: 'Elija lo que más se parezca a su caso y vea cómo lo resolvemos.',
+  items: [
+    { frase: 'Quiero proteger mi empresa de ataques', marcas: ['fortinet', 'sentinelone'] },
+    { frase: 'Necesito conectar mis oficinas y sucursales', marcas: ['aruba', 'fortinet'] },
+    { frase: 'Mis servidores ya son viejos o caros de mantener', marcas: ['nutanix'] },
+    { frase: 'No quiero perder mi información', marcas: ['veeam'] },
+    { frase: 'No tengo un equipo de TI que se encargue', servicio: 'administrados' },
+  ],
+  // Los mismos datos de `why`, en corto.
+  trust: ['Atención 24/7', 'Respuesta de hasta 30 minutos', 'Best Seller de Fortinet'],
+};
+
 // Capítulos del inicio: uno por solución (`products`, en su orden), con su nombre como título. Aquí solo va el verbo
 // que agrupa a cada solución: rotula su capítulo, y en el titular («Protegemos, conectamos…») enlaza al capítulo de
 // la primera marca de su lista.

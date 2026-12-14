@@ -240,6 +240,23 @@ test('4d. Servicios: al abrir uno se cierra el anterior y el título pulsado no 
   await expect(items.nth(4)).toHaveAttribute('open');
 });
 
+test('4e. Cada necesidad baja a la solución que la resuelve', async ({ page }) => {
+  await rejectCookies(page);
+  await page.goto('/');
+  // Con todos los servicios cerrados, el enlace abre el suyo.
+  await page.locator('[data-accordion]').evaluate((l) => l.querySelector('details[open] summary').click());
+  await expect(page.locator('[data-accordion] details[open]')).toHaveCount(0);
+  for (const n of site.needs.items) {
+    const id = n.marcas ? n.marcas[0] : `servicio-${n.servicio}`;
+    const link = page.locator('#necesidades').getByRole('link', { name: n.frase });
+    await expect(link).toHaveAttribute('href', `#${id}`);
+    await link.click();
+    const heading = n.marcas ? page.locator(`#${id}-title`) : page.locator(`#${id} summary`);
+    await expect(heading).toBeInViewport();
+  }
+  await expect(page.locator('#servicio-administrados')).toHaveAttribute('open');
+});
+
 test.describe('5. Movimiento reducido', () => {
   test.use({ reducedMotion: 'reduce' });
   test('el contenido se ve completo sin animación', async ({ page }) => {
@@ -338,14 +355,14 @@ test('La entrada del logo sale en pestaña nueva y al recargar, no al volver al 
   // Anota si la página abrió con la entrada: la fase dura poco y con GPU por software se suelta enseguida.
   await page.addInitScript(() => {
     window.__intro = false;
-    new MutationObserver(() => { if (document.documentElement?.dataset.phase === 'intro') window.__intro = true; })
+    new MutationObserver(() => { if (/intro|flat/.test(document.documentElement?.dataset.phase)) window.__intro = true; })
       .observe(document, { subtree: true, attributes: true, attributeFilter: ['data-phase'] });
   });
   const intro = () => page.evaluate(() => window.__intro);
   const logo = page.getByRole('link', { name: 'defynia, inicio' }).first();
   // Baja cuando la entrada ya terminó.
   const scrollDown = async () => {
-    await expect(page.locator('html')).not.toHaveAttribute('data-phase', 'intro');
+    await expect(page.locator('html')).not.toHaveAttribute('data-phase', /intro|flat/);
     await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' }));
   };
   await rejectCookies(page);

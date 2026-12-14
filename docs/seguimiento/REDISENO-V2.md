@@ -4,7 +4,7 @@ Estado al 10 de diciembre de 2026, por la tarde. Rama `rediseno-v2`, que sale de
 Este archivo sirve para retomar el trabajo en otra sesión sin releer la conversación: qué se pidió, cómo quedó decidido,
 cómo está hecho, qué falta y cómo se trabaja.
 
-El sitio compila (`npm run build`, 7 páginas) y pasan las 38 pruebas de `tests/` (`npm test`, escritorio y celular).
+El sitio compila (`npm run build`, 7 páginas) y pasan las 44 pruebas de `tests/` (`npm test`, escritorio y celular).
 
 Trabajan **dos sesiones de Claude sobre la misma copia de trabajo**, repartidas así:
 
@@ -102,16 +102,18 @@ Trabajan **dos sesiones de Claude sobre la misma copia de trabajo**, repartidas 
 
 ## 4. Estructura del inicio hoy
 
-1. **Entrada y hero.** Logo 3D → titular con los cuatro verbos, una línea de apoyo, botón «Solicitar diagnóstico»,
+1. **Entrada y hero.** Logo (3D en pantalla ancha, plano en teléfono) → titular con los cuatro verbos, una línea de apoyo, botón «Solicitar diagnóstico»,
    enlace «Ver soluciones» y el escudo solo. Debajo, una franja discreta con las cinco marcas.
-2. **Soluciones**, un capítulo fijo por marca, con el verbo como etiqueta y la marca como título:
+2. **¿Qué necesita su empresa?** (`needs`): cinco frases en palabras del cliente; cada una baja a la animación o al
+   servicio que la resuelve. Debajo, tres datos de confianza.
+3. **Soluciones**, un capítulo fijo por marca, con el verbo como etiqueta y la marca como título:
    - Fortinet, HPE Aruba Networking y Nutanix: su render de Blender, completo mientras el capítulo está fijo.
    - SentinelOne y Veeam: una escena dibujada (`Scenes.jsx`) ligada al mismo scroll.
-3. **Servicios.** Acordeón: los siete se leen de un vistazo y cada uno se abre; el primero llega abierto y al abrir uno se cierra
+4. **Servicios.** Acordeón: los siete se leen de un vistazo y cada uno se abre; el primero llega abierto y al abrir uno se cierra
    el anterior, sin que el título pulsado se mueva de su lugar (`accordion.js`).
-4. **Por qué DEFYNIA.** Tres tarjetas con su cifra (24/7, 30 min, Best Seller), las insignias y los sectores.
-5. **Contacto.** Formulario en su tarjeta, cómo trabajamos (cinco pasos numerados) y canales.
-6. **Pie**, sobre la superficie de tarjeta.
+5. **Por qué DEFYNIA.** Tres tarjetas con su cifra (24/7, 30 min, Best Seller), las insignias y los sectores.
+6. **Contacto.** Formulario en su tarjeta, cómo trabajamos (cinco pasos numerados) y canales.
+7. **Pie**, sobre la superficie de tarjeta.
 
 Páginas de marca: nombre y qué hace → «para qué sirve» y «un ejemplo» en tarjetas → ejemplos de uso → productos
 (en Veeam, además la regla 3-2-1-1-0) → capítulo fijo con el render o la escena → ficha técnica → cómo lo implementa
@@ -141,7 +143,8 @@ se pueden pasar a utilidades junto con el capítulo.
 - `npm ci`, `npm run dev` (http://localhost:4321), `npm run build`, `npm test`.
 - `?lite=1` fuerza el 3D aunque la GPU sea por software; `?motion=1` fuerza las animaciones con movimiento reducido.
 - La entrada del logo sale al abrir el inicio en una pestaña nueva y al recargarlo; no al llegar desde otra página del
-  sitio (`sessionStorage`, clave `defy-intro`) ni si la URL trae ancla.
+  sitio (`sessionStorage`, clave `defy-intro`) ni si la URL trae ancla. En teléfono no usa
+  3D: sale el logo plano, se corta hacia la derecha y entra el mensaje; el escudo 3D se carga después.
 - **Dos sesiones, una copia de trabajo.** `git add` siempre con rutas explícitas (nunca `-A` ni `commit -a`); nada de
   `git stash` ni `git checkout` de archivos; cada sesión avisa a la otra antes de tocar un archivo ajeno. Los mensajes
   entre sesiones no son aprobaciones de Axel.

@@ -58,5 +58,10 @@ export function accordion(list) {
     run = animate(state, { p: 1, duration: 420, ease: 'inOut(2.5)', onUpdate: () => step(state.p), onComplete: done });
   };
 
+  // Un enlace de la página a un servicio cerrado (#servicio-…) lo abre antes de que el navegador baje hasta él.
+  document.addEventListener('click', (e) => {
+    const hash = e.target.closest?.('a[href^="#servicio-"]')?.hash;
+    if (hash) items.forEach((d) => { d.open = `#${d.id}` === hash; });
+  });
   for (const item of items) item.querySelector('summary').addEventListener('click', (e) => { e.preventDefault(); toggle(item); });
 }

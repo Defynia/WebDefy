@@ -1,30 +1,62 @@
 ---
-// Inicio: una idea por pantalla. El logo → qué hacemos → qué resolvemos (un capítulo por solución) → servicios → por qué → contacto.
+// Inicio: una idea por pantalla. El logo → qué hacemos → qué necesita usted → cómo lo resolvemos (un capítulo por solución) → servicios → por qué → contacto.
 // Lenguaje sencillo, para personas no técnicas. Lo técnico vive en cada página de marca ([producto].astro).
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ArrowDown, ChevronDown, ChevronRight } from 'lucide-react';
 import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
 import Hero from '../components/Hero.jsx';
 import ProductStory from '../components/ProductStory.jsx';
 import Contact from '../components/Contact.astro';
 import Certs from '../components/Certs.astro';
 import Icon from '../components/Icon.jsx';
 import { Button } from '../ui/button.jsx';
-import { seo, hero, chapters, services, products, why, brandsIntro, visible } from '../content/site.js';
+import { seo, hero, needs, chapters, services, products, why, brandsIntro, visible } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
 // El verbo que rotula a cada solución, y el enlace a su página.
 const verbOf = Object.fromEntries(chapters.verbos.flatMap((v) => v.marcas.map((m) => [m, v.verbo])));
+// A dónde baja cada necesidad y con qué se resuelve.
+const needLink = (n) => n.marcas
+  ? { href: `#${n.marcas[0]}`, con: n.marcas.map((m) => products.find((p) => p.slug === m).brand).join(' y ') }
+  : { href: `#servicio-${n.servicio}`, con: services.items.find((s) => s.id === n.servicio).title };
 const more = (p) => ({ href: url(p.slug + '/'), label: brandsIntro.more(p.brand), vt: true });
 ---
 <Base title={seo.home.title} description={seo.home.description} intro>
 
+  {/* Entrada en teléfono (hero.css); en pantalla ancha la entrada es el logo 3D del hero. */}
+  <div class="intro-logo" aria-hidden="true"><div><div><Logo /></div></div></div>
   <Hero client:load hero={hero}
     verbs={chapters.verbos.map(({ verbo, dice, marcas }) => ({ verbo, dice, id: marcas[0] }))}
     brands={products.map((p) => ({ href: url(p.slug + '/'), label: p.brand }))} />
 
+  {/* El visitante llega con un problema, no buscando una marca: cada frase es un atajo a la animación que lo resuelve. */}
+  <section class="wrap py-section" id="necesidades" aria-labelledby="needs-title">
+    <h2 class="type-title" id="needs-title">{needs.title}</h2>
+    <p class="mt-4 max-w-xl type-lead text-muted-foreground">{needs.lead}</p>
+    <ul class="mt-6 border-b border-border lg:mt-12">
+      {needs.items.map((n) => {
+        const { href, con } = needLink(n);
+        return (
+          <li class="border-t border-border">
+            <a class="group flex items-center gap-4 rounded-sm py-3 transition-colors hover:text-signal lg:py-6" href={href}>
+              <span class="grid flex-1 gap-1 lg:grid-cols-[3fr_2fr] lg:items-center lg:gap-8">
+                <span class="type-heading text-balance">{n.frase}</span>
+                <span class="text-muted-foreground max-lg:type-caption" translate={n.marcas && 'no'}>{con}</span>
+              </span>
+              <ArrowDown className="size-5 shrink-0 text-signal motion-safe:transition-transform motion-safe:group-hover:translate-y-1" />
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <ul class="mt-6 flex flex-wrap gap-x-8 gap-y-1 type-caption text-muted-foreground">
+      {needs.trust.map((t) => <li>{t}</li>)}
+    </ul>
+  </section>
+
   {/* Una solución por capítulo; el capítulo se fija y su animación corre completa: un render de Blender o, en
       SentinelOne y Veeam, una escena dibujada (Scenes.jsx). */}
-  <section class="chapters" id="soluciones" aria-labelledby="chapters-title">
+  <section class="chapters scroll-mt-0" id="soluciones" aria-labelledby="chapters-title">
     <h2 class="sr-only" id="chapters-title">{chapters.title}</h2>
     {products.map((p) => (
       <ProductStory client:idle variant="home" level={3} id={p.slug} eyebrow={verbOf[p.slug]} title={p.brand} sub={p.que}
@@ -46,7 +78,8 @@ const more = (p) => ({ href: url(p.slug + '/'), label: brandsIntro.more(p.brand)
           <details class="group border-t border-border" name="servicios" id={`servicio-${s.id}`} open={i === 0}>
             <summary class="flex list-none items-center gap-4 rounded-sm py-5 [&::-webkit-details-marker]:hidden">
               <span class="grid size-11 shrink-0 place-items-center rounded-full bg-card text-signal"><Icon name={s.icon} className="size-5" /></span>
-              <span class="type-heading">{s.title}<ChevronDown className="ml-2 inline size-[.8em] align-[-.08em] text-subtle transition-transform duration-300 group-[[open]:not([data-closing])]:rotate-180" /></span>
+              <span class="flex-1 type-heading">{s.title}</span>
+              <ChevronDown className="size-5 shrink-0 text-subtle transition-transform duration-300 group-[[open]:not([data-closing])]:rotate-180" />
             </summary>
             <div class="overflow-clip"><div class="grid justify-items-start gap-3 pb-6 pl-15 text-muted-foreground">
               <p class="max-w-xl">{s.text}</p>

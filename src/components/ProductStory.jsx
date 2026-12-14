@@ -96,7 +96,7 @@ export default function ProductStory({ id, variant, title, sub, eyebrow, sequenc
   }, [mobile]);
 
   return (
-    <section className={`chapter chapter--${variant} relative still:h-auto ${TRAVEL[Scene ? 'scene' : 'sequence'][variant]}`} id={id} aria-labelledby={`${id}-title`} ref={ref}>
+    <section className={`chapter chapter--${variant} relative scroll-mt-0 still:h-auto ${TRAVEL[Scene ? 'scene' : 'sequence'][variant]}`} id={id} aria-labelledby={`${id}-title`} ref={ref}>
       <div className="sticky top-0 flex h-svh flex-col overflow-clip pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[calc(var(--spacing-nav)+1rem)] min-[56.01rem]:block min-[56.01rem]:p-0 still:static still:flex still:h-auto still:gap-6 still:px-gutter still:pb-16 still:pt-[calc(var(--spacing-nav)+2rem)]">
         <header className={`relative z-2 grid justify-items-start gap-2 px-gutter min-[56.01rem]:absolute min-[56.01rem]:px-0 ${EDGE} still:static still:w-auto still:translate-none still:px-0 ${home
           ? 'min-[56.01rem]:top-1/2 min-[56.01rem]:w-[min(30rem,36%)] min-[56.01rem]:-translate-y-1/2 min-[56.01rem]:gap-4'
@@ -119,7 +119,7 @@ export default function ProductStory({ id, variant, title, sub, eyebrow, sequenc
         ) : (
           <div className="stage relative mx-gutter mt-4 min-h-0 flex-1 overflow-clip rounded-3xl bg-card min-[56.01rem]:absolute min-[56.01rem]:inset-0 min-[56.01rem]:m-0 min-[56.01rem]:rounded-none min-[56.01rem]:bg-transparent still:static still:mx-0 still:h-[56vh] still:flex-none still:rounded-3xl" aria-hidden="true">
             {/* Velo para que el texto se lea siempre sobre el render (solo en pantalla ancha). */}
-            <div className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-background via-background/85 via-25% to-transparent to-55% min-[56.01rem]:block still:hidden" />
+            <div className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-background via-background/85 via-38% to-transparent to-62% min-[56.01rem]:block still:hidden" />
           </div>
         )}
         {layers.map((name) => { const Layer = LAYERS[name]; return <Layer key={name} />; })}

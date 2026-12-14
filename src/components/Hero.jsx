@@ -31,6 +31,7 @@ const words = (title, verbs) => title.split(' ').map((raw) => {
 // se posa en su hueco y aparecen el menú y el mensaje. La fase vive en <html data-phase> (la pone Base.astro antes de
 // pintar): «intro» → «enter» → sin atributo; hero.css mueve con ella las piezas marcadas hero-word y hero-late.
 // Cualquier gesto (scroll, tecla, clic) salta la entrada.
+// En teléfono la fase es «flat»: la entrada es el logo plano, solo con CSS (hero.css), y el 3D se carga al terminar.
 // Sin WebGL o con movimiento reducido no hay entrada: mensaje completo y el escudo como imagen fija.
 export default function Hero({ hero, verbs, brands }) {
   const ref = useRef(null);
@@ -58,7 +59,7 @@ export default function Hero({ hero, verbs, brands }) {
 
     skipOn.forEach((n) => addEventListener(n, release, { passive: true }));
     hold = setTimeout(release, 1600); // si el 3D tarda en cargar, el mensaje no espera
-    import('../scripts/shield.js').then(({ mountShield, ASSEMBLE_MS }) => {
+    const load = () => import('../scripts/shield.js').then(({ mountShield, ASSEMBLE_MS }) => {
       if (dead) return;
       shield = mountShield(stage.current, {
         slot: slot.current,
@@ -71,8 +72,10 @@ export default function Hero({ hero, verbs, brands }) {
         onFail: () => { el.dataset.three = 'off'; release(); },
       });
     });
+    const wait = setTimeout(load, root.dataset.phase === 'flat' ? 2200 : 0);
     return () => {
       dead = true;
+      clearTimeout(wait);
       clearTimeout(hold);
       skipOn.forEach((n) => removeEventListener(n, release));
       shield?.dispose();
