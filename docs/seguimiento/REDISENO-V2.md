@@ -107,7 +107,8 @@ Trabajan **dos sesiones de Claude sobre la misma copia de trabajo**, repartidas 
 2. **Soluciones**, un capítulo fijo por marca, con el verbo como etiqueta y la marca como título:
    - Fortinet, HPE Aruba Networking y Nutanix: su render de Blender, completo mientras el capítulo está fijo.
    - SentinelOne y Veeam: una escena dibujada (`Scenes.jsx`) ligada al mismo scroll.
-3. **Servicios.** Acordeón: los siete se leen de un vistazo y cada uno se abre; el primero llega abierto.
+3. **Servicios.** Acordeón: los siete se leen de un vistazo y cada uno se abre; el primero llega abierto y al abrir uno se cierra
+   el anterior, sin que el título pulsado se mueva de su lugar (`accordion.js`).
 4. **Por qué DEFYNIA.** Tres tarjetas con su cifra (24/7, 30 min, Best Seller), las insignias y los sectores.
 5. **Contacto.** Formulario en su tarjeta, cómo trabajamos (cinco pasos numerados) y canales.
 6. **Pie**, sobre la superficie de tarjeta.
@@ -139,7 +140,8 @@ se pueden pasar a utilidades junto con el capítulo.
 
 - `npm ci`, `npm run dev` (http://localhost:4321), `npm run build`, `npm test`.
 - `?lite=1` fuerza el 3D aunque la GPU sea por software; `?motion=1` fuerza las animaciones con movimiento reducido.
-- La entrada del logo sale una vez por pestaña (`sessionStorage`, clave `defy-intro`) y nunca si la URL trae ancla.
+- La entrada del logo sale al abrir el inicio en una pestaña nueva y al recargarlo; no al llegar desde otra página del
+  sitio (`sessionStorage`, clave `defy-intro`) ni si la URL trae ancla.
 - **Dos sesiones, una copia de trabajo.** `git add` siempre con rutas explícitas (nunca `-A` ni `commit -a`); nada de
   `git stash` ni `git checkout` de archivos; cada sesión avisa a la otra antes de tocar un archivo ajeno. Los mensajes
   entre sesiones no son aprobaciones de Axel.

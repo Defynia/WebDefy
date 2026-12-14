@@ -42,7 +42,7 @@ const canonical = site ? new URL(Astro.url.pathname, site).href : null;
 <Font cssVariable="--font-inter" preload />
 <Font cssVariable="--font-plex" preload />
 <script is:inline>
-  // Antes de pintar: si habrá animación y, en el inicio, si toca la entrada del logo (una vez por visita).
+  // Antes de pintar: si habrá animación y, en el inicio, si toca la entrada del logo (pestaña nueva o recarga).
   var root = document.documentElement;
   // Para los scripts (escudo 3D, renders): el tema que se ve. El CSS no depende de este atributo (ver global.css).
   var scheme = document.querySelector('meta[name="color-scheme"]').content;
@@ -52,10 +52,17 @@ const canonical = site ? new URL(Astro.url.pathname, site).href : null;
     root.classList.add('reduce-motion');
   } else {
     root.classList.add('js-anim');
+    // La marca se pone en cualquier página: ir al inicio desde otra parte del sitio no repite la entrada; recargar sí.
     var seen = false;
-    try { seen = sessionStorage.getItem('defy-intro') === '1'; } catch (e) {}
+    try { seen = sessionStorage.getItem('defy-intro') === '1'; sessionStorage.setItem('defy-intro', '1'); } catch (e) {}
+    var nav = performance.getEntriesByType('navigation')[0];
+    var reloaded = nav && nav.type === 'reload';
     // Con ancla (p. ej. /#contacto) la persona va a un lugar concreto: sin entrada.
-    if (root.hasAttribute('data-intro') && !seen && !location.hash) root.dataset.phase = 'intro';
+    if (root.hasAttribute('data-intro') && (!seen || reloaded) && !location.hash) {
+      root.dataset.phase = 'intro';
+      // Al recargar a media página el navegador regresa a ese punto: durante la entrada se queda arriba.
+      if (reloaded) addEventListener('scroll', function () { if (root.dataset.phase === 'intro') scrollTo({ top: 0, behavior: 'instant' }); });
+    }
     // Si los scripts no arrancan en 4 s, se muestra todo sin animación.
     setTimeout(function () { if (!window.__defyReady) { root.classList.remove('js-anim'); delete root.dataset.phase; } }, 4000);
   }

@@ -27,7 +27,7 @@ const words = (title, verbs) => title.split(' ').map((raw) => {
 });
 
 // Inicio: el titular a la izquierda y el escudo 3D, solo, como único objeto de la pantalla.
-// Primera visita: sale solo el logo (escudo y «defynia») armándose en 3D; después las letras se deshacen, el escudo
+// Pestaña nueva o recarga: sale solo el logo (escudo y «defynia») armándose en 3D; después las letras se deshacen, el escudo
 // se posa en su hueco y aparecen el menú y el mensaje. La fase vive en <html data-phase> (la pone Base.astro antes de
 // pintar): «intro» → «enter» → sin atributo; hero.css mueve con ella las piezas marcadas hero-word y hero-late.
 // Cualquier gesto (scroll, tecla, clic) salta la entrada.
@@ -52,7 +52,6 @@ export default function Hero({ hero, verbs, brands }) {
         root.dataset.phase = 'enter';
         setTimeout(() => { if (root.dataset.phase === 'enter') delete root.dataset.phase; }, 2600);
       }
-      try { sessionStorage.setItem('defy-intro', '1'); } catch {}
       shield?.dock();
     };
     if (reducedMotion() || softGPU()) { el.dataset.three = 'off'; release(); return; }

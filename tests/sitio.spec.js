@@ -207,6 +207,39 @@ test('4c. Cada servicio lleva al formulario con su interés elegido', async ({ p
   await expect(page.locator('[name="tipo"]')).toHaveValue(site.form.tipoIds.diagnostico);
 });
 
+test('4d. Servicios: al abrir uno se cierra el anterior y el título pulsado no salta', async ({ page }) => {
+  await rejectCookies(page);
+  await page.goto('/');
+  await expect(page.locator('[data-accordion] details[name]')).toHaveCount(0); // el script ya tomó el acordeón
+  const items = page.locator('[data-accordion] details');
+  const open = page.locator('[data-accordion] details[open]');
+  for (const i of [2, 5, 1]) {
+    // El título a media pantalla; se anota su posición en cada cuadro de la animación.
+    const tops = await items.nth(i).evaluate(async (d) => {
+      const s = d.querySelector('summary');
+      scrollBy({ top: s.getBoundingClientRect().top - innerHeight * 0.4, behavior: 'instant' });
+      await new Promise((r) => setTimeout(r, 400));
+      const seen = [s.getBoundingClientRect().top];
+      s.click();
+      const end = performance.now() + 900;
+      while (performance.now() < end) {
+        await new Promise(requestAnimationFrame);
+        seen.push(s.getBoundingClientRect().top);
+      }
+      return seen;
+    });
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(2);
+    await expect(open).toHaveCount(1);
+    await expect(items.nth(i)).toHaveAttribute('open');
+  }
+  // Pulsar el abierto lo cierra; pulsar dos seguidos deja solo el último.
+  await items.nth(1).locator('summary').click();
+  await expect(open).toHaveCount(0);
+  await items.nth(3).evaluate((d) => { d.querySelector('summary').click(); d.nextElementSibling.querySelector('summary').click(); });
+  await expect(open).toHaveCount(1);
+  await expect(items.nth(4)).toHaveAttribute('open');
+});
+
 test.describe('5. Movimiento reducido', () => {
   test.use({ reducedMotion: 'reduce' });
   test('el contenido se ve completo sin animación', async ({ page }) => {
@@ -299,6 +332,39 @@ test('8. Clarity no se carga sin consentimiento y sí después de aceptar', asyn
   await page.reload();
   await page.waitForTimeout(1000);
   expect(hits).toEqual([]);
+});
+
+test('La entrada del logo sale en pestaña nueva y al recargar, no al volver al inicio', async ({ page }) => {
+  // Anota si la página abrió con la entrada: la fase dura poco y con GPU por software se suelta enseguida.
+  await page.addInitScript(() => {
+    window.__intro = false;
+    new MutationObserver(() => { if (document.documentElement?.dataset.phase === 'intro') window.__intro = true; })
+      .observe(document, { subtree: true, attributes: true, attributeFilter: ['data-phase'] });
+  });
+  const intro = () => page.evaluate(() => window.__intro);
+  const logo = page.getByRole('link', { name: 'defynia, inicio' }).first();
+  // Baja cuando la entrada ya terminó.
+  const scrollDown = async () => {
+    await expect(page.locator('html')).not.toHaveAttribute('data-phase', 'intro');
+    await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' }));
+  };
+  await rejectCookies(page);
+
+  await page.goto('/');
+  expect(await intro()).toBe(true);
+  await page.reload();
+  expect(await intro()).toBe(true);
+
+  // Al salir y volver con «atrás» no hay entrada y se conserva el lugar.
+  await scrollDown();
+  await page.goto('/fortinet/');
+  await page.goBack();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000);
+
+  await page.goto('/fortinet/');
+  await logo.click();
+  await page.waitForURL((u) => u.pathname === '/');
+  expect(await intro()).toBe(false);
 });
 
 test('9. Sin errores en la consola', async ({ page }) => {
