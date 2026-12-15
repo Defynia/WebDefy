@@ -111,7 +111,8 @@ test('2b. La barra se esconde al bajar y vuelve al subir', async ({ page }) => {
 test('3. Sin afirmaciones retiradas, sin «Lorem» y sin datos pendientes', async ({ page }) => {
   await rejectCookies(page);
   const banned = ['servidores en México', 'menos de un día hábil', '9×', 'gama media', 'Security Compute Rating', 'Lorem',
-    'NP7', 'CP9', 'serie 730', '9.3', '1U', '2U', '4 nodos', 'te contacta', 'Tu información'];
+    'NP7', 'CP9', 'serie 730', '9.3', '1U', '2U', '4 nodos', 'te contacta', 'Tu información',
+    'Best Seller']; // «Best Seller» era el equipo más vendido (FortiGate 60F), no un reconocimiento de Fortinet
   const pending = pendingTexts(site);
   expect(pending).toContain('10 años de experiencia');
   for (const path of PAGES) {

@@ -414,7 +414,6 @@ export const why = {
   // dato: complemento que se muestra solo cuando se confirma.
   items: [
     { title: 'Equipo certificado por Fortinet, Nutanix y HPE Aruba Networking' },
-    { title: 'Reconocimiento Best Seller de Fortinet', text: 'Por nuestras implementaciones.', dato: { valor: '', pendiente: true } }, // valor: el año
     { title: 'Otras empresas del sector nos subcontratan', text: 'Para sus implementaciones.' },
     { title: 'Capacitación constante', text: 'De nuestro equipo en cada fabricante.' },
     { title: 'Atención personalizada', text: 'Le acompañamos antes, durante y después del proyecto.' },
