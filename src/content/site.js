@@ -71,7 +71,7 @@ export const needs = {
     { frase: 'No tengo un equipo de TI que se encargue', servicio: 'administrados' },
   ],
   // Los mismos datos de `why`, en corto.
-  trust: ['Atención 24/7', 'Respuesta de hasta 30 minutos', 'Best Seller de Fortinet'],
+  trust: ['Atención 24/7', 'Respuesta de hasta 30 minutos', 'Ingenieros certificados por los fabricantes'],
 };
 
 // Capítulos del inicio: uno por solución (`products`, en su orden), con su nombre como título. Aquí solo va el verbo
@@ -404,7 +404,6 @@ export const why = {
   items: [
     { cifra: '24/7', texto: 'Atención los 365 días, con tiempos de respuesta acordados por contrato (SLA).' },
     { cifra: '30 min', texto: 'Tiempo de respuesta de hasta 30 minutos.' },
-    { cifra: 'Best Seller', texto: 'Reconocimiento de Fortinet por nuestras implementaciones.', dato: { valor: '', pendiente: true } }, // valor: el año
     { cifra: '10 años', title: '10 años de experiencia', pendiente: true },
   ],
   nota: 'Otras empresas del sector nos subcontratan para sus implementaciones.',

@@ -174,7 +174,6 @@ Cada capítulo abre con esta capa general, en lenguaje llano, y cierra con el bo
 
 **Se muestran:**
 - **Certificados por las marcas que representamos.** Nombres, niveles y cantidad de certificaciones: PENDIENTE (lo confirma Santiago). Mientras tanto se muestra solo el enunciado general.
-- **Reconocimiento Best Seller de Fortinet** por nuestras implementaciones. El año es PENDIENTE: se muestra sin año hasta que se confirme.
 - **Otras empresas del sector nos subcontratan para sus implementaciones.** Sin nombres.
 - **Capacitación constante** de nuestro equipo en cada fabricante.
 - **Atención personalizada:** le acompañamos antes, durante y después del proyecto.

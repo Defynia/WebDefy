@@ -111,7 +111,7 @@ Trabajan **dos sesiones de Claude sobre la misma copia de trabajo**, repartidas 
    - SentinelOne y Veeam: una escena dibujada (`Scenes.jsx`) ligada al mismo scroll.
 4. **Servicios.** Acordeón: los siete se leen de un vistazo y cada uno se abre; el primero llega abierto y al abrir uno se cierra
    el anterior, sin que el título pulsado se mueva de su lugar (`accordion.js`).
-5. **Por qué DEFYNIA.** Tres tarjetas con su cifra (24/7, 30 min, Best Seller), las insignias y los sectores.
+5. **Por qué DEFYNIA.** Tarjetas con su cifra (24/7, 30 min), las insignias y los sectores.
 6. **Contacto.** Formulario en su tarjeta, cómo trabajamos (cinco pasos numerados) y canales.
 7. **Pie**, sobre la superficie de tarjeta.
 
