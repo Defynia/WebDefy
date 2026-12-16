@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 import * as site from '../src/content/site.js';
 
 const PAGES = ['/', '/nosotros/', '/servicios/', ...site.solutions.map((s) => `/${s.slug}/`), ...site.products.map((p) => `/${p.slug}/`),
-  '/equipos/', '/guias/', ...site.guides.map((g) => `/${g.slug}/`), '/aviso-de-privacidad/'];
+  '/evaluacion/', '/equipos/', '/guias/', ...site.guides.map((g) => `/${g.slug}/`), '/aviso-de-privacidad/'];
 // Página de solución donde vive el capítulo (animación) de cada marca: la primera que la incluye.
 const homeOf = (slug) => site.solutions.find((s) => s.marcas.includes(slug)).slug;
 const VENDORS = /(^|\.)(fortinet|sentinelone|arubanetworks|hpe|nutanix|veeam|microsoft|lenovo|objectfirst)\.com$/i;
@@ -516,6 +516,30 @@ test('11d. Cada guía responde primero en corto y lleva datos estructurados', as
     const types = await page.locator('script[type="application/ld+json"]').evaluateAll((s) => s.flatMap((x) => JSON.parse(x.textContent)).map((x) => x['@type']));
     expect(types).toEqual(['Article', 'FAQPage']);
   }
+});
+
+test('11e. La autoevaluación pide todas las respuestas, califica por área y lleva el resultado al formulario', async ({ page }) => {
+  await rejectCookies(page);
+  const t = site.assessment;
+  await page.goto('/');
+  await page.getByRole('link', { name: new RegExp(t.start) }).click();
+  await expect(page.locator('h1')).toHaveText(t.title);
+  await page.waitForLoadState(); // el script del formulario ya corre
+  await page.getByRole('button', { name: t.submit }).click();
+  await expect(page.getByRole('status').filter({ hasText: t.faltan })).toBeVisible();
+  await expect(page.locator('#resultado')).toBeHidden();
+  // Todo «Sí» menos la pregunta del respaldo probado (índice 7), que se contesta «No sé».
+  const groups = page.locator('#evaluacion fieldset');
+  for (let i = 0; i < t.preguntas.length; i++) await groups.nth(i).getByText(i === 7 ? t.respuestas.nose : t.respuestas.si, { exact: true }).click();
+  await page.getByRole('button', { name: t.submit }).click();
+  const out = page.locator('#resultado');
+  await expect(out.getByRole('heading', { level: 2 })).toContainText(`9 ${t.de} ${t.preguntas.length}`);
+  await expect(out.locator('[data-area="respaldo"]:not([data-q]) [data-nivel]')).toHaveText(t.niveles.mejorar);
+  await expect(out.locator('[data-area="red"]:not([data-q]) [data-nivel]')).toHaveText(t.niveles.bien);
+  await expect(out.getByText(t.preguntas[7].debil)).toBeVisible();
+  await expect(out.getByText(t.preguntas[0].debil)).toBeHidden();
+  await out.getByRole('link', { name: t.cta }).click();
+  await expect(page.locator('#mensaje')).toHaveValue(new RegExp(t.preguntas[7].pregunta.replace(/[?¿]/g, '.')));
 });
 
 test('12. Teléfono primero: ninguna página se desborda a lo ancho', async ({ page }) => {

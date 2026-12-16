@@ -564,6 +564,53 @@ export const devices = {
   ],
 };
 
+// Autoevaluación (/evaluacion y el inicio): el gancho del sitio. Preguntas de sí o no, resultado por área al momento,
+// sin pedir correo; cada punto débil lleva a su solución y el resultado viaja al formulario.
+// Preguntas y calificación de ejemplo: las valida ingeniería antes de publicar.
+export const assessment = {
+  title: '¿Qué tan protegida está su empresa?',
+  corto: '10 preguntas, resultado al momento',
+  nav: 'Autoevaluación',
+  lead: 'Diez preguntas de sí o no, sin tecnicismos. Al terminar verá qué está bien cubierto y qué conviene revisar. No pedimos su correo.',
+  description: 'Autoevaluación gratuita de 2 minutos: protección, red, respaldo y soporte de su empresa. Resultado inmediato y sin registro.',
+  start: 'Empezar la evaluación',
+  minutos: '2 minutos · sin registro',
+  revision: '[Preguntas y calificación de ejemplo, por validar con ingeniería]',
+  respuestas: { si: 'Sí', no: 'No', nose: 'No sé' },
+  submit: 'Ver mi resultado',
+  faltan: 'Faltan preguntas por contestar.',
+  resultado: 'Su resultado',
+  de: 'de',
+  cubiertos: 'puntos cubiertos',
+  niveles: { bien: 'Bien cubierto', mejorar: 'Puede mejorar', atencion: 'Requiere atención' },
+  revisar: 'Lo que conviene revisar',
+  todoBien: 'Todo lo que preguntamos está cubierto. Una revisión periódica ayuda a que siga así.',
+  ver: 'Ver cómo se resuelve',
+  cta: 'Revisar esto con un ingeniero',
+  ctaLead: 'Le enviamos su resultado junto con la solicitud, para que la llamada empiece por lo importante.',
+  repetir: 'Contestar de nuevo',
+  mensaje: 'Hice la autoevaluación del sitio. Puntos a revisar:',
+  areas: {
+    proteccion: { nombre: 'Protección', ir: 'ciberseguridad/' },
+    red: { nombre: 'Red e internet', ir: 'redes/' },
+    respaldo: { nombre: 'Respaldo', ir: 'respaldo/' },
+    soporte: { nombre: 'Soporte', ir: 'servicios/#servicio-administrados' },
+  },
+  // pregunta: se contesta «Sí» cuando está cubierto; debil: la línea que se muestra si no (o si «No sé»).
+  preguntas: [
+    { area: 'proteccion', pregunta: '¿Su empresa tiene un firewall que recibe actualizaciones de seguridad?', debil: 'Un firewall sin actualizaciones no reconoce las amenazas nuevas.' },
+    { area: 'proteccion', pregunta: '¿Todas las computadoras tienen una protección que alguien revisa desde un solo lugar?', debil: 'Si cada equipo se protege por su cuenta, nadie se entera cuando uno falla.' },
+    { area: 'proteccion', pregunta: '¿Su personal sabe reconocer un correo falso que pide contraseñas o pagos?', debil: 'La mayoría de los ataques empiezan con un correo que alguien abre.' },
+    { area: 'red', pregunta: 'Si se cae el internet, ¿su empresa puede seguir trabajando?', debil: 'Una segunda conexión evita que un corte detenga la operación.' },
+    { area: 'red', pregunta: '¿Los visitantes usan una red Wi-Fi separada de la de la empresa?', debil: 'Un visitante en la misma red puede llegar a sus equipos y archivos.' },
+    { area: 'respaldo', pregunta: '¿La información importante se respalda al menos una vez al día?', debil: 'Lo que no se respalda a diario puede perderse con una falla o un ataque.' },
+    { area: 'respaldo', pregunta: '¿Hay una copia guardada fuera de la oficina o en la nube?', debil: 'Si la única copia está en la oficina, un robo o un incendio se lleva todo.' },
+    { area: 'respaldo', pregunta: '¿Han probado recuperar un respaldo en el último año?', debil: 'Un respaldo que nunca se ha probado puede no servir cuando se necesita.' },
+    { area: 'soporte', pregunta: 'Si algo falla de noche o en fin de semana, ¿alguien lo atiende?', debil: 'Sin atención fuera de horario, una falla del viernes se resuelve hasta el lunes.' },
+    { area: 'soporte', pregunta: '¿Sus servidores y equipos de red tienen garantía y soporte del fabricante?', debil: 'Un equipo sin soporte del fabricante tarda más en repararse y deja de recibir parches.' },
+  ],
+};
+
 // Guías (/guias y /[guia]): una pregunta real de clientes, la respuesta corta primero, después el detalle.
 // Pensadas para que buscadores y asistentes de IA las entiendan y las citen. Autor y revisión: por confirmar.
 export const guidesPage = {

@@ -9,7 +9,7 @@ import Hero from '../components/Hero.jsx';
 import Contact from '../components/Contact.astro';
 import Certs from '../components/Certs.astro';
 import { Button } from '../ui/button.jsx';
-import { seo, hero, about, solutions, solutionsIntro as si, chapters, services, products, why, sectors, cases, devices, guides, guidesPage, brandsIntro } from '../content/site.js';
+import { seo, hero, about, assessment, solutions, solutionsIntro as si, chapters, services, products, why, sectors, cases, devices, guides, guidesPage, brandsIntro } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
 const brandsOf = (s) => s.marcas.map((m) => products.find((p) => p.slug === m).brand).join(' y ');
@@ -43,6 +43,18 @@ const needs = [
         ))}
       </dl>
     </div>
+  </section>
+
+  {/* El gancho: una autoevaluación que le dice algo de su propia empresa, sin pedir correo. */}
+  <section class="wrap pb-section" aria-labelledby="eval-title">
+    <a class="group flex flex-col gap-6 rounded-3xl bg-foreground p-7 text-background transition-opacity hover:opacity-95 sm:p-10 lg:flex-row lg:items-center lg:justify-between lg:p-14" href={url('evaluacion/')} data-evento="evaluacion_inicio_home">
+      <span class="grid gap-3">
+        <span class="type-caption font-medium opacity-70">{assessment.minutos}</span>
+        <h2 class="type-title text-balance" id="eval-title">{assessment.title}</h2>
+        <span class="max-w-xl opacity-80">{assessment.lead}</span>
+      </span>
+      <span class="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full bg-background px-6 font-medium text-foreground lg:self-center">{assessment.start}<ArrowRight className="size-5 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" /></span>
+    </a>
   </section>
 
   {/* El visitante llega con un problema, no buscando una marca: cada frase lleva a la página de la solución. */}

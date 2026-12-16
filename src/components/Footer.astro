@@ -1,6 +1,6 @@
 ---
 // Pie, sobre la superficie de tarjeta: logotipo, qué es defynia y dónde está, enlaces, nota de marcas y lo legal.
-import { products, nav, contact, footer, cookies, brandsIntro, solutions, services, guidesPage, devices } from '../content/site.js';
+import { products, nav, contact, footer, cookies, brandsIntro, solutions, services, guidesPage, devices, assessment } from '../content/site.js';
 import { url } from '../scripts/url.js';
 import Logo from './Logo.astro';
 const home = url();
@@ -10,6 +10,7 @@ const pages = [
   [nav.home, home],
   ...nav.links.map(([label, to]) => [label, to.startsWith('#') ? home + to : url(to)]),
   [services.title, url('servicios/')],
+  [assessment.nav, url('evaluacion/')],
   [guidesPage.title, url('guias/')],
   [devices.title, url('equipos/')],
 ];
