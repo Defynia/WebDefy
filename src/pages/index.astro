@@ -1,127 +1,163 @@
 ---
-// Inicio: una idea por pantalla. El logo → qué hacemos → qué necesita usted → cómo lo resolvemos (un capítulo por solución) → servicios → por qué → contacto.
-// Lenguaje sencillo, para personas no técnicas. Lo técnico vive en cada página de marca ([producto].astro).
-import { ArrowDown, ChevronDown, ChevronRight } from 'lucide-react';
+// Inicio, al estilo de una empresa que primero se presenta: el logo → qué hacemos → quiénes somos → qué necesita usted
+// (una solución por necesidad, cada una con su página) → casos de éxito → servicios → sectores y fabricantes →
+// antes de cotizar (guías y equipos) → contacto. Lenguaje sencillo; las animaciones viven en la página de cada solución.
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
 import Hero from '../components/Hero.jsx';
-import ProductStory from '../components/ProductStory.jsx';
 import Contact from '../components/Contact.astro';
 import Certs from '../components/Certs.astro';
-import Icon from '../components/Icon.jsx';
 import { Button } from '../ui/button.jsx';
-import { seo, hero, needs, chapters, services, products, why, brandsIntro, visible } from '../content/site.js';
+import { seo, hero, about, solutions, solutionsIntro as si, chapters, services, products, why, sectors, cases, devices, guides, guidesPage, brandsIntro } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
-// El verbo que rotula a cada solución, y el enlace a su página.
-const verbOf = Object.fromEntries(chapters.verbos.flatMap((v) => v.marcas.map((m) => [m, v.verbo])));
-// A dónde baja cada necesidad y con qué se resuelve.
-const needLink = (n) => n.marcas
-  ? { href: `#${n.marcas[0]}`, con: n.marcas.map((m) => products.find((p) => p.slug === m).brand).join(' y ') }
-  : { href: `#servicio-${n.servicio}`, con: services.items.find((s) => s.id === n.servicio).title };
-const more = (p) => ({ href: url(p.slug + '/'), label: brandsIntro.more(p.brand), vt: true });
+const brandsOf = (s) => s.marcas.map((m) => products.find((p) => p.slug === m).brand).join(' y ');
+const needs = [
+  ...solutions.map((s) => ({ frase: s.frase, con: `${s.nombre} · ${brandsOf(s)}`, href: url(s.slug + '/') })),
+  { frase: si.servicio.frase, con: si.servicio.con, href: `${url('servicios/')}#servicio-administrados` },
+];
 ---
 <Base title={seo.home.title} description={seo.home.description} intro>
 
   {/* Entrada en teléfono (hero.css); en pantalla ancha la entrada es el logo 3D del hero. */}
   <div class="intro-logo" aria-hidden="true"><div><div><Logo /></div></div></div>
   <Hero client:load hero={hero}
-    verbs={chapters.verbos.map(({ verbo, dice, marcas }) => ({ verbo, dice, id: marcas[0] }))}
+    verbs={chapters.verbos.map(({ dice, solucion }) => ({ dice, href: url(solucion + '/') }))}
     brands={products.map((p) => ({ href: url(p.slug + '/'), label: p.brand }))} />
 
-  {/* El visitante llega con un problema, no buscando una marca: cada frase es un atajo a la animación que lo resuelve. */}
-  <section class="wrap py-section" id="necesidades" aria-labelledby="needs-title">
-    <h2 class="type-title" id="needs-title">{needs.title}</h2>
-    <p class="mt-4 max-w-xl type-lead text-muted-foreground">{needs.lead}</p>
-    <ul class="mt-6 border-b border-border lg:mt-12">
-      {needs.items.map((n) => {
-        const { href, con } = needLink(n);
-        return (
-          <li class="border-t border-border">
-            <a class="group flex items-center gap-4 rounded-sm py-3 transition-colors hover:text-signal lg:py-6" href={href}>
-              <span class="grid flex-1 gap-1 lg:grid-cols-[3fr_2fr] lg:items-center lg:gap-8">
-                <span class="type-heading text-balance">{n.frase}</span>
-                <span class="text-muted-foreground max-lg:type-caption" translate={n.marcas && 'no'}>{con}</span>
-              </span>
-              <ArrowDown className="size-5 shrink-0 text-signal motion-safe:transition-transform motion-safe:group-hover:translate-y-1" />
-            </a>
-          </li>
-        );
-      })}
-    </ul>
-    <ul class="mt-6 flex flex-wrap gap-x-8 gap-y-1 type-caption text-muted-foreground">
-      {needs.trust.map((t) => <li>{t}</li>)}
-    </ul>
-  </section>
-
-  {/* Una solución por capítulo; el capítulo se fija y su animación corre completa: un render de Blender o, en
-      SentinelOne y Veeam, una escena dibujada (Scenes.jsx). */}
-  <section class="chapters scroll-mt-0" id="soluciones" aria-labelledby="chapters-title">
-    <h2 class="sr-only" id="chapters-title">{chapters.title}</h2>
-    {products.map((p) => (
-      <ProductStory client:idle variant="home" level={3} id={p.slug} eyebrow={verbOf[p.slug]} title={p.brand} sub={p.que}
-        sequence={p.sequence} scene={p.escena && { kind: p.slug, data: p.escena, lista: p.paraLista, rule: p.rule }}
-        links={[more(p)]} event={`capitulo_${p.slug}`} />
-    ))}
-  </section>
-
-  {/* Servicios: acordeón nativo (details). Se lee la lista de un vistazo y cada uno se abre para ver el detalle;
-      el primero llega abierto y solo hay uno abierto a la vez (accordion.js anima el cambio). */}
-  <section class="wrap py-section" id="servicios" aria-labelledby="services-title">
+  {/* Quiénes somos: antes de hablar de productos, quién está detrás y con qué experiencia. */}
+  <section class="wrap py-section" id="nosotros" aria-labelledby="about-title">
     <div class="grid gap-x-16 gap-y-10 lg:grid-cols-[5fr_7fr]">
-      <header class="lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)] lg:self-start">
-        <h2 class="type-title" id="services-title">{services.title}</h2>
-        <p class="mt-4 max-w-md type-lead text-muted-foreground">{services.lead}</p>
+      <header>
+        <h2 class="type-title" id="about-title">{about.title}</h2>
+        <p class="mt-4 max-w-md type-lead text-muted-foreground">{about.text}</p>
+        <Button variant="link" className="mt-4 px-0 text-[1.0625rem]" href={url('nosotros/')}>{about.more}<ChevronRight /></Button>
       </header>
-      <div class="border-b border-border" data-accordion>
-        {services.items.map((s, i) => (
-          <details class="group border-t border-border" name="servicios" id={`servicio-${s.id}`} open={i === 0}>
-            <summary class="flex list-none items-center gap-4 rounded-sm py-5 [&::-webkit-details-marker]:hidden">
-              <span class="grid size-11 shrink-0 place-items-center rounded-full bg-card text-signal"><Icon name={s.icon} className="size-5" /></span>
-              <span class="flex-1 type-heading">{s.title}</span>
-              <ChevronDown className="size-5 shrink-0 text-subtle transition-transform duration-300 group-[[open]:not([data-closing])]:rotate-180" />
-            </summary>
-            <div class="overflow-clip"><div class="grid justify-items-start gap-3 pb-6 pl-15 text-muted-foreground">
-              <p class="max-w-xl">{s.text}</p>
-              {s.niveles?.some(visible) && (
-                <dl class="grid w-full gap-4 sm:grid-cols-2">
-                  {s.niveles.filter(visible).map((n) => <div><dt class="font-semibold text-foreground">{n.nombre}</dt><dd>{n.incluye}</dd></div>)}
-                </dl>
-              )}
-              {visible(s.condiciones) && <p class="max-w-xl">{s.condiciones.valor}</p>}
-              {s.note && <p class="max-w-xl rounded-xl bg-card px-4 py-3 type-caption">{s.note}</p>}
-              <Button variant="link" className="text-[1.0625rem]" href="#contacto" data-interes={s.id} data-tipo={s.id === 'diagnostico' ? 'diagnostico' : undefined}>
-                {services.cta}<span class="sr-only">: {s.title}</span><ChevronRight />
-              </Button>
-            </div></div>
-          </details>
+      <dl class="grid gap-3 sm:grid-cols-2">
+        {about.cifras.map(([cifra, texto]) => (
+          <div class="flex flex-col justify-between gap-4 rounded-3xl bg-card p-7 sm:min-h-44 lg:p-9">
+            <dt class="type-title">{cifra}</dt>
+            <dd class="max-w-xs text-muted-foreground">{texto}</dd>
+          </div>
         ))}
-      </div>
+      </dl>
     </div>
   </section>
 
-  {/* Por qué DEFYNIA: cada hecho en su tarjeta, con la cifra por delante. Solo los datos confirmados. */}
-  <section class="wrap pb-section" id="por-que" aria-labelledby="why-title">
+  {/* El visitante llega con un problema, no buscando una marca: cada frase lleva a la página de la solución. */}
+  <section class="wrap pb-section" id="soluciones" aria-labelledby="needs-title">
+    <h2 class="type-title" id="needs-title">{si.title}</h2>
+    <p class="mt-4 max-w-xl type-lead text-muted-foreground">{si.lead}</p>
+    <ul class="mt-6 border-b border-border lg:mt-12">
+      {needs.map((n) => (
+        <li class="border-t border-border">
+          <a class="group flex items-center gap-4 rounded-sm py-3 transition-colors hover:text-signal lg:py-6" href={n.href}>
+            <span class="grid flex-1 gap-1 lg:grid-cols-[3fr_2fr] lg:items-center lg:gap-8">
+              <span class="type-heading text-balance">{n.frase}</span>
+              <span class="text-muted-foreground max-lg:type-caption">{n.con}</span>
+            </span>
+            <ArrowRight className="size-5 shrink-0 text-signal motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {/* Casos de éxito: relleno del mockup hasta tener casos autorizados (cliente o sector, problema, resultado). */}
+  <section class="wrap pb-section" id="casos" aria-labelledby="cases-title">
+    <h2 class="type-title" id="cases-title">{cases.title}</h2>
+    <p class="mt-4 max-w-xl type-lead text-muted-foreground">{cases.lead}</p>
+    <ul class="mt-10 grid gap-3 md:grid-cols-2 lg:mt-14">
+      {cases.items.map((c) => (
+        <li class="flex flex-col gap-4 rounded-3xl border border-dashed border-input p-7 lg:p-9">
+          <p class="type-caption font-medium text-signal">{c.sector}</p>
+          <h3 class="type-heading">{c.titulo}</h3>
+          <p class="text-muted-foreground">{c.texto}</p>
+          <p class="mt-auto type-title">{c.cifra}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {/* El servicio que más piden, con el resto a un clic. */}
+  <section class="bg-card" id="servicios" aria-labelledby="services-title">
+    <div class="wrap grid gap-x-16 gap-y-10 py-section lg:grid-cols-[5fr_7fr]">
+      <header>
+        <p class="type-caption font-medium text-signal">{services.title}</p>
+        <h2 class="mt-2 type-title" id="services-title">{services.home.title}</h2>
+        <p class="mt-4 max-w-md type-lead text-muted-foreground">{services.home.text}</p>
+        <Button className="mt-8" href={url('servicios/')}>{services.home.more}</Button>
+      </header>
+      <ul class="grid content-start border-b border-border sm:grid-cols-2 sm:gap-x-8">
+        {services.items.map((s) => (
+          <li class="border-t border-border">
+            <a class="group flex min-h-14 items-center justify-between gap-4 rounded-sm py-3 font-medium transition-colors hover:text-signal" href={`${url('servicios/')}#servicio-${s.id}`}>
+              {s.title}<ChevronRight className="size-4 shrink-0 text-subtle group-hover:text-signal" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* Respaldo: con quién trabajamos y quién nos respalda. */}
+  <section class="wrap py-section" id="por-que" aria-labelledby="why-title">
     <header class="max-w-3xl">
       <h2 class="type-title" id="why-title">{why.title}</h2>
       <p class="mt-4 type-lead text-muted-foreground">{why.nota}</p>
     </header>
-    <dl class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
-      {why.items.filter(visible).map((w) => (
-        <div class="flex flex-col justify-between gap-4 rounded-3xl bg-card p-7 sm:min-h-44 sm:gap-8 sm:last:odd:col-span-2 lg:min-h-60 lg:p-9 lg:last:odd:col-span-1">
-          <dt class="type-title">{w.cifra}</dt>
-          <dd class="max-w-sm text-muted-foreground">{w.texto}{visible(w.dato) && ` ${w.dato.valor}`}</dd>
-        </div>
-      ))}
-    </dl>
+    <div class="mt-10 grid gap-3 lg:mt-14 lg:grid-cols-2">
+      <div class="rounded-3xl bg-card p-7 lg:p-9">
+        <h3 class="type-heading">{sectors.title}</h3>
+        <ul class="mt-5 flex flex-wrap gap-2">{sectors.items.map((x) => <li class="rounded-full border border-input px-3.5 py-1.5 type-caption">{x}</li>)}</ul>
+      </div>
+      <div class="rounded-3xl bg-card p-7 lg:p-9">
+        <h3 class="type-heading">{sectors.marcas}</h3>
+        <p class="mt-2 text-muted-foreground">{sectors.marcasLead}</p>
+        <ul class="mt-5 flex flex-wrap gap-2" translate="no">
+          {products.map((p) => <li><Button variant="outline" size="sm" href={url(p.slug + '/')}>{p.brand}</Button></li>)}
+        </ul>
+        <p class="mt-4 type-caption text-muted-foreground">{brandsIntro.also}</p>
+      </div>
+    </div>
     <Certs />
-    <p class="mt-8 max-w-2xl type-caption text-muted-foreground">{why.sectores}</p>
+  </section>
+
+  {/* Antes de cotizar: guías que responden las dudas de siempre y los equipos más pedidos. */}
+  <section class="wrap pb-section" id="recursos" aria-labelledby="resources-title">
+    <h2 class="type-title" id="resources-title">{guidesPage.title}</h2>
+    <p class="mt-4 max-w-xl type-lead text-muted-foreground">{guidesPage.lead}</p>
+    <ul class="mt-10 grid gap-3 md:grid-cols-2 lg:mt-14">
+      {guides.map((g) => (
+        <li>
+          <a class="group flex h-full flex-col gap-3 rounded-3xl bg-card p-7 transition-colors hover:bg-accent lg:p-9" href={url(g.slug + '/')}>
+            <h3 class="type-heading text-balance">{g.title}</h3>
+            <p class="line-clamp-3 text-muted-foreground">{g.corta}</p>
+            <span class="mt-auto inline-flex items-center gap-1 pt-2 font-medium text-signal">{guidesPage.leer}<ChevronRight className="size-4" /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="mt-16 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h3 class="type-heading">{devices.title}</h3>
+        <p class="mt-1 text-muted-foreground">{devices.corto}</p>
+      </div>
+      <Button variant="link" className="px-0" href={url('equipos/')}>{devices.title}<ChevronRight /></Button>
+    </div>
+    <ul class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {devices.items.map((d) => (
+        <li>
+          <a class="flex h-full flex-col gap-1 rounded-2xl border border-border p-5 transition-colors hover:border-foreground" href={`${url('equipos/')}#${d.slug}`}>
+            {d.destacado && <span class="mb-1 self-start rounded-full bg-signal px-2.5 py-0.5 text-xs font-semibold text-background">{devices.destacado}</span>}
+            <span class="font-semibold" translate="no">{d.nombre}</span>
+            <span class="type-caption text-muted-foreground">{d.para}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
 
   <Contact />
 </Base>
-
-<script>
-  import { accordion } from '../scripts/accordion.js';
-  accordion(document.querySelector('[data-accordion]'));
-</script>

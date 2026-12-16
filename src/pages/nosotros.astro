@@ -1,0 +1,60 @@
+---
+// Nosotros: quiénes somos, cifras, dónde estamos, sectores, fabricantes, certificaciones y cómo trabajamos.
+import { ChevronRight } from 'lucide-react';
+import Base from '../layouts/Base.astro';
+import Certs from '../components/Certs.astro';
+import { Button } from '../ui/button.jsx';
+import { about, aboutPage as t, sectors, products, brandsIntro, steps, nav } from '../content/site.js';
+import { url } from '../scripts/url.js';
+---
+<Base title={`${t.title}: DEFYNIA`} description={t.description} current="nosotros">
+  <section class="wrap pt-[calc(var(--spacing-nav)+clamp(3rem,9vw,7rem))] pb-section" aria-labelledby="about-title">
+    <h1 class="type-display" id="about-title">{t.title}</h1>
+    <p class="mt-5 max-w-3xl text-[clamp(1.25rem,2.4vw,1.75rem)] leading-snug font-medium tracking-[-.02em] text-muted-foreground">{about.text}</p>
+    <p class="mt-4 max-w-2xl type-lead text-muted-foreground">{t.mision}</p>
+    <dl class="mt-12 grid gap-3 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+      {about.cifras.map(([cifra, texto]) => (
+        <div class="flex flex-col justify-between gap-4 rounded-3xl bg-card p-7 sm:min-h-44">
+          <dt class="type-title">{cifra}</dt>
+          <dd class="text-muted-foreground">{texto}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="wrap pb-section" aria-labelledby="where-title">
+    <div class="grid gap-3 lg:grid-cols-2">
+      <div class="rounded-3xl bg-card p-7 lg:p-9">
+        <h2 class="type-heading" id="where-title">{t.presencia}</h2>
+        <p class="mt-2 text-muted-foreground">{t.presenciaTexto}</p>
+      </div>
+      <div class="rounded-3xl bg-card p-7 lg:p-9">
+        <h2 class="type-heading">{sectors.title}</h2>
+        <ul class="mt-5 flex flex-wrap gap-2">{sectors.items.map((x) => <li class="rounded-full border border-input px-3.5 py-1.5 type-caption">{x}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap pb-section" aria-labelledby="brands-title">
+    <h2 class="type-title" id="brands-title">{sectors.marcas}</h2>
+    <p class="mt-4 max-w-xl type-lead text-muted-foreground">{sectors.marcasLead}</p>
+    <ul class="mt-8 flex flex-wrap gap-2" translate="no">
+      {products.map((p) => <li><Button variant="outline" href={url(p.slug + '/')}>{p.brand}</Button></li>)}
+    </ul>
+    <p class="mt-4 type-caption text-muted-foreground">{brandsIntro.also}</p>
+    <div class="mt-10"><Certs /></div>
+  </section>
+
+  <section class="wrap pb-section" aria-labelledby="steps-title">
+    <h2 class="type-title" id="steps-title">{steps.title}</h2>
+    <ol class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-5" role="list">
+      {steps.items.map((x, i) => (
+        <li class="rounded-3xl bg-card p-6">
+          <span class="grid size-8 place-items-center rounded-full bg-background text-sm font-semibold" aria-hidden="true">{i + 1}</span>
+          <p class="mt-6 font-semibold lg:mt-10">{x}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="mt-10"><Button size="lg" href={`${url()}#contacto`} data-tipo="diagnostico" data-interes="diagnostico">{nav.cta}<ChevronRight /></Button></p>
+  </section>
+</Base>

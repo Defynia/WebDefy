@@ -58,6 +58,8 @@ export function accordion(list) {
     run = animate(state, { p: 1, duration: 420, ease: 'inOut(2.5)', onUpdate: () => step(state.p), onComplete: done });
   };
 
+  // Al llegar desde otra página con #servicio-…, ese servicio abierto.
+  if (location.hash) items.forEach((d) => { d.open = `#${d.id}` === location.hash; });
   // Un enlace de la página a un servicio cerrado (#servicio-…) lo abre antes de que el navegador baje hasta él.
   document.addEventListener('click', (e) => {
     const hash = e.target.closest?.('a[href^="#servicio-"]')?.hash;

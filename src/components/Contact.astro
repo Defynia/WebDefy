@@ -2,7 +2,7 @@
 // Contacto: título, formulario y qué pasa después (cómo trabajamos, canales). En teléfono van en ese orden;
 // en pantalla ancha el formulario queda a la derecha, en su tarjeta.
 import ContactForm from './ContactForm.jsx';
-import { contact, contactSection as t, form, services, products, steps, visible } from '../content/site.js';
+import { contact, contactSection as t, form, services, products, solutions, steps, visible } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
 const digits = (v) => v.replace(/\D/g, '');
@@ -11,6 +11,7 @@ const redes = contact.redes.filter(visible);
 const subject = encodeURIComponent(t.emailSubject);
 // Opciones de «Solución o servicio de interés». El id es el que usan ?interes= y data-interes.
 const interests = [
+  { group: form.labels.solutionsGroup, options: solutions.map((s) => ({ id: s.slug, label: s.nombre })) },
   { group: form.labels.servicesGroup, options: services.items.map((s) => ({ id: s.id, label: s.title })) },
   { group: form.labels.brandsGroup, options: products.map((p) => ({ id: p.slug, label: p.brand })) },
   { options: [{ id: 'otro', label: form.labels.other }] },

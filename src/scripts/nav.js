@@ -1,5 +1,5 @@
 // Barra de navegación. Una sola lista: colapsada es un popover nativo bajo la barra; cuando la fila completa cabe
-// pasa a estar en línea (.is-wide) y «Soluciones» se vuelve el popover flotante. Escape, clic fuera y foco los da el
+// pasa a estar en línea (.is-wide) y cada panel (Soluciones, Servicios…) se vuelve un popover flotante. Escape, clic fuera y foco los da el
 // navegador; aquí solo se decide la disposición y se sincroniza aria-expanded.
 const native = typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover');
 const isOpen = (el) => (native ? el.matches(':popover-open') : el.classList.contains(':popover-open'));
@@ -8,10 +8,9 @@ export function navMenu() {
   const nav = document.getElementById('nav');
   const bar = nav.querySelector('[data-nav="bar"]');
   const toggle = nav.querySelector('[data-nav="toggle"]');
-  const trigger = nav.querySelector('[data-nav="trigger"]');
   const menu = document.getElementById('nav-menu');
-  const sub = document.getElementById('nav-soluciones');
-  const pairs = [[toggle, menu], [trigger, sub]];
+  const subs = [...nav.querySelectorAll('[data-nav="trigger"]')].map((t) => [t, document.getElementById(t.getAttribute('popovertarget'))]);
+  const pairs = [[toggle, menu], ...subs];
 
   const show = (btn, list, open) => {
     btn.setAttribute('aria-expanded', String(open));
@@ -25,8 +24,8 @@ export function navMenu() {
   // Al elegir un enlace se cierra y el navegador sigue con la navegación normal.
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) pairs.forEach(([btn, list]) => show(btn, list, false)); });
 
-  // Sin anchor positioning, la lista flotante se coloca bajo su botón a mano.
-  sub.addEventListener('toggle', (e) => {
+  // Sin anchor positioning, cada panel se coloca bajo su botón a mano.
+  for (const [trigger, sub] of subs) sub.addEventListener('toggle', (e) => {
     if (e.newState !== 'open' || CSS.supports('position-area', 'block-end')) return;
     const r = trigger.getBoundingClientRect();
     sub.style.left = `${Math.max(0, Math.min(r.left, innerWidth - sub.offsetWidth - 16))}px`;
@@ -43,10 +42,10 @@ export function navMenu() {
     const wide = bar.scrollWidth <= bar.clientWidth;
     nav.classList.toggle('is-wide', wide);
     requestAnimationFrame(() => nav.classList.remove('is-measuring'));
-    // El menú es popover solo colapsado; «Soluciones», solo en línea. setAttribute y no la propiedad (ver guía).
-    const [on, off, offBtn] = wide ? [sub, menu, toggle] : [menu, sub, trigger];
-    if (off.hasAttribute('popover')) { show(offBtn, off, false); off.removeAttribute('popover'); }
-    if (!on.hasAttribute('popover')) on.setAttribute('popover', 'auto');
+    // El menú es popover solo colapsado; los paneles, solo en línea. setAttribute y no la propiedad (ver guía).
+    const [on, off] = wide ? [subs, [[toggle, menu]]] : [[[toggle, menu]], subs];
+    for (const [btn, list] of off) if (list.hasAttribute('popover')) { show(btn, list, false); list.removeAttribute('popover'); }
+    for (const [, list] of on) if (!list.hasAttribute('popover')) list.setAttribute('popover', 'auto');
   };
   new ResizeObserver(layout).observe(nav);
   document.fonts?.ready.then(() => { lastW = 0; layout(); });
@@ -55,7 +54,7 @@ export function navMenu() {
 // Al bajar se esconde la barra y al subir vuelve. Siempre visible arriba de todo, con el menú abierto o con el foco dentro.
 export function navAutoHide() {
   const nav = document.getElementById('nav');
-  const lists = nav.querySelectorAll('#nav-menu, #nav-soluciones');
+  const lists = nav.querySelectorAll('#nav-menu, [data-nav="panel"]');
   let last = scrollY;
   const onScroll = () => {
     const y = scrollY;

@@ -19,11 +19,11 @@ const softGPU = () => {
   }
 };
 
-// El titular, palabra por palabra (cada una sube desde abajo). Las que nombran un capítulo enlazan a ese capítulo.
+// El titular, palabra por palabra (cada una sube desde abajo). Las que nombran una solución enlazan a su página.
 const words = (title, verbs) => title.split(' ').map((raw) => {
   const [, word, tail] = raw.match(/^(.*?)([.,;:]*)$/);
   const verb = verbs.find((v) => v.dice.toLowerCase() === word.toLowerCase());
-  return { word, tail, href: verb && `#${verb.id}` };
+  return { word, tail, href: verb?.href };
 });
 
 // Inicio: el titular a la izquierda y el escudo 3D, solo, como único objeto de la pantalla.

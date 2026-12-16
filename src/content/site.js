@@ -34,12 +34,18 @@ export const contact = {
   turnstileSitekey: '',
 };
 
-// Menú: «Soluciones» despliega las páginas de marca; el resto son anclas del inicio.
+// Menú con cuatro paneles (Nav.astro arma su contenido con los datos de este archivo).
 export const nav = {
   soluciones: 'Soluciones',
+  servicios: 'Servicios',
+  recursos: 'Recursos',
+  empresa: 'Empresa',
+  fabricantes: 'Por fabricante',
+  todosServicios: 'Ver todos los servicios',
   links: [
-    ['Servicios', 'servicios'],
-    ['Contacto', 'contacto'],
+    ['Nosotros', 'nosotros/', 'Quiénes somos y cómo trabajamos'],
+    ['Casos de éxito', '#casos', 'Proyectos y resultados'],
+    ['Contacto', '#contacto', 'Escríbanos o pida un diagnóstico'],
   ],
   cta: 'Solicitar diagnóstico',
   ctaShort: 'Diagnóstico', // en teléfono, donde no cabe el texto completo
@@ -48,7 +54,7 @@ export const nav = {
   home: 'Inicio',
 };
 
-// El titular nombra cuatro verbos; cada uno (`chapters.verbos[].dice`) enlaza al capítulo de su solución.
+// El titular nombra cuatro verbos; cada uno (`chapters.verbos[].dice`) enlaza a la página de su solución.
 export const hero = {
   title: 'Protegemos, conectamos, modernizamos y respaldamos la tecnología de su empresa.',
   sub: 'Integramos ciberseguridad, redes, infraestructura y respaldo, desde el diagnóstico hasta el soporte.',
@@ -58,32 +64,129 @@ export const hero = {
   brands: 'Marcas que integramos',
 };
 
-// Entre el hero y los capítulos: el problema en palabras del visitante. Cada frase baja al capítulo de su primera marca
-// (marcas: slugs de `products`) o, si no es de una marca, al servicio indicado (servicio: id de `services.items`).
-export const needs = {
-  title: '¿Qué necesita su empresa?',
-  lead: 'Elija lo que más se parezca a su caso y vea cómo lo resolvemos.',
-  items: [
-    { frase: 'Quiero proteger mi empresa de ataques', marcas: ['fortinet', 'sentinelone'] },
-    { frase: 'Necesito conectar mis oficinas y sucursales', marcas: ['aruba', 'fortinet'] },
-    { frase: 'Mis servidores ya son viejos o caros de mantener', marcas: ['nutanix'] },
-    { frase: 'No quiero perder mi información', marcas: ['veeam'] },
-    { frase: 'No tengo un equipo de TI que se encargue', servicio: 'administrados' },
+// Quiénes somos, en el inicio (justo después del hero) y en /nosotros. Datos del portafolio de la empresa.
+// La experiencia es del equipo, no de la empresa: la marca DEFYNIA es reciente.
+export const about = {
+  title: 'Quiénes somos',
+  text: 'Somos un integrador de tecnología fundado en Guadalajara. Ayudamos a empresas medianas y grandes a proteger, conectar y respaldar su operación: desde el diagnóstico hasta el soporte de todos los días.',
+  more: 'Conocer a DEFYNIA',
+  cifras: [
+    ['+10 años', 'de experiencia de nuestro equipo de ingeniería'],
+    ['+10 estados', 'con proyectos, en el centro y occidente del país'],
+    ['+8 sectores', 'atendidos, de gobierno y manufactura a salud y transporte'],
+    ['24/7', 'mesa de servicio, con respuesta de hasta 30 minutos'],
   ],
-  // Los mismos datos de `why`, en corto.
-  trust: ['Atención 24/7', 'Respuesta de hasta 30 minutos', 'Ingenieros certificados por los fabricantes'],
 };
 
-// Capítulos del inicio: uno por solución (`products`, en su orden), con su nombre como título. Aquí solo va el verbo
-// que agrupa a cada solución: rotula su capítulo, y en el titular («Protegemos, conectamos…») enlaza al capítulo de
-// la primera marca de su lista.
+// Las soluciones, por necesidad y sin tecnicismos. Cada una tiene su página (/ciberseguridad, /redes…) con las
+// animaciones de las marcas que la resuelven (marcas: slugs de `products`). Lo técnico sigue en la página de cada marca.
+// frase: la necesidad en palabras del visitante. corto: una línea para el menú. hace: qué hacemos, en lenguaje llano.
+export const solutionsIntro = {
+  title: '¿Qué necesita su empresa?',
+  lead: 'Elija lo que más se parezca a su caso. Le explicamos qué hacemos, sin tecnicismos.',
+  servicio: { frase: 'No tengo un equipo de TI que se encargue', con: 'Servicios administrados y mesa de servicio' },
+  // En la página de cada solución:
+  sintomas: '¿Le pasa algo de esto?',
+  hace: 'Qué hacemos',
+  como: 'Así funciona',
+  comoLead: 'Las marcas con las que lo resolvemos, paso a paso.',
+  marcas: 'Con qué marcas',
+  cta: 'Solicitar asesoría',
+  otras: 'Otras soluciones',
+};
+export const solutions = [
+  {
+    slug: 'ciberseguridad',
+    nombre: 'Ciberseguridad',
+    frase: 'Quiero proteger mi empresa de ataques',
+    corto: 'Que nadie entre a su red ni a sus equipos sin permiso',
+    que: 'Cerramos las puertas por donde entran los ataques y, si algo pasa, lo detenemos antes de que pare su operación.',
+    marcas: ['fortinet', 'sentinelone'],
+    sintomas: [
+      'Le llegan correos falsos que piden transferencias o contraseñas.',
+      'No sabe si su firewall sigue recibiendo actualizaciones, o no tiene uno.',
+      'Ya sufrió un virus o un secuestro de información.',
+      'Su personal trabaja desde casa y entra a los sistemas de la oficina.',
+    ],
+    hace: [
+      ['Una barrera entre su empresa e internet', 'Instalamos un firewall que decide qué entra y qué sale de su red, y conecta sucursales y personal remoto de forma segura.'],
+      ['Protección en cada computadora', 'Cuidamos computadoras y servidores contra virus y secuestro de información, y los regresamos a como estaban si algo pasa.'],
+      ['Buscamos los puntos débiles antes que los atacantes', 'Revisamos sus equipos y su red, y simulamos ataques controlados para saber dónde reforzar.'],
+      ['Respuesta cuando hay un incidente', 'Detectamos el problema, lo contenemos y le ayudamos a volver a operar.'],
+    ],
+    guia: 'que-fortigate-necesito',
+    equipos: true,
+  },
+  {
+    slug: 'redes',
+    nombre: 'Redes e internet',
+    frase: 'Necesito conectar mis oficinas y sucursales',
+    corto: 'Internet y Wi-Fi estables en todas sus oficinas',
+    que: 'Una red que no se cae: Wi-Fi que llega a toda la oficina, sucursales conectadas entre sí e internet que sigue aunque falle un proveedor.',
+    marcas: ['aruba', 'fortinet'],
+    sintomas: [
+      'El Wi-Fi se cae o no llega a toda la oficina.',
+      'Cada sucursal trabaja por su lado y la información no llega a tiempo.',
+      'Cuando falla el internet, se detiene la operación.',
+      'Visitantes, cámaras e impresoras están en la misma red que los equipos de trabajo.',
+    ],
+    hace: [
+      ['La red de su oficina', 'Instalamos switches y Wi-Fi empresarial pensados para el número de personas y equipos que usted tiene.'],
+      ['Sucursales conectadas', 'Unimos sus sucursales con la oficina central por conexiones seguras.'],
+      ['Internet que no se cae', 'Combinamos dos o más proveedores de internet: si uno falla, el otro sigue.'],
+      ['Vigilancia de su red', 'Monitoreamos la red y le avisamos antes de que una falla le detenga.'],
+    ],
+  },
+  {
+    slug: 'infraestructura',
+    nombre: 'Servidores e infraestructura',
+    frase: 'Mis servidores ya son viejos o caros de mantener',
+    corto: 'Sistemas que no se detienen y crecen con su empresa',
+    que: 'Renovamos los equipos donde corren sus sistemas para que no se detengan, se administren desde un solo lugar y crezcan cuando usted lo necesite.',
+    marcas: ['nutanix'],
+    sintomas: [
+      'Sus servidores ya no tienen garantía o fallan seguido.',
+      'Cada actualización obliga a detener los sistemas.',
+      'Le toca renovar licencias caras de virtualización.',
+      'Tiene muchos servidores sueltos y nadie sabe bien qué corre en cada uno.',
+    ],
+    hace: [
+      ['Medimos lo que necesita', 'Calculamos cuánta capacidad necesita hoy y en los próximos años, para no comprar de más ni quedarse corto.'],
+      ['Renovamos sin detener su operación', 'Instalamos servidores, almacenamiento y virtualización, y pasamos sus sistemas al equipo nuevo.'],
+      ['Todo en un solo lugar', 'Juntamos lo que hoy está en muchos equipos para administrarlo desde una sola consola.'],
+      ['Crecer por etapas', 'Cuando necesite más capacidad, se agrega un equipo más; no hay que cambiar todo.'],
+    ],
+  },
+  {
+    slug: 'respaldo',
+    nombre: 'Respaldo y continuidad',
+    frase: 'No quiero perder mi información',
+    corto: 'Su información a salvo y su operación de vuelta pronto',
+    que: 'Respaldamos su información, guardamos una copia fuera de sus instalaciones y probamos que se puede recuperar, para que un ataque o una falla no detenga a su empresa.',
+    marcas: ['veeam'],
+    sintomas: [
+      'Respalda, pero nunca ha probado recuperar.',
+      'Su correo y sus archivos de Microsoft 365 no tienen un respaldo aparte.',
+      'Todas sus copias están en el mismo edificio.',
+      'No sabe cuánto tardaría en volver a operar si pierde un servidor.',
+    ],
+    hace: [
+      ['Respaldos automáticos', 'Copiamos sus servidores, aplicaciones, correo y archivos sin detener su operación.'],
+      ['Una copia fuera de su edificio', 'Si pierde el edificio, no pierde su información.'],
+      ['Copias que nadie puede borrar', 'Ni siquiera un secuestro de información puede alterarlas.'],
+      ['Plan para volver a operar', 'Definimos qué se recupera primero y en cuánto tiempo, y lo probamos.'],
+    ],
+    guia: 'cada-cuanto-respaldar',
+  },
+];
+
+// Verbos del titular: cada uno enlaza a la página de su solución.
 export const chapters = {
-  title: 'Soluciones',
   verbos: [
-    { verbo: 'Proteger', dice: 'Protegemos', marcas: ['fortinet', 'sentinelone'] },
-    { verbo: 'Conectar', dice: 'conectamos', marcas: ['aruba'] },
-    { verbo: 'Modernizar', dice: 'modernizamos', marcas: ['nutanix'] },
-    { verbo: 'Respaldar', dice: 'respaldamos', marcas: ['veeam'] },
+    { verbo: 'Proteger', dice: 'Protegemos', solucion: 'ciberseguridad' },
+    { verbo: 'Conectar', dice: 'conectamos', solucion: 'redes' },
+    { verbo: 'Modernizar', dice: 'modernizamos', solucion: 'infraestructura' },
+    { verbo: 'Respaldar', dice: 'respaldamos', solucion: 'respaldo' },
   ],
 };
 
@@ -99,13 +202,21 @@ export const steps = {
   ],
 };
 
+// Servicios: página /servicios (acordeón) y resumen en el inicio. grupo: columna del menú (los grupos del portafolio).
 export const services = {
   title: 'Servicios',
   lead: 'Administramos su tecnología día a día y le damos soporte cuando lo necesita.',
   cta: 'Solicitar información',
+  // Resumen del inicio: el servicio que más piden.
+  home: {
+    title: 'Su equipo de TI, sin tener que contratarlo',
+    text: 'Nuestra mesa de servicio atiende sus fallas y solicitudes en horario de oficina o las 24 horas, con ingenieros certificados y tiempos de respuesta por contrato.',
+    more: 'Ver todos los servicios',
+  },
+  grupos: { operacion: 'Soporte y operación', proyectos: 'Consultoría y proyectos' },
   items: [
     {
-      id: 'administrados', icon: 'monitor',
+      id: 'administrados', icon: 'monitor', grupo: 'operacion',
       title: 'Servicios administrados de TI',
       text: 'Nos encargamos de la operación diaria de su tecnología, en dos niveles: Advance y +.',
       niveles: [
@@ -114,26 +225,27 @@ export const services = {
       ],
     },
     {
-      id: 'diagnostico', icon: 'search',
+      id: 'diagnostico', icon: 'search', grupo: 'proyectos',
       title: 'Diagnóstico tecnológico',
       text: 'Un cuestionario y una entrevista para revisar un área o un panorama general. Usted recibe un resumen con hallazgos y recomendaciones.',
       note: 'No es una auditoría completa ni una prueba de penetración, y no incluye configurar ni corregir nada.',
     },
-    { id: 'consultoria', icon: 'clipboard-list', title: 'Consultoría tecnológica', text: 'Un análisis a fondo con recomendaciones y un plan de trabajo.' },
-    { id: 'implementacion', icon: 'layers', title: 'Diseño e implementación', text: 'Planeamos, instalamos, configuramos y probamos la solución.' },
-    { id: 'soporte', icon: 'headset', title: 'Soporte técnico especializado', text: 'Prevención y atención de fallas y solicitudes.' },
-    { id: 'mantenimiento', icon: 'wrench', title: 'Mantenimiento de infraestructura', text: 'Revisiones y actualizaciones programadas.' },
+    { id: 'auditoria', icon: 'shield-check', grupo: 'proyectos', title: 'Auditoría de seguridad e infraestructura', text: 'Revisamos a fondo su red, sus equipos y su seguridad, y le entregamos una hoja de ruta con lo que conviene mejorar primero. Incluye, si usted lo pide, pruebas de ataque controladas.' },
+    { id: 'consultoria', icon: 'clipboard-list', grupo: 'proyectos', title: 'Consultoría tecnológica', text: 'Un análisis a fondo con recomendaciones y un plan de trabajo alineado a los objetivos de su empresa.' },
+    { id: 'implementacion', icon: 'layers', grupo: 'proyectos', title: 'Diseño e implementación', text: 'Calculamos la capacidad que necesita, y planeamos, instalamos, configuramos y probamos la solución.' },
+    { id: 'soporte', icon: 'headset', grupo: 'operacion', title: 'Mesa de servicio 8x5 y 24x7', text: 'Atención de fallas y solicitudes con ingenieros certificados, en horario de oficina o las 24 horas, con tiempos de respuesta por contrato.' },
+    { id: 'mantenimiento', icon: 'wrench', grupo: 'operacion', title: 'Mantenimiento de infraestructura', text: 'Revisiones y actualizaciones programadas.' },
     {
-      id: 'emergencias', icon: 'zap',
+      id: 'emergencias', icon: 'zap', grupo: 'operacion',
       title: 'Atención de emergencias 24/7',
-      text: 'Respuesta a incidentes graves a cualquier hora.',
+      text: 'Respuesta a incidentes graves, como un ataque o la caída de un sistema, a cualquier hora.',
       condiciones: { valor: '', pendiente: true },
     },
   ],
 };
 
 export const brandsIntro = {
-  also: 'También trabajamos con Microsoft, Lenovo, HPE y Object First.',
+  also: 'También trabajamos con HPE Juniper Networking, HPE, Lenovo, Microsoft y Object First.',
   more: (brand) => `Conocer ${brand}`,
 };
 
@@ -404,11 +516,148 @@ export const why = {
   items: [
     { cifra: '24/7', texto: 'Atención los 365 días, con tiempos de respuesta acordados por contrato (SLA).' },
     { cifra: '30 min', texto: 'Tiempo de respuesta de hasta 30 minutos.' },
-    { cifra: '10 años', title: '10 años de experiencia', pendiente: true },
   ],
   nota: 'Otras empresas del sector nos subcontratan para sus implementaciones.',
   sectores: 'Trabajamos con empresas de manufactura, comercio, logística, servicios financieros, educación y gobierno, entre otras.',
 };
+
+// Inicio y /nosotros. Los datos entre corchetes son relleno del mockup: se cambian cuando lleguen las respuestas.
+export const sectors = {
+  title: 'Sectores que atendemos',
+  items: ['Gobierno', 'Manufactura', 'Servicios financieros', 'Salud', 'Seguridad pública y privada', 'Transporte y logística', 'Comercio', 'Educación'],
+  marcas: 'Fabricantes que nos respaldan',
+  marcasLead: 'Somos partners de los fabricantes que integramos: nos dan respaldo técnico y precios para proyectos de cualquier tamaño.',
+};
+export const cases = {
+  title: 'Casos de éxito',
+  lead: 'Lo que han logrado empresas como la suya.',
+  items: [
+    { sector: '[Sector]', titulo: '[Caso 1: el problema del cliente, en una frase]', texto: '[Qué hicimos y con qué solución.]', cifra: '[Resultado medible]' },
+    { sector: '[Sector]', titulo: '[Caso 2: el problema del cliente, en una frase]', texto: '[Qué hicimos y con qué solución.]', cifra: '[Resultado medible]' },
+  ],
+};
+
+// /nosotros
+export const aboutPage = {
+  title: 'Nosotros',
+  description: 'DEFYNIA es un integrador de tecnología fundado en Guadalajara, con proyectos en más de 10 estados: ciberseguridad, redes, infraestructura, respaldo y soporte 24/7.',
+  mision: 'Nuestra misión es ser el aliado que su empresa necesita para proteger su información y crecer con tecnología confiable y hecha a su medida.',
+  presencia: 'Dónde estamos',
+  presenciaTexto: 'Oficinas en Zapopan, Jalisco, y en Ciudad de México. Proyectos en más de 10 estados del centro y occidente del país.',
+};
+
+// Equipos más pedidos (/equipos y el inicio). Ejemplos del mockup: el tamaño recomendado lo confirma ingeniería.
+export const devices = {
+  title: 'Equipos más pedidos',
+  corto: 'Los firewalls que más instalamos',
+  lead: 'Los firewalls FortiGate que más instalamos. Le ayudamos a elegir el que corresponde a su empresa: lo medimos, no lo adivinamos.',
+  description: 'Los FortiGate más pedidos: 40F, 60F, 100F y 200F. Para qué tamaño de empresa es cada uno y cómo elegir. Cotización e instalación con DEFYNIA.',
+  destacado: 'El más pedido',
+  incluye: 'Todos incluyen firewall, conexión segura para sucursales y personal remoto, y combinación de varios proveedores de internet.',
+  cta: 'Cotizar',
+  guia: '¿No sabe cuál elegir? Lea la guía',
+  items: [
+    { slug: 'fortigate-40f', nombre: 'FortiGate 40F', para: 'Oficinas pequeñas y sucursales', texto: 'Para una sucursal o una oficina con pocas personas que necesita navegar segura y conectarse con la oficina central.', usuarios: '[Hasta XX usuarios, por confirmar]' },
+    { slug: 'fortigate-60f', nombre: 'FortiGate 60F', destacado: true, para: 'Oficinas medianas', texto: 'El punto de partida más común: una oficina que necesita protección completa, conectar sucursales y dar acceso a personal remoto.', usuarios: '[Hasta XX usuarios, por confirmar]' },
+    { slug: 'fortigate-100f', nombre: 'FortiGate 100F', para: 'Oficinas centrales', texto: 'Para la oficina que concentra la conexión de varias sucursales y necesita más capacidad de revisión.', usuarios: '[Hasta XX usuarios, por confirmar]' },
+    { slug: 'fortigate-200f', nombre: 'FortiGate 200F', para: 'Corporativos y centros de datos', texto: 'Para corporativos con mucho tráfico, varias redes internas y la necesidad de revisar todo lo que entra y sale.', usuarios: '[Hasta XX usuarios, por confirmar]' },
+  ],
+};
+
+// Guías (/guias y /[guia]): una pregunta real de clientes, la respuesta corta primero, después el detalle.
+// Pensadas para que buscadores y asistentes de IA las entiendan y las citen. Autor y revisión: por confirmar.
+export const guidesPage = {
+  title: 'Guías',
+  corto: 'Respuestas claras antes de cotizar',
+  lead: 'Respuestas claras a las preguntas que más nos hacen antes de cotizar. Escritas por nuestro equipo de ingeniería.',
+  description: 'Guías de DEFYNIA para elegir firewall, planear respaldos y tomar decisiones de tecnología en su empresa, sin tecnicismos.',
+  corta: 'Respuesta corta',
+  faq: 'Preguntas frecuentes',
+  autor: 'Escrita por',
+  actualizada: 'Actualizada el',
+  leer: 'Leer la guía',
+  cta: '¿Quiere que lo revisemos con usted?',
+  ctaBoton: 'Solicitar diagnóstico',
+  todas: 'Todas las guías',
+};
+export const guides = [
+  {
+    slug: 'que-fortigate-necesito',
+    title: '¿Qué FortiGate necesita mi empresa?',
+    description: 'Cómo elegir entre FortiGate 40F, 60F, 100F y 200F según el tamaño de su empresa, su internet y sus sucursales. Guía sin tecnicismos.',
+    corta: 'Depende de cuántas personas y equipos se conectan, de cuánto internet contrata, de si conecta sucursales y de qué tanta revisión de seguridad activa. Para una sucursal pequeña suele bastar un FortiGate 40F; el 60F es el punto de partida más común en oficinas medianas, y el 100F y el 200F van en oficinas centrales y corporativos. El modelo final se elige midiendo, no a ojo.',
+    autor: '[Nombre del ingeniero, certificaciones]',
+    fecha: '2026-12-16',
+    secciones: [
+      { h: 'Lo que define el tamaño', list: [
+        'Cuántas personas y equipos se conectan a la vez, incluidos teléfonos, cámaras e impresoras.',
+        'La velocidad de internet que contrata hoy y la que planea contratar.',
+        'Si va a revisar el tráfico cifrado, que es la mayor parte del tráfico actual y exige más capacidad.',
+        'Cuántas sucursales y personas remotas se conectan a la oficina.',
+        'Si necesita un segundo equipo de respaldo para no detenerse si uno falla.',
+      ] },
+      { h: 'Qué modelo va con cada caso', table: {
+        head: ['Modelo', 'Para quién', 'Usuarios'],
+        rows: [
+          ['FortiGate 40F', 'Sucursal u oficina pequeña', '[por confirmar]'],
+          ['FortiGate 60F', 'Oficina mediana; el más pedido', '[por confirmar]'],
+          ['FortiGate 100F', 'Oficina central con varias sucursales', '[por confirmar]'],
+          ['FortiGate 200F', 'Corporativo o centro de datos', '[por confirmar]'],
+        ],
+      } },
+      { h: 'Errores comunes', list: [
+        'Comprar el más chico por precio y que se quede corto en cuanto se activa la protección completa.',
+        'No contar el crecimiento de los próximos tres a cinco años.',
+        'Olvidar las licencias: sin ellas el equipo deja de recibir actualizaciones contra amenazas nuevas.',
+      ] },
+    ],
+    faq: [
+      ['¿Necesito una licencia además del equipo?', 'Sí. Las suscripciones de Fortinet mantienen al día la protección contra amenazas nuevas y dan soporte y garantía del fabricante. Se contratan por uno o varios años y se renuevan.'],
+      ['¿Puedo empezar con uno pequeño y cambiarlo después?', 'Sí, la configuración se puede pasar a un modelo mayor. Aun así, conviene elegir bien desde el principio para no comprar dos veces.'],
+      ['¿Qué pasa si el equipo se descompone?', 'Con el soporte del fabricante vigente, el equipo se reemplaza. Para no detenerse mientras tanto, se pueden instalar dos equipos que trabajan en pareja.'],
+    ],
+  },
+  {
+    slug: 'cada-cuanto-respaldar',
+    title: '¿Cada cuánto debo respaldar la información de mi empresa?',
+    description: 'Cada cuánto respaldar, dónde guardar las copias y cómo saber que funcionan. La regla 3-2-1-1-0 explicada sin tecnicismos.',
+    corta: 'Tan seguido como información esté dispuesto a perder. Si perder un día de trabajo es aceptable, un respaldo diario basta; si no, se respalda cada hora o de forma continua. Además, guarde al menos una copia fuera de sus instalaciones y una que nadie pueda modificar, y pruebe con regularidad que puede recuperar.',
+    autor: '[Nombre del ingeniero, certificaciones]',
+    fecha: '2026-12-16',
+    secciones: [
+      { h: 'Dos preguntas que definen su plan', list: [
+        '¿Cuánta información puede perder? Si el último respaldo fue anoche, todo lo de hoy se pierde. Eso marca cada cuánto respaldar.',
+        '¿En cuánto tiempo debe volver a operar? Eso marca dónde guardar las copias y con qué herramientas recuperarlas.',
+      ] },
+      { h: 'Un punto de partida común', table: {
+        head: ['Información', 'Frecuencia sugerida'],
+        rows: [
+          ['Sistema de ventas, facturación o bases de datos', 'Cada hora o de forma continua'],
+          ['Archivos compartidos', 'Diaria, o varias veces al día'],
+          ['Correo y archivos de Microsoft 365', 'Diaria'],
+          ['Laptops y computadoras', 'Diaria o semanal'],
+        ],
+      } },
+      { h: 'La regla 3-2-1-1-0', list: [
+        '3 copias de su información.',
+        '2 medios distintos.',
+        '1 copia fuera de sus instalaciones.',
+        '1 copia que no se puede modificar.',
+        '0 errores, porque las copias se prueban.',
+      ] },
+      { h: 'Errores comunes', list: [
+        'Respaldar y nunca probar que se puede recuperar.',
+        'Guardar el respaldo en el mismo servidor o en el mismo edificio.',
+        'Suponer que Microsoft 365 respalda su correo y sus archivos por usted.',
+      ] },
+    ],
+    faq: [
+      ['¿El respaldo en la nube es suficiente?', 'Es una buena copia fuera de sus instalaciones, pero conviene tener también una copia local para recuperar rápido.'],
+      ['¿Cuánto tiempo debo guardar los respaldos?', 'Depende de sus obligaciones legales y de su negocio. Lo definimos con usted y con su área legal o contable.'],
+      ['¿Cómo sé que mi respaldo funciona?', 'Solo probando: programamos restauraciones de prueba y le entregamos el resultado.'],
+    ],
+  },
+];
 
 // Certificaciones personales de los ingenieros (no un nivel de partner). Sin fechas.
 // Imagen en public/certificaciones/[archivo].png o .webp; si falta, esa insignia no se muestra.
@@ -452,6 +701,7 @@ export const form = {
     optional: '(opcional)',
     choose: 'Seleccione…',
     servicesGroup: 'Servicios',
+    solutionsGroup: 'Soluciones',
     brandsGroup: 'Marcas',
     other: 'Aún no lo sé',
   },
@@ -495,7 +745,7 @@ export const footer = {
   about: 'Integrador de tecnología para empresas.',
   site: 'Sitio',
   privacy: 'Aviso de privacidad',
-  trademarks: 'Fortinet, FortiGate, SentinelOne, HPE Aruba Networking, Nutanix, Veeam, Microsoft, Lenovo, HPE y Object First son marcas de sus respectivos dueños.',
+  trademarks: 'Fortinet, FortiGate, SentinelOne, HPE Aruba Networking, HPE Juniper Networking, Nutanix, Veeam, Microsoft, Lenovo, HPE y Object First son marcas de sus respectivos dueños.',
 };
 
 // Aviso de privacidad. Los datos con `pendiente: true` no se publican (no se inventan); su frase se omite.
