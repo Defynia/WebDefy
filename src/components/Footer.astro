@@ -1,6 +1,6 @@
 ---
 // Pie, sobre la superficie de tarjeta: logotipo, qué es defynia y dónde está, enlaces, nota de marcas y lo legal.
-import { products, nav, contact, footer, cookies, brandsIntro, solutions, services, guidesPage, devices, assessment } from '../content/site.js';
+import { visible, products, nav, contact, footer, cookies, brandsIntro, solutions, services, faq, devices, assessment } from '../content/site.js';
 import { url } from '../scripts/url.js';
 import Logo from './Logo.astro';
 const home = url();
@@ -11,7 +11,7 @@ const pages = [
   ...nav.links.map(([label, to]) => [label, to.startsWith('#') ? home + to : url(to)]),
   [services.title, url('servicios/')],
   [assessment.nav, url('evaluacion/')],
-  [guidesPage.title, url('guias/')],
+  [faq.title, url('preguntas-frecuentes/')],
   [devices.title, url('equipos/')],
 ];
 ---
@@ -22,6 +22,9 @@ const pages = [
         <a class="inline-flex rounded-sm text-foreground" href={home} aria-label="defynia, inicio"><Logo /></a>
         <p class="mt-5">{footer.about} {contact.oficinas.map((o) => o.ciudad).join(' y ')}.</p>
         <p class="mt-2">{brandsIntro.also}</p>
+        <ul class="mt-4 flex flex-wrap gap-x-5">
+          {contact.redes.filter(visible).map((r) => <li><a class:list={[link, 'font-medium text-foreground underline decoration-input underline-offset-4']} href={r.url} target="_blank" rel="noopener">{r.nombre}</a></li>)}
+        </ul>
       </div>
       <nav class="grid grid-cols-2 gap-x-10 gap-y-8 sm:flex sm:gap-x-16 lg:gap-x-20" aria-label="Pie">
         <div>
@@ -40,7 +43,7 @@ const pages = [
     </div>
     <div class="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-1 border-t border-border pt-6 text-xs">
       <p class="w-full max-w-4xl pb-2 text-subtle">{footer.trademarks}</p>
-      <span>© 2026 <span translate="no">defynia</span></span>
+      <span>© 2026 <span translate="no">{contact.razonSocial}</span></span>
       <ul class="flex flex-wrap gap-x-6">
         <li><a class:list={[link, 'underline underline-offset-4']} href={url('aviso-de-privacidad/')}>{footer.privacy}</a></li>
         {clarity && <li><button class:list={[link, 'underline underline-offset-4']} type="button" data-cookies="open">{cookies.change}</button></li>}

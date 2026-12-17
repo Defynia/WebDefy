@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 import * as site from '../src/content/site.js';
 
 const PAGES = ['/', '/nosotros/', '/servicios/', ...site.solutions.map((s) => `/${s.slug}/`), ...site.products.map((p) => `/${p.slug}/`),
-  '/evaluacion/', '/equipos/', '/guias/', ...site.guides.map((g) => `/${g.slug}/`), '/aviso-de-privacidad/'];
+  '/evaluacion/', '/preguntas-frecuentes/', '/equipos/', '/aviso-de-privacidad/'];
 // Página de solución donde vive el capítulo (animación) de cada marca: la primera que la incluye.
 const homeOf = (slug) => site.solutions.find((s) => s.marcas.includes(slug)).slug;
 const VENDORS = /(^|\.)(fortinet|sentinelone|arubanetworks|hpe|nutanix|veeam|microsoft|lenovo|objectfirst)\.com$/i;
@@ -104,6 +104,7 @@ test('2. El menú lleva a cada sección, solución y marca; sin enlaces rotos ni
     for (const href of hrefs) {
       const u = new URL(href);
       if (u.protocol === 'mailto:' || u.protocol === 'tel:') continue;
+      if (site.contact.redes.some((r) => r.url === href)) continue; // redes sociales de la empresa
       expect(VENDORS.test(u.hostname), `${path} enlaza a un fabricante: ${href}`).toBe(false);
       expect(u.origin, `${path} enlaza fuera del sitio: ${href}`).toBe(new URL(page.url()).origin);
       if (!checked.has(u.pathname)) checked.set(u.pathname, (await request.get(u.pathname)).status());
@@ -178,13 +179,13 @@ test('4. El formulario valida, trae elegidos el tipo y el interés, y confirma e
   for (const v of ['Diagn', 'Fortinet', 'Ana L', 'ana@despacho.com', 'privacidad']) expect(sent).toContain(v);
 });
 
-test('4b. «Solicitar asesoría sobre [marca]» llega con la marca elegida', async ({ page }) => {
+test('4b. «Solicitar cotización de [marca]» llega con la marca elegida', async ({ page }) => {
   await rejectCookies(page);
   await page.goto('/veeam/');
   await page.waitForLoadState('networkidle');
   await page.getByRole('link', { name: site.brandPage.cta('Veeam') }).first().click();
   await expect(page.locator('[name="interes"]')).toHaveValue('Veeam');
-  await expect(page.locator('[name="tipo"]')).toHaveValue('Asesoría');
+  await expect(page.locator('[name="tipo"]')).toHaveValue(site.form.tipoIds.cotizacion);
 });
 
 test('4c. Cada servicio lleva al formulario con su interés elegido', async ({ page }) => {
@@ -202,6 +203,7 @@ test('4c. Cada servicio lleva al formulario con su interés elegido', async ({ p
   };
   await ask('soporte');
   await expect(page.locator('[name="interes"]')).toHaveValue(s.title);
+  await expect(page.locator('[name="tipo"]')).toHaveValue(site.form.tipoIds.cotizacion);
   // El de diagnóstico además cambia el tipo de solicitud.
   await ask('diagnostico');
   await expect(page.locator('[name="tipo"]')).toHaveValue(site.form.tipoIds.diagnostico);
@@ -240,7 +242,7 @@ test('4d. Servicios: al abrir uno se cierra el anterior y el título pulsado no 
   await expect(items.nth(4)).toHaveAttribute('open');
 });
 
-test('4e. Cada necesidad lleva a la página de su solución; la de TI, al servicio abierto', async ({ page }) => {
+test('4e. Cada necesidad lleva a la página de su solución; cada servicio del inicio, a su servicio abierto', async ({ page }) => {
   await rejectCookies(page);
   for (const x of site.solutions) {
     await page.goto('/');
@@ -249,7 +251,7 @@ test('4e. Cada necesidad lleva a la página de su solución; la de TI, al servic
     await expect(page.locator('h1')).toHaveText(x.nombre);
   }
   await page.goto('/');
-  await page.locator('#soluciones').getByRole('link', { name: site.solutionsIntro.servicio.frase }).click();
+  await page.locator('#servicios').getByRole('link', { name: site.services.home.items[0][1] }).click();
   await expect(page.locator('#servicio-administrados summary')).toBeInViewport();
   await expect(page.locator('#servicio-administrados')).toHaveAttribute('open');
 });
@@ -258,7 +260,7 @@ test.describe('5. Movimiento reducido', () => {
   test.use({ reducedMotion: 'reduce' });
   test('el contenido se ve completo sin animación', async ({ page }) => {
     await rejectCookies(page);
-    for (const path of ['/', '/ciberseguridad/', '/sentinelone/', '/fortinet/', '/que-fortigate-necesito/']) {
+    for (const path of ['/', '/ciberseguridad/', '/sentinelone/', '/fortinet/', '/preguntas-frecuentes/']) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveClass(/reduce-motion/);
       const hidden = await page.evaluate(() => [...document.querySelectorAll('main :is(h1, h2, h3, h4, p, li, dt, dd)')]
@@ -507,15 +509,21 @@ test.describe('11c. Escenas de SentinelOne y Veeam', () => {
   });
 });
 
-test('11d. Cada guía responde primero en corto y lleva datos estructurados', async ({ page }) => {
+test('11d. Preguntas frecuentes a la vista y en datos estructurados; la empresa, en el inicio; guías ocultas', async ({ page, request }) => {
   await rejectCookies(page);
-  for (const g of site.guides) {
-    await page.goto(`/${g.slug}/`);
-    await expect(page.locator('h1')).toHaveText(g.title);
-    await expect(page.getByText(g.corta, { exact: true })).toBeVisible();
-    const types = await page.locator('script[type="application/ld+json"]').evaluateAll((s) => s.flatMap((x) => JSON.parse(x.textContent)).map((x) => x['@type']));
-    expect(types).toEqual(['Article', 'FAQPage']);
-  }
+  const all = site.faq.grupos.flatMap(([, items]) => items);
+  await page.goto('/preguntas-frecuentes/');
+  await expect(page.locator('main dt').filter({ hasText: all[0][0] }).first()).toBeVisible();
+  const ld = (p) => p.locator('script[type="application/ld+json"]').evaluateAll((s) => s.map((x) => JSON.parse(x.textContent)));
+  const [faq] = await ld(page);
+  expect(faq['@type']).toBe('FAQPage');
+  expect(faq.mainEntity.map((q) => q.name)).toEqual(all.map(([q]) => q));
+  await page.goto('/');
+  const [org] = await ld(page);
+  expect(org['@type']).toBe('Organization');
+  expect(org.contactPoint.map((c) => c.telephone)).toContain(site.contact.emergencias.valor);
+  expect(JSON.stringify(org)).not.toContain('Ometusco'); // el domicilio solo va en el aviso de privacidad
+  for (const path of ['/guias/', ...site.guides.map((g) => `/${g.slug}/`)]) expect((await request.get(path)).status(), path).toBe(404);
 });
 
 test('11e. La autoevaluación pide todas las respuestas, califica por área y lleva el resultado al formulario', async ({ page }) => {

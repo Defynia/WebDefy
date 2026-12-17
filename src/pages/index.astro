@@ -1,24 +1,35 @@
 ---
-// Inicio, al estilo de una empresa que primero se presenta: el logo → qué hacemos → quiénes somos → qué necesita usted
-// (una solución por necesidad, cada una con su página) → casos de éxito → servicios → sectores y fabricantes →
-// antes de cotizar (guías y equipos) → contacto. Lenguaje sencillo; las animaciones viven en la página de cada solución.
+// Inicio: solo lo necesario para conocernos. El logo → qué hacemos → quiénes somos → qué necesita usted (una tarjeta
+// por solución, cada una con su página) → servicios → por qué DEFYNIA → autoevaluación → contacto. Preguntas
+// frecuentes y equipos más pedidos viven en sus páginas (menú Recursos y pie). Casos de éxito: cuando lleguen (V-2).
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
 import Hero from '../components/Hero.jsx';
 import Contact from '../components/Contact.astro';
 import Certs from '../components/Certs.astro';
+import Icon from '../components/Icon.jsx';
 import { Button } from '../ui/button.jsx';
-import { seo, hero, about, assessment, solutions, solutionsIntro as si, chapters, services, products, why, sectors, cases, devices, guides, guidesPage, brandsIntro } from '../content/site.js';
+import { seo, hero, about, assessment, solutions, solutionsIntro as si, chapters, services, products, why, sectors, brandsIntro, certificacionesTexto, contact, visible } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
 const brandsOf = (s) => s.marcas.map((m) => products.find((p) => p.slug === m).brand).join(' y ');
-const needs = [
-  ...solutions.map((s) => ({ frase: s.frase, con: `${s.nombre} · ${brandsOf(s)}`, href: url(s.slug + '/') })),
-  { frase: si.servicio.frase, con: si.servicio.con, href: `${url('servicios/')}#servicio-administrados` },
-];
+// Datos de la empresa para buscadores (schema.org). Sin domicilio: solo ciudades (respuestas, E-4).
+const ld = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Organization', name: 'DEFYNIA', legalName: contact.razonSocial,
+  ...(Astro.site && { url: new URL(url(), Astro.site).href, logo: new URL(url('assets/favicon.svg'), Astro.site).href }),
+  description: seo.home.description, email: contact.email, areaServed: 'MX',
+  address: contact.oficinas.map((o) => ({ '@type': 'PostalAddress', addressLocality: o.ciudad.split(',')[0], addressCountry: 'MX' })),
+  contactPoint: [
+    ...contact.oficinas.map((o) => ({ '@type': 'ContactPoint', contactType: 'sales', telephone: o.telefono.valor, areaServed: 'MX', availableLanguage: 'es', hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '17:00' } })),
+    { '@type': 'ContactPoint', contactType: 'emergency', telephone: contact.emergencias.valor, areaServed: 'MX', availableLanguage: 'es', hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '00:00', closes: '23:59' } },
+  ],
+  sameAs: contact.redes.filter(visible).map((r) => r.url),
+});
+const service = (id) => services.items.find((s) => s.id === id);
 ---
 <Base title={seo.home.title} description={seo.home.description} intro>
+  <script type="application/ld+json" set:html={ld} />
 
   {/* Entrada en teléfono (hero.css); en pantalla ancha la entrada es el logo 3D del hero. */}
   <div class="intro-logo" aria-hidden="true"><div><div><Logo /></div></div></div>
@@ -45,7 +56,88 @@ const needs = [
     </div>
   </section>
 
-  {/* El gancho: una autoevaluación que le dice algo de su propia empresa, sin pedir correo. */}
+  {/* El visitante llega con un problema, no buscando una marca: cada tarjeta lleva a la página de la solución. */}
+  <section class="wrap pb-section" id="soluciones" aria-labelledby="needs-title">
+    <h2 class="type-title" id="needs-title">{si.title}</h2>
+    <p class="mt-4 max-w-xl type-lead text-muted-foreground">{si.lead}</p>
+    <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
+      {solutions.map((s) => (
+        <li>
+          <a class="group flex h-full flex-col gap-8 rounded-3xl bg-card p-7 transition-colors hover:bg-accent lg:min-h-80 lg:p-8" href={url(s.slug + '/')}>
+            <span class="grid size-12 place-items-center rounded-2xl bg-background text-signal"><Icon name={s.icon} className="size-6" /></span>
+            <span class="grid gap-2">
+              <span class="type-caption font-medium text-signal">{s.nombre}</span>
+              <span class="type-heading text-balance">{s.frase}</span>
+            </span>
+            <span class="mt-auto flex items-center justify-between gap-3 type-caption text-muted-foreground">
+              <span translate="no">{brandsOf(s)}</span>
+              <ArrowRight className="size-5 shrink-0 text-signal motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {/* El servicio que más piden, en cuatro tarjetas; el resto a un clic. */}
+  <section class="bg-card" id="servicios" aria-labelledby="services-title">
+    <div class="wrap py-section">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <header class="max-w-2xl">
+          <p class="type-caption font-medium text-signal">{services.title}</p>
+          <h2 class="mt-2 type-title text-balance" id="services-title">{services.home.title}</h2>
+          <p class="mt-4 type-lead text-muted-foreground">{services.home.text}</p>
+        </header>
+        <Button href={url('servicios/')}>{services.home.more}</Button>
+      </div>
+      <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
+        {services.home.items.map(([id, nombre]) => (
+          <li>
+            <a class="group flex h-full items-center gap-4 rounded-3xl bg-background p-6 font-semibold transition-colors hover:text-signal lg:flex-col lg:items-start lg:gap-10 lg:p-8" href={`${url('servicios/')}#servicio-${id}`}>
+              <Icon name={service(id).icon} className="size-6 shrink-0 text-signal" />
+              <span class="type-heading">{nombre}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-6 type-caption text-muted-foreground">{services.home.tambien}</p>
+    </div>
+  </section>
+
+  {/* Por qué DEFYNIA: tres tarjetas (la tercera con las insignias) y una franja con fabricantes y sectores. */}
+  <section class="wrap py-section" id="por-que" aria-labelledby="why-title">
+    <h2 class="type-title" id="why-title">{why.title}</h2>
+    <div class="mt-10 grid gap-3 lg:mt-14 lg:grid-cols-3">
+      {why.items.map(([icon, titulo, texto]) => (
+        <div class="rounded-3xl bg-card p-7 lg:p-9">
+          <Icon name={icon} className="size-6 text-signal" />
+          <h3 class="mt-8 type-heading">{titulo}</h3>
+          <p class="mt-2 text-muted-foreground">{texto}</p>
+        </div>
+      ))}
+      <div class="rounded-3xl bg-card p-7 lg:p-9">
+        <Icon name="shield-check" className="size-6 text-signal" />
+        <h3 class="mt-8 type-heading">{why.certificados}</h3>
+        <p class="mt-2 text-muted-foreground">{certificacionesTexto}</p>
+        <div class="mt-6"><Certs compact /></div>
+      </div>
+    </div>
+    <div class="mt-3 grid gap-8 rounded-3xl border border-border p-7 lg:grid-cols-2 lg:gap-0 lg:p-9">
+      <div class="lg:pr-9">
+        <h3 class="font-semibold">{sectors.marcas}</h3>
+        <ul class="mt-4 flex flex-wrap gap-2" translate="no">
+          {products.map((p) => <li><Button variant="outline" size="sm" href={url(p.slug + '/')}>{p.brand}</Button></li>)}
+        </ul>
+        <p class="mt-3 type-caption text-muted-foreground">{brandsIntro.also}</p>
+      </div>
+      <div class="lg:border-l lg:border-border lg:pl-9">
+        <h3 class="font-semibold">{sectors.title}</h3>
+        <ul class="mt-4 flex flex-wrap gap-2">{sectors.items.map((x) => <li class="rounded-full border border-input px-3.5 py-1.5 type-caption">{x}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  {/* Al final, antes del formulario: una autoevaluación que le dice algo de su propia empresa, sin pedir correo. */}
   <section class="wrap pb-section" aria-labelledby="eval-title">
     <a class="group flex flex-col gap-6 rounded-3xl bg-foreground p-7 text-background transition-opacity hover:opacity-95 sm:p-10 lg:flex-row lg:items-center lg:justify-between lg:p-14" href={url('evaluacion/')} data-evento="evaluacion_inicio_home">
       <span class="grid gap-3">
@@ -55,120 +147,6 @@ const needs = [
       </span>
       <span class="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full bg-background px-6 font-medium text-foreground lg:self-center">{assessment.start}<ArrowRight className="size-5 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" /></span>
     </a>
-  </section>
-
-  {/* El visitante llega con un problema, no buscando una marca: cada frase lleva a la página de la solución. */}
-  <section class="wrap pb-section" id="soluciones" aria-labelledby="needs-title">
-    <h2 class="type-title" id="needs-title">{si.title}</h2>
-    <p class="mt-4 max-w-xl type-lead text-muted-foreground">{si.lead}</p>
-    <ul class="mt-6 border-b border-border lg:mt-12">
-      {needs.map((n) => (
-        <li class="border-t border-border">
-          <a class="group flex items-center gap-4 rounded-sm py-3 transition-colors hover:text-signal lg:py-6" href={n.href}>
-            <span class="grid flex-1 gap-1 lg:grid-cols-[3fr_2fr] lg:items-center lg:gap-8">
-              <span class="type-heading text-balance">{n.frase}</span>
-              <span class="text-muted-foreground max-lg:type-caption">{n.con}</span>
-            </span>
-            <ArrowRight className="size-5 shrink-0 text-signal motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  {/* Casos de éxito: relleno del mockup hasta tener casos autorizados (cliente o sector, problema, resultado). */}
-  <section class="wrap pb-section" id="casos" aria-labelledby="cases-title">
-    <h2 class="type-title" id="cases-title">{cases.title}</h2>
-    <p class="mt-4 max-w-xl type-lead text-muted-foreground">{cases.lead}</p>
-    <ul class="mt-10 grid gap-3 md:grid-cols-2 lg:mt-14">
-      {cases.items.map((c) => (
-        <li class="flex flex-col gap-4 rounded-3xl border border-dashed border-input p-7 lg:p-9">
-          <p class="type-caption font-medium text-signal">{c.sector}</p>
-          <h3 class="type-heading">{c.titulo}</h3>
-          <p class="text-muted-foreground">{c.texto}</p>
-          <p class="mt-auto type-title">{c.cifra}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  {/* El servicio que más piden, con el resto a un clic. */}
-  <section class="bg-card" id="servicios" aria-labelledby="services-title">
-    <div class="wrap grid gap-x-16 gap-y-10 py-section lg:grid-cols-[5fr_7fr]">
-      <header>
-        <p class="type-caption font-medium text-signal">{services.title}</p>
-        <h2 class="mt-2 type-title" id="services-title">{services.home.title}</h2>
-        <p class="mt-4 max-w-md type-lead text-muted-foreground">{services.home.text}</p>
-        <Button className="mt-8" href={url('servicios/')}>{services.home.more}</Button>
-      </header>
-      <ul class="grid content-start border-b border-border sm:grid-cols-2 sm:gap-x-8">
-        {services.items.map((s) => (
-          <li class="border-t border-border">
-            <a class="group flex min-h-14 items-center justify-between gap-4 rounded-sm py-3 font-medium transition-colors hover:text-signal" href={`${url('servicios/')}#servicio-${s.id}`}>
-              {s.title}<ChevronRight className="size-4 shrink-0 text-subtle group-hover:text-signal" />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  {/* Respaldo: con quién trabajamos y quién nos respalda. */}
-  <section class="wrap py-section" id="por-que" aria-labelledby="why-title">
-    <header class="max-w-3xl">
-      <h2 class="type-title" id="why-title">{why.title}</h2>
-      <p class="mt-4 type-lead text-muted-foreground">{why.nota}</p>
-    </header>
-    <div class="mt-10 grid gap-3 lg:mt-14 lg:grid-cols-2">
-      <div class="rounded-3xl bg-card p-7 lg:p-9">
-        <h3 class="type-heading">{sectors.title}</h3>
-        <ul class="mt-5 flex flex-wrap gap-2">{sectors.items.map((x) => <li class="rounded-full border border-input px-3.5 py-1.5 type-caption">{x}</li>)}</ul>
-      </div>
-      <div class="rounded-3xl bg-card p-7 lg:p-9">
-        <h3 class="type-heading">{sectors.marcas}</h3>
-        <p class="mt-2 text-muted-foreground">{sectors.marcasLead}</p>
-        <ul class="mt-5 flex flex-wrap gap-2" translate="no">
-          {products.map((p) => <li><Button variant="outline" size="sm" href={url(p.slug + '/')}>{p.brand}</Button></li>)}
-        </ul>
-        <p class="mt-4 type-caption text-muted-foreground">{brandsIntro.also}</p>
-      </div>
-    </div>
-    <Certs />
-  </section>
-
-  {/* Antes de cotizar: guías que responden las dudas de siempre y los equipos más pedidos. */}
-  <section class="wrap pb-section" id="recursos" aria-labelledby="resources-title">
-    <h2 class="type-title" id="resources-title">{guidesPage.title}</h2>
-    <p class="mt-4 max-w-xl type-lead text-muted-foreground">{guidesPage.lead}</p>
-    <ul class="mt-10 grid gap-3 md:grid-cols-2 lg:mt-14">
-      {guides.map((g) => (
-        <li>
-          <a class="group flex h-full flex-col gap-3 rounded-3xl bg-card p-7 transition-colors hover:bg-accent lg:p-9" href={url(g.slug + '/')}>
-            <h3 class="type-heading text-balance">{g.title}</h3>
-            <p class="line-clamp-3 text-muted-foreground">{g.corta}</p>
-            <span class="mt-auto inline-flex items-center gap-1 pt-2 font-medium text-signal">{guidesPage.leer}<ChevronRight className="size-4" /></span>
-          </a>
-        </li>
-      ))}
-    </ul>
-    <div class="mt-16 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h3 class="type-heading">{devices.title}</h3>
-        <p class="mt-1 text-muted-foreground">{devices.corto}</p>
-      </div>
-      <Button variant="link" className="px-0" href={url('equipos/')}>{devices.title}<ChevronRight /></Button>
-    </div>
-    <ul class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {devices.items.map((d) => (
-        <li>
-          <a class="flex h-full flex-col gap-1 rounded-2xl border border-border p-5 transition-colors hover:border-foreground" href={`${url('equipos/')}#${d.slug}`}>
-            {d.destacado && <span class="mb-1 self-start rounded-full bg-signal px-2.5 py-0.5 text-xs font-semibold text-background">{devices.destacado}</span>}
-            <span class="font-semibold" translate="no">{d.nombre}</span>
-            <span class="type-caption text-muted-foreground">{d.para}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
   </section>
 
   <Contact />

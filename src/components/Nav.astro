@@ -4,7 +4,7 @@
 // y entonces cada rótulo se vuelve un botón que abre su panel flotante.
 // La clase «nav» es un gancho: hero.css esconde la barra durante la entrada del logo.
 import { ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
-import { products, nav, solutions, services, devices, guidesPage, assessment } from '../content/site.js';
+import { products, nav, solutions, services, devices, faq, assessment } from '../content/site.js';
 import { url } from '../scripts/url.js';
 import { Button } from '../ui/button.jsx';
 import Logo from './Logo.astro';
@@ -28,7 +28,7 @@ const panels = [
     id: 'recursos', label: nav.recursos, width: 'wide:w-80',
     items: [
       { href: url('evaluacion/'), title: assessment.title, sub: assessment.corto, here: current === 'evaluacion' },
-      { href: url('guias/'), title: guidesPage.title, sub: guidesPage.corto, here: current === 'guias' },
+      { href: url('preguntas-frecuentes/'), title: faq.title, sub: faq.corto, here: current === 'preguntas-frecuentes' },
       { href: url('equipos/'), title: devices.title, sub: devices.corto, here: current === 'equipos' },
     ],
   },

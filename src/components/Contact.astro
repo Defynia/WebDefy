@@ -1,13 +1,12 @@
 ---
-// Contacto: título, formulario y qué pasa después (cómo trabajamos, canales). En teléfono van en ese orden;
-// en pantalla ancha el formulario queda a la derecha, en su tarjeta.
+// Contacto: título, formulario y canales directos (correo, teléfonos, horario, emergencias). Sin pasos ni redes:
+// ya están en /nosotros y en el pie. En pantalla ancha el formulario queda a la derecha, en su tarjeta.
 import ContactForm from './ContactForm.jsx';
-import { contact, contactSection as t, form, services, products, solutions, steps, visible } from '../content/site.js';
+import { contact, contactSection as t, form, services, products, solutions, visible } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
 const digits = (v) => v.replace(/\D/g, '');
 const phones = contact.oficinas.filter((o) => visible(o.telefono));
-const redes = contact.redes.filter(visible);
 const subject = encodeURIComponent(t.emailSubject);
 // Opciones de «Solución o servicio de interés». El id es el que usan ?interes= y data-interes.
 const interests = [
@@ -28,21 +27,8 @@ const link = 'rounded-sm underline decoration-input underline-offset-4 transitio
       <ContactForm client:load form={form} interests={interests} turnstileSitekey={contact.turnstileSitekey} privacyHref={url('aviso-de-privacidad/')} />
     </div>
     <div class="grid max-w-md content-start gap-9">
-      <div>
-        <h3 class="font-semibold" id="steps-title">{steps.title}</h3>
-        {/* Es una secuencia real, por eso va numerada. */}
-        <ol class="mt-4 grid gap-3" role="list" aria-labelledby="steps-title">
-          {steps.items.map((s, i) => (
-            <li class="flex items-start gap-3 text-muted-foreground">
-              <span class="grid size-7 shrink-0 place-items-center rounded-full bg-card text-[0.8125rem] font-semibold text-foreground" aria-hidden="true">{i + 1}</span>
-              <span class="pt-0.5">{s}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
       <dl class="grid gap-5">
         <div><dt class="type-caption text-subtle">{t.email}</dt><dd class="font-medium"><a class={link} href={`mailto:${contact.email}?subject=${subject}`} data-evento="clic_correo">{contact.email}</a></dd></div>
-        <div><dt class="type-caption text-subtle">{t.offices}</dt><dd class="font-medium">{contact.oficinas.map((o) => o.ciudad).join(' y ')}</dd></div>
         {phones.map((o) => (
           <div><dt class="type-caption text-subtle">{t.phone}: {o.ciudad}</dt><dd class="font-medium"><a class={link} href={`tel:+${digits(o.telefono.valor)}`} data-evento="clic_telefono">{o.telefono.valor}</a></dd></div>
         ))}
@@ -50,14 +36,11 @@ const link = 'rounded-sm underline decoration-input underline-offset-4 transitio
           <div><dt class="type-caption text-subtle">{t.whatsapp}</dt><dd class="font-medium"><a class={link} href={`https://wa.me/${digits(contact.whatsapp.valor)}`} target="_blank" rel="noopener" data-evento="clic_whatsapp">{contact.whatsapp.valor}</a></dd></div>
         )}
         {visible(contact.horario) && <div><dt class="type-caption text-subtle">{t.hours}</dt><dd class="font-medium">{contact.horario.valor}</dd></div>}
-        {redes.length > 0 && (
-          <div><dt class="type-caption text-subtle">{t.social}</dt><dd class="flex flex-wrap gap-x-5 font-medium">{redes.map((r) => <a class={link} href={r.url} target="_blank" rel="noopener">{r.nombre}</a>)}</dd></div>
-        )}
       </dl>
       {visible(contact.emergencias) && (
         <div class="rounded-2xl border border-input p-5">
           <h3 class="font-semibold">{contact.emergencias.titulo}</h3>
-          <p class="mt-1 text-muted-foreground">{contact.emergencias.texto} <a class:list={[link, 'font-medium text-foreground']} href={`tel:+${digits(contact.emergencias.valor)}`} data-evento="clic_telefono">{contact.emergencias.valor}</a></p>
+          <p class="mt-1 text-muted-foreground">{contact.emergencias.texto} <a class:list={[link, 'font-medium whitespace-nowrap text-foreground']} href={`tel:+${digits(contact.emergencias.valor)}`} data-evento="clic_telefono">{contact.emergencias.valor}</a></p>
         </div>
       )}
     </div>

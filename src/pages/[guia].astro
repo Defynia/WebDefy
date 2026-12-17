@@ -3,11 +3,12 @@
 // detalle en secciones con listas y tablas, preguntas frecuentes, autor y fecha. Datos estructurados Article y FAQPage.
 import Base from '../layouts/Base.astro';
 import { Button } from '../ui/button.jsx';
-import { guides, guidesPage as t } from '../content/site.js';
+import { guides, guidesPage as t, visible } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
 export function getStaticPaths() {
-  return guides.map((g) => ({ params: { guia: g.slug }, props: { g } }));
+  // Guías ocultas (guidesPage.pendiente): no se genera ninguna página.
+  return (visible(t) ? guides : []).map((g) => ({ params: { guia: g.slug }, props: { g } }));
 }
 const { g } = Astro.props;
 const fecha = new Date(`${g.fecha}T12:00:00`).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });

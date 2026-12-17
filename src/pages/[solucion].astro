@@ -7,7 +7,7 @@ import Base from '../layouts/Base.astro';
 import ProductStory from '../components/ProductStory.jsx';
 import Contact from '../components/Contact.astro';
 import { Button } from '../ui/button.jsx';
-import { solutions, solutionsIntro as t, products, chapters, devices, guides, guidesPage, brandsIntro } from '../content/site.js';
+import { solutions, solutionsIntro as t, products, chapters, devices, guides, guidesPage, brandsIntro, visible } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
 export function getStaticPaths() {
@@ -16,17 +16,17 @@ export function getStaticPaths() {
 const { s } = Astro.props;
 const marcas = s.marcas.map((m) => products.find((p) => p.slug === m));
 const verbo = chapters.verbos.find((v) => v.solucion === s.slug)?.verbo;
-const guia = s.guia && guides.find((g) => g.slug === s.guia);
+const guia = visible(guidesPage) && s.guia && guides.find((g) => g.slug === s.guia);
 const split = 'grid gap-x-16 gap-y-8 lg:grid-cols-[5fr_7fr]';
 const stick = 'lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)] lg:self-start';
 ---
-<Base title={`${s.nombre}: DEFYNIA`} description={s.que} current={s.slug}>
+<Base title={`${s.nombre} para empresas: DEFYNIA`} description={s.que} current={s.slug}>
 
   <section class="wrap pt-[calc(var(--spacing-nav)+clamp(3rem,9vw,7rem))] pb-section" aria-labelledby="solution-title">
     {verbo && <p class="type-caption font-medium text-signal">{verbo}</p>}
     <h1 class="mt-2 type-display" id="solution-title">{s.nombre}</h1>
     <p class="mt-5 max-w-3xl text-[clamp(1.25rem,2.4vw,1.75rem)] leading-snug font-medium tracking-[-.02em] text-muted-foreground">{s.que}</p>
-    <p class="mt-8"><Button size="lg" href="#contacto" data-tipo="asesoria" data-interes={s.slug}>{t.cta}</Button></p>
+    <p class="mt-8"><Button size="lg" href="#contacto" data-tipo="diagnostico" data-interes={s.slug}>{t.cta}</Button></p>
   </section>
 
   <section class="wrap pb-section" aria-labelledby="symptoms-title">
@@ -67,7 +67,7 @@ const stick = 'lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)] lg:self-start';
 
   {(s.equipos || guia) && (
     <section class="wrap py-section" aria-labelledby="extra-title">
-      <h2 class="sr-only" id="extra-title">{guidesPage.title}</h2>
+      <h2 class="sr-only" id="extra-title">{devices.title}</h2>
       <div class="grid gap-3 lg:grid-cols-2">
         {s.equipos && (
           <a class="flex flex-col gap-2 rounded-3xl bg-card p-7 transition-colors hover:bg-accent lg:p-9" href={url('equipos/')}>

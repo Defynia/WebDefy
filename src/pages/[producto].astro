@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
 import ProductStory from '../components/ProductStory.jsx';
 import Certs from '../components/Certs.astro';
 import { Button } from '../ui/button.jsx';
-import { products, brandPage as t } from '../content/site.js';
+import { products, brandPage as t, brandsIntro } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
 export function getStaticPaths() {
@@ -14,7 +14,7 @@ export function getStaticPaths() {
 }
 const { product: p } = Astro.props;
 const others = products.filter((o) => o !== p);
-const ask = `${url()}?tipo=asesoria&interes=${p.slug}#contacto`;
+const ask = `${url()}?tipo=cotizacion&interes=${p.slug}#contacto`;
 const links = [{ href: ask, label: t.cta(p.brand) }];
 // Sección en dos columnas: el título a la izquierda (se queda fijo mientras pasa el contenido) y el contenido a la derecha.
 const split = 'grid gap-x-16 gap-y-8 lg:grid-cols-[5fr_7fr]';
@@ -49,6 +49,7 @@ const row = 'grid gap-x-10 gap-y-1 border-t border-border py-5 sm:grid-cols-[2fr
         <dl class="border-b border-border">
           {p.productos.map(([name, line]) => <div class={row}><dt class="font-semibold" translate="no">{name}</dt><dd class="text-muted-foreground">{line}</dd></div>)}
         </dl>
+        <p class="mt-6 max-w-2xl text-muted-foreground">{brandsIntro.otros}</p>
         {p.note && <p class="mt-6 max-w-2xl rounded-2xl bg-card px-5 py-4 font-medium">{p.note}</p>}
         {p.rule && (
           <div class="mt-12 rounded-3xl bg-card p-7 lg:p-9">

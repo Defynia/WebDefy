@@ -8,7 +8,7 @@ import Icon from '../components/Icon.jsx';
 import { Button } from '../ui/button.jsx';
 import { services, visible } from '../content/site.js';
 ---
-<Base title={`${services.title}: DEFYNIA`} description={`${services.lead} Mesa de servicio 8x5 y 24x7, servicios administrados, diagnóstico, auditoría, consultoría e implementación.`} current="servicios">
+<Base title={`${services.title}: DEFYNIA`} description={services.description} current="servicios">
   <section class="wrap pt-[calc(var(--spacing-nav)+clamp(3rem,9vw,7rem))] pb-section" id="servicios" aria-labelledby="services-title">
     <div class="grid gap-x-16 gap-y-10 lg:grid-cols-[5fr_7fr]">
       <header class="lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)] lg:self-start">
@@ -26,15 +26,10 @@ import { services, visible } from '../content/site.js';
             <div class="overflow-clip"><div class="grid justify-items-start gap-3 pb-6 pl-15 text-muted-foreground">
               <p class="type-caption text-subtle">{services.grupos[s.grupo]}</p>
               <p class="max-w-xl">{s.text}</p>
-              {s.niveles?.some(visible) && (
-                <dl class="grid w-full gap-4 sm:grid-cols-2">
-                  {s.niveles.filter(visible).map((n) => <div><dt class="font-semibold text-foreground">{n.nombre}</dt><dd>{n.incluye}</dd></div>)}
-                </dl>
-              )}
               {visible(s.condiciones) && <p class="max-w-xl">{s.condiciones.valor}</p>}
               {s.note && <p class="max-w-xl rounded-xl bg-card px-4 py-3 type-caption">{s.note}</p>}
-              <Button variant="link" className="text-[1.0625rem]" href="#contacto" data-interes={s.id} data-tipo={s.id === 'diagnostico' ? 'diagnostico' : undefined}>
-                {services.cta}<span class="sr-only">: {s.title}</span><ChevronRight />
+              <Button variant="link" className="text-[1.0625rem]" href="#contacto" data-interes={s.id} data-tipo={s.id === 'diagnostico' ? 'diagnostico' : 'cotizacion'}>
+                {s.id === 'diagnostico' ? services.ctaDiagnostico : services.cta}<span class="sr-only">: {s.title}</span><ChevronRight />
               </Button>
             </div></div>
           </details>

@@ -1,0 +1,38 @@
+# Sitio compilado para Hostinger: con cada push a main se compila para https://defynia.com y el resultado
+# queda en la rama `hostinger` (solo los archivos listos para public_html). Hostinger la descarga con su
+# despliegue por Git (hPanel → Avanzado → GIT). Pasos en docs/HOSTINGER.md.
+name: Compilar para Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hostinger
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          SITE_URL: https://defynia.com
+          PUBLIC_CLARITY_ID: ${{ vars.PUBLIC_CLARITY_ID }}
+      - name: Publicar dist en la rama hostinger
+        working-directory: dist
+        run: |
+          git init -q -b hostinger
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Sitio compilado de ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" hostinger
