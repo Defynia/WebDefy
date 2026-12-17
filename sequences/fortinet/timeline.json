@@ -1,0 +1,32 @@
+{
+  "frames": 200,
+  "steps": [
+    [
+      12,
+      48
+    ],
+    [
+      60,
+      96
+    ],
+    [
+      103,
+      135
+    ],
+    [
+      147,
+      187
+    ]
+  ],
+  "still": 88,
+  "formats": [
+    "avif",
+    "webp"
+  ],
+  "variants": [
+    "d-dark",
+    "d-light",
+    "m-dark",
+    "m-light"
+  ]
+}
