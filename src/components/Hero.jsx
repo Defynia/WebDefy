@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { reducedMotion, useMedia } from '../scripts/media.js';
 import { url } from '../scripts/url.js';
-import Button from './Button.jsx';
+import { Button } from '../ui/button.jsx';
 
 // GPU por software (máquinas virtuales, escritorio remoto) o sin WebGL: se queda la imagen fija del escudo.
 const softGPU = () => {
@@ -18,42 +19,117 @@ const softGPU = () => {
   }
 };
 
-// El mensaje se ve completo desde el primer cuadro. A un lado, el logo (escudo y «defynia») se arma solo al cargar;
-// sin WebGL o con movimiento reducido se queda el logo fijo.
-export default function Hero({ hero }) {
+// El titular, palabra por palabra (cada una sube desde abajo). Las que nombran una solución enlazan a su página.
+const words = (title, verbs) => title.split(' ').map((raw) => {
+  const [, word, tail] = raw.match(/^(.*?)([.,;:]*)$/);
+  const verb = verbs.find((v) => v.dice.toLowerCase() === word.toLowerCase());
+  return { word, tail, href: verb?.href };
+});
+
+// Inicio: el titular a la izquierda y el escudo 3D, solo, como único objeto de la pantalla.
+// Pestaña nueva o recarga: sale solo el logo (escudo y «defynia») armándose en 3D; después las letras se deshacen, el escudo
+// se posa en su hueco y aparecen el menú y el mensaje. La fase vive en <html data-phase> (la pone Base.astro antes de
+// pintar): «intro» → «enter» → sin atributo; hero.css mueve con ella las piezas marcadas hero-word y hero-late.
+// Cualquier gesto (scroll, tecla, clic) salta la entrada.
+// En teléfono la fase es «flat»: la entrada es el logo plano, solo con CSS (hero.css), y el 3D se carga al terminar.
+// Sin WebGL o con movimiento reducido no hay entrada: mensaje completo y el escudo como imagen fija.
+export default function Hero({ hero, verbs, brands }) {
   const ref = useRef(null);
-  const mobile = useMedia('(max-width: 833px)');
+  const stage = useRef(null);
+  const slot = useRef(null);
   const pointer = useMedia('(hover: hover) and (pointer: fine)');
 
   useEffect(() => {
-    if (reducedMotion() || softGPU()) return;
-    let off = null;
+    const el = ref.current;
+    const root = document.documentElement;
+    const skipOn = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    let shield = null;
     let dead = false;
-    import('../scripts/shield.js').then(({ mountShield }) => {
-      if (!dead) off = mountShield(ref.current.querySelector('.hero__stage'), { mobile, pointer });
+    let hold = 0;
+    const release = () => {
+      clearTimeout(hold);
+      skipOn.forEach((n) => removeEventListener(n, release));
+      if (root.dataset.phase === 'intro') {
+        root.dataset.phase = 'enter';
+        setTimeout(() => { if (root.dataset.phase === 'enter') delete root.dataset.phase; }, 2600);
+      }
+      shield?.dock();
+    };
+    if (reducedMotion() || softGPU()) { el.dataset.three = 'off'; release(); return; }
+
+    skipOn.forEach((n) => addEventListener(n, release, { passive: true }));
+    hold = setTimeout(release, 1600); // si el 3D tarda en cargar, el mensaje no espera
+    const load = () => import('../scripts/shield.js').then(({ mountShield, ASSEMBLE_MS }) => {
+      if (dead) return;
+      shield = mountShield(stage.current, {
+        slot: slot.current,
+        pointer,
+        intro: root.dataset.phase === 'intro',
+        onReady: () => {
+          el.dataset.three = 'ready';
+          if (root.dataset.phase === 'intro') { clearTimeout(hold); hold = setTimeout(release, ASSEMBLE_MS + 300); }
+        },
+        onFail: () => { el.dataset.three = 'off'; release(); },
+      });
     });
-    return () => { dead = true; off?.(); };
-  }, [mobile, pointer]);
+    const wait = setTimeout(load, root.dataset.phase === 'flat' ? 2200 : 0);
+    return () => {
+      dead = true;
+      clearTimeout(wait);
+      clearTimeout(hold);
+      skipOn.forEach((n) => removeEventListener(n, release));
+      shield?.dispose();
+      delete el.dataset.three;
+    };
+  }, [pointer]);
+
+  // Los verbos van en grande, uno por línea (la «y» se queda con el verbo que le sigue); lo que viene después del
+  // último verbo («la tecnología de su empresa.») va debajo, más chico.
+  const all = words(hero.title, verbs);
+  const cut = all.findLastIndex((p) => p.href) + 1;
+  const word = ({ word: text, tail, href }, i) => (
+    <Fragment key={i}>
+      {i > 0 && ' '}
+      {/* Caja recortada para que la palabra suba desde abajo; el relleno evita cortar acentos y colas. */}
+      <span className="-my-[.16em] inline-block overflow-clip py-[.16em] align-top">
+        <span className="hero-word inline-block" style={{ '--i': i }}>
+          {href ? <a className="transition-colors hover:text-signal" href={href}>{text}</a> : text}{tail}
+        </span>
+      </span>
+    </Fragment>
+  );
+  const lines = [[]];
+  all.slice(0, cut).forEach((p, i) => {
+    lines.at(-1).push(word(p, i));
+    if (p.href && i < cut - 1) lines.push([]);
+  });
 
   return (
-    <section className="hero" id="top" aria-labelledby="hero-title" ref={ref}>
-      <div className="hero__pin">
-        <div className="hero__stage" aria-hidden="true">
-          <div className="hero__fallback">
-            <img className="hero__shield-fallback" fetchPriority="high" src={url('assets/logo-shield.svg')} alt="" width="390" height="386" />
-            <span className="hero__word" translate="no">defynia</span>
-          </div>
-        </div>
-        <div className="hero__copy">
-          <p className="hero__eyebrow">{hero.eyebrow}</p>
-          <h1 className="hero__title" id="hero-title">{hero.title}</h1>
-          <p className="hero__sub">{hero.sub}</p>
-          <p className="hero__support">{hero.support}</p>
-          <p className="hero__ctas">
+    <section className="hero relative grid min-h-svh grid-rows-[minmax(0,1fr)_auto] overflow-clip pt-nav" id="top" aria-labelledby="hero-title" ref={ref}>
+      {/* El lienzo 3D cubre todo el hero: el logo se arma al centro y el escudo viaja a su hueco. */}
+      <div className="pointer-events-none absolute inset-0 z-1 [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:size-full" aria-hidden="true" ref={stage} />
+      <div className="wrap relative grid content-center items-center gap-x-16 min-[56.01rem]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="relative z-2 grid justify-items-start gap-5 pb-8 pt-2 min-[56.01rem]:gap-7 min-[56.01rem]:py-8">
+          <h1 className="type-display" id="hero-title">
+            {lines.map((line, k) => <span className="block" key={k}>{line}</span>)}
+            <span className="mt-[.5em] block text-[.42em] leading-[1.15] tracking-[-.02em]">{all.slice(cut).map((p, i) => word(p, cut + i))}</span>
+          </h1>
+          <p className="hero-late max-w-[34rem] type-lead text-muted-foreground">{hero.sub}</p>
+          <p className="hero-late flex flex-wrap items-center gap-x-6 gap-y-1 [--late:1]">
             <Button size="lg" href="#contacto" data-tipo="diagnostico" data-interes="diagnostico">{hero.primary}</Button>
-            <a className="link-more" href="#necesidades">{hero.secondary}</a>
+            <Button variant="link" size="lg" href="#soluciones">{hero.secondary}<ChevronRight /></Button>
           </p>
         </div>
+        <div className="relative order-first h-[clamp(9rem,27svh,15rem)] min-[56.01rem]:order-none min-[56.01rem]:h-[min(60svh,38rem)]" aria-hidden="true" ref={slot}>
+          <img className="hero-fallback absolute inset-0 m-auto h-[62%] w-auto" src={url('assets/logo-shield.svg')} alt="" width="390" height="386" />
+        </div>
+      </div>
+      <div className="hero-late wrap relative z-2 [--late:2]">
+        <ul className="flex flex-wrap gap-x-7 border-t py-3 type-caption text-subtle" aria-label={hero.brands} translate="no">
+          {brands.map(({ href, label }) => (
+            <li key={href}><a className="inline-flex min-h-9 items-center transition-colors hover:text-foreground" href={href} data-vt="">{label}</a></li>
+          ))}
+        </ul>
       </div>
     </section>
   );

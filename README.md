@@ -1,15 +1,18 @@
 # defynia: sitio web
 
-Astro + Vite + React. El inicio usa lenguaje sencillo; cada producto tiene su página técnica.
+Astro + Vite + React, con Tailwind 4 y componentes de shadcn. El inicio usa lenguaje sencillo; cada producto tiene su página técnica.
+El estado del rediseño y cómo se escribe el diseño (tokens, utilidades, componentes) están en `docs/seguimiento/REDISENO-V2.md`.
 
 ```
 src/
   content/site.js      ← TODO el texto del sitio (inicio, fichas técnicas, contacto)
   pages/               ← una ruta por archivo: index, [producto] (/fortinet, /sentinelone, /aruba, /nutanix, /veeam), aviso-de-privacidad, sitemap.xml, robots.txt
-  layouts/Base.astro   ← <head>, tema, navegación y pie
-  components/          ← Hero (escudo 3D), ProductStory (renders con scroll), Layers, ContactForm, Nav, Footer, Contact
-  scripts/             ← lógica de animación (anime.js, three.js, secuencias de cuadros)
-  styles/global.css    ← diseño
+  layouts/Base.astro   ← <head>, tema claro u oscuro, navegación y pie
+  components/          ← Hero (escudo 3D), ProductStory (capítulos con render o escena), Scenes, Layers, ContactForm, Nav, Footer, Contact
+  ui/                  ← componentes de shadcn (botón, tarjeta, campos…); se agregan con `npx shadcn@latest add <nombre>`
+  lib/utils.js         ← cn(), para unir clases
+  scripts/             ← lógica de animación (anime.js, three.js, secuencias de cuadros), menú y tema
+  styles/global.css    ← tema de Tailwind (colores, tipografía, medidas) y base; el diseño de cada pieza va en su marcado
 public/
   sequences/           ← renders de Blender (fortinet, aruba, nutanix), 4 variantes cada uno
   assets/              ← logo, wordmark, favicon, og.jpg
@@ -23,7 +26,7 @@ public/
 - `npm run preview`: sirve `dist/`
 - `npm test`: pruebas de Playwright (`tests/`) en escritorio y celular; compila y levanta su propio servidor
 
-`?motion=1` fuerza las animaciones aunque el sistema pida movimiento reducido.
+`?motion=1` fuerza las animaciones aunque el sistema pida movimiento reducido. `?lite=1` fuerza el escudo 3D aunque la GPU sea por software.
 
 ## Vista previa
 

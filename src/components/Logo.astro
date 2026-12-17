@@ -1,0 +1,18 @@
+---
+// Logotipo en SVG: escudo y «defynia». Se arma al compilar con los mismos trazos que usa el escudo 3D (public/assets),
+// así no hace falta cargar la tipografía del logotipo. Las letras toman el color del texto; escudo y punto, el morado.
+import fs from 'node:fs';
+
+const body = (file) => fs.readFileSync(`public/assets/${file}`, 'utf8')
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, '');
+const shield = body('logo-shield.svg').replace(/ id="\w+"/g, '');
+// La «i» trae dos trazos: el primero es el punto.
+const word = body('wordmark.svg')
+  .replace(/<path id="i" d="(M[^M"]+)(M[^"]+)"\s*\/>/, '<path class="logo__dot" d="$1"/><path d="$2"/>')
+  .replace(/ id="\w+"/g, '');
+---
+<svg class="logo" viewBox="0 0 455.92 100" role="img" aria-label="defynia">
+  <svg class="logo__mark" width="101.04" height="100" viewBox="0 0 390 386" set:html={shield} />
+  <svg x="136.04" width="319.88" height="100" viewBox="1.6 -150.8 624.4 195.2" set:html={word} />
+</svg>

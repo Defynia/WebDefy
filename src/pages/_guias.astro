@@ -1,0 +1,24 @@
+---
+// Índice de guías.
+import { ChevronRight } from 'lucide-react';
+import Base from '../layouts/Base.astro';
+import { guides, guidesPage as t } from '../content/site.js';
+import { url } from '../scripts/url.js';
+---
+<Base title={`${t.title}: DEFYNIA`} description={t.description} current="guias">
+  <section class="wrap pt-[calc(var(--spacing-nav)+clamp(3rem,9vw,7rem))] pb-section" aria-labelledby="guides-title">
+    <h1 class="type-display" id="guides-title">{t.title}</h1>
+    <p class="mt-5 max-w-3xl type-lead text-muted-foreground">{t.lead}</p>
+    <ul class="mt-12 grid gap-3 md:grid-cols-2 lg:mt-16">
+      {guides.map((g) => (
+        <li>
+          <a class="flex h-full flex-col gap-3 rounded-3xl bg-card p-7 transition-colors hover:bg-accent lg:p-9" href={url(g.slug + '/')}>
+            <h2 class="type-heading text-balance">{g.title}</h2>
+            <p class="text-muted-foreground">{g.description}</p>
+            <span class="mt-auto inline-flex items-center gap-1 pt-2 font-medium text-signal">{t.leer}<ChevronRight className="size-4" /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

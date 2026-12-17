@@ -13,7 +13,7 @@ Para confirmarlo: llenar el valor y quitar `pendiente: true` (o ponerlo en `fals
 | Qué incluye el nivel + de servicios administrados | `services.items` (id `administrados`) → `niveles[1]` | Equipo DEFYNIA |
 | Condiciones de la atención de emergencias 24/7 | `services.items` (id `emergencias`) → `condiciones` | Sin asignar |
 | Número de emergencias 24/7 (bloque aparte del contacto comercial) | `contact.emergencias` | Sin asignar |
-| «10 años de experiencia» | `why.items[5]` | Raúl |
+| «10 años de experiencia» | `why.items` | Raúl |
 | Teléfono de la oficina de Zapopan | `contact.oficinas[0].telefono` | Sin asignar |
 | Teléfono de la oficina de Ciudad de México | `contact.oficinas[1].telefono` | Sin asignar |
 | WhatsApp empresarial | `contact.whatsapp` | Sin asignar |

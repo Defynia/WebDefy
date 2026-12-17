@@ -1,109 +1,152 @@
 ---
-// Inicio: lenguaje sencillo, para personas no técnicas. Lo técnico vive en cada página de marca ([producto].astro).
+// Inicio: solo lo necesario para conocernos. El logo → qué hacemos → quiénes somos → qué necesita usted (una tarjeta
+// por solución, cada una con su página) → servicios → por qué DEFYNIA → autoevaluación → contacto. Preguntas
+// frecuentes y equipos más pedidos viven en sus páginas (menú Recursos y pie). Casos de éxito: cuando lleguen (V-2).
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
 import Hero from '../components/Hero.jsx';
-import ProductStory from '../components/ProductStory.jsx';
-import RowsStory from '../components/RowsStory.jsx';
 import Contact from '../components/Contact.astro';
 import Certs from '../components/Certs.astro';
-import { seo, hero, about, needs, services, brandsIntro, products, why, visible } from '../content/site.js';
+import Icon from '../components/Icon.jsx';
+import { Button } from '../ui/button.jsx';
+import { seo, hero, about, assessment, solutions, solutionsIntro as si, chapters, services, products, why, sectors, brandsIntro, certificacionesTexto, contact, visible } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
-const brandOf = Object.fromEntries(products.map((p) => [p.slug, p]));
-const needLink = (l) => Array.isArray(l) ? { href: l[0], label: l[1] } : { href: url(l + '/'), label: brandOf[l].brand };
+const brandsOf = (s) => s.marcas.map((m) => products.find((p) => p.slug === m).brand).join(' y ');
+// Datos de la empresa para buscadores (schema.org). Sin domicilio: solo ciudades (respuestas, E-4).
+const ld = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Organization', name: 'DEFYNIA', legalName: contact.razonSocial,
+  ...(Astro.site && { url: new URL(url(), Astro.site).href, logo: new URL(url('assets/favicon.svg'), Astro.site).href }),
+  description: seo.home.description, email: contact.email, areaServed: 'MX',
+  address: contact.oficinas.map((o) => ({ '@type': 'PostalAddress', addressLocality: o.ciudad.split(',')[0], addressCountry: 'MX' })),
+  contactPoint: [
+    ...contact.oficinas.map((o) => ({ '@type': 'ContactPoint', contactType: 'sales', telephone: o.telefono.valor, areaServed: 'MX', availableLanguage: 'es', hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '17:00' } })),
+    { '@type': 'ContactPoint', contactType: 'emergency', telephone: contact.emergencias.valor, areaServed: 'MX', availableLanguage: 'es', hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '00:00', closes: '23:59' } },
+  ],
+  sameAs: contact.redes.filter(visible).map((r) => r.url),
+});
+const service = (id) => services.items.find((s) => s.id === id);
 ---
-<Base title={seo.home.title} description={seo.home.description}>
+<Base title={seo.home.title} description={seo.home.description} intro>
+  <script type="application/ld+json" set:html={ld} />
 
-  <Hero client:load hero={hero} />
+  {/* Entrada en teléfono (hero.css); en pantalla ancha la entrada es el logo 3D del hero. */}
+  <div class="intro-logo" aria-hidden="true"><div><div><Logo /></div></div></div>
+  <Hero client:load hero={hero}
+    verbs={chapters.verbos.map(({ dice, solucion }) => ({ dice, href: url(solucion + '/') }))}
+    brands={products.map((p) => ({ href: url(p.slug + '/'), label: p.brand }))} />
 
-  <section class="section" id="que-hacemos" aria-labelledby="about-title">
-    <div class="wrap">
-      <h2 class="section__title" id="about-title">{about.title}</h2>
-      <p class="section__lead section__lead--wide" data-reveal>{about.text}</p>
-      <h3 class="section__subtitle" data-reveal>{about.stepsTitle}</h3>
-      <svg class="steps__line" viewBox="0 0 1000 8" preserveAspectRatio="none" aria-hidden="true"><path d="M4 4H996" vector-effect="non-scaling-stroke" /></svg>
-      <ol class="steps">
-        {about.steps.map(([title, gets], i) => (
-          <li><span class="steps__n">{i + 1}</span><h4>{title}</h4><p><span class="steps__label">{about.stepsLabel}</span> {gets}</p></li>
+  {/* Quiénes somos: antes de hablar de productos, quién está detrás y con qué experiencia. */}
+  <section class="wrap py-section" id="nosotros" aria-labelledby="about-title">
+    <div class="grid gap-x-16 gap-y-10 lg:grid-cols-[5fr_7fr]">
+      <header>
+        <h2 class="type-title" id="about-title">{about.title}</h2>
+        <p class="mt-4 max-w-md type-lead text-muted-foreground">{about.text}</p>
+        <Button variant="link" className="mt-4 px-0 text-[1.0625rem]" href={url('nosotros/')}>{about.more}<ChevronRight /></Button>
+      </header>
+      <dl class="grid gap-3 sm:grid-cols-2">
+        {about.cifras.map(([cifra, texto]) => (
+          <div class="flex flex-col justify-between gap-4 rounded-3xl bg-card p-7 sm:min-h-44 lg:p-9">
+            <dt class="type-title">{cifra}</dt>
+            <dd class="max-w-xs text-muted-foreground">{texto}</dd>
+          </div>
         ))}
-      </ol>
+      </dl>
     </div>
   </section>
 
-  <section class="section section--alt" id="necesidades" aria-labelledby="needs-title">
-    <div class="wrap">
-      <h2 class="section__title" id="needs-title">{needs.title}</h2>
-      <div class="tiles tiles--3">
-        {needs.items.map((n) => (
-          <article class="tile need">
-            <h3 class="tile__title">«{n.quote}»</h3>
-            <p class="tile__text"><span class="tile__label">{needs.helpLabel}:</span> {n.help}</p>
-            <p class="need__links">{n.links.map(needLink).map(({ href, label }) => <a class="link-more" href={href} translate="no">{label}</a>)}</p>
-          </article>
-        ))}
+  {/* El visitante llega con un problema, no buscando una marca: cada tarjeta lleva a la página de la solución. */}
+  <section class="wrap pb-section" id="soluciones" aria-labelledby="needs-title">
+    <h2 class="type-title" id="needs-title">{si.title}</h2>
+    <p class="mt-4 max-w-xl type-lead text-muted-foreground">{si.lead}</p>
+    <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
+      {solutions.map((s) => (
+        <li>
+          <a class="group flex h-full flex-col gap-8 rounded-3xl bg-card p-7 transition-colors hover:bg-accent lg:min-h-80 lg:p-8" href={url(s.slug + '/')}>
+            <span class="grid size-12 place-items-center rounded-2xl bg-background text-signal"><Icon name={s.icon} className="size-6" /></span>
+            <span class="grid gap-2">
+              <span class="type-caption font-medium text-signal">{s.nombre}</span>
+              <span class="type-heading text-balance">{s.frase}</span>
+            </span>
+            <span class="mt-auto flex items-center justify-between gap-3 type-caption text-muted-foreground">
+              <span translate="no">{brandsOf(s)}</span>
+              <ArrowRight className="size-5 shrink-0 text-signal motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {/* El servicio que más piden, en cuatro tarjetas; el resto a un clic. */}
+  <section class="bg-card" id="servicios" aria-labelledby="services-title">
+    <div class="wrap py-section">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <header class="max-w-2xl">
+          <p class="type-caption font-medium text-signal">{services.title}</p>
+          <h2 class="mt-2 type-title text-balance" id="services-title">{services.home.title}</h2>
+          <p class="mt-4 type-lead text-muted-foreground">{services.home.text}</p>
+        </header>
+        <Button href={url('servicios/')}>{services.home.more}</Button>
       </div>
-      <p class="section__foot" data-reveal>{needs.foot}</p>
-    </div>
-  </section>
-
-  <section class="section" id="servicios" aria-labelledby="services-title">
-    <div class="wrap">
-      <h2 class="section__title" id="services-title">{services.title}</h2>
-      <div class="tiles tiles--3 services">
-        {/* Sin huecos ni cajas vacías: el diagnóstico (con su aclaración) va a todo lo ancho en dos columnas
-            y la última caja ocupa lo que queda de su fila (5 cajas en 3 columnas). */}
-        {services.items.map((s, i, all) => (
-          <article class={s.featured ? 'tile tile--accent tile--full' : s.note ? 'tile tile--full tile--split' : i === all.length - 1 ? 'tile tile--wide' : 'tile'} id={`servicio-${s.id}`}>
-            <h3 class="tile__title">{s.title}</h3>
-            <p class="tile__text">{s.text}</p>
-            {s.niveles?.some(visible) && (
-              <dl class="levels">
-                {s.niveles.filter(visible).map((n) => <div><dt>{n.nombre}</dt><dd>{n.incluye}</dd></div>)}
-              </dl>
-            )}
-            {visible(s.condiciones) && <p class="tile__text">{s.condiciones.valor}</p>}
-            {s.note && <p class="tile__note">{s.note}</p>}
-            <a class="link-more" href="#contacto" data-interes={s.id} data-tipo={s.id === 'diagnostico' ? 'diagnostico' : undefined}>
-              {services.cta}<span class="sr-only">: {s.title}</span>
+      <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
+        {services.home.items.map(([id, nombre]) => (
+          <li>
+            <a class="group flex h-full items-center gap-4 rounded-3xl bg-background p-6 font-semibold transition-colors hover:text-signal lg:flex-col lg:items-start lg:gap-10 lg:p-8" href={`${url('servicios/')}#servicio-${id}`}>
+              <Icon name={service(id).icon} className="size-6 shrink-0 text-signal" />
+              <span class="type-heading">{nombre}</span>
             </a>
-          </article>
+          </li>
         ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section brands" id="marcas" aria-labelledby="brands-title">
-    <div class="wrap">
-      <h2 class="section__title" id="brands-title">{brandsIntro.title}</h2>
-      <p class="section__lead" data-reveal>{brandsIntro.text}</p>
-      <ul class="logos" translate="no" data-reveal>
-        {products.map((p) => <li><a href={`#${p.slug}`}>{p.brand}</a></li>)}
       </ul>
-      <p class="logos__also" data-reveal>{brandsIntro.also}</p>
+      <p class="mt-6 type-caption text-muted-foreground">{services.home.tambien}</p>
     </div>
-    {products.map((p, i) => p.diagrama ? (
-      <RowsStory client:idle product={p} variant="home" level={3} alt={i % 2 === 0}
-        links={[{ href: url(p.slug + '/'), label: brandsIntro.more(p.brand) }]} />
-    ) : (
-      <ProductStory client:idle product={p} variant="home" level={3} alt={i % 2 === 0}
-        links={[{ href: url(p.slug + '/'), label: brandsIntro.more(p.brand) }]} />
-    ))}
   </section>
 
-  <section class="section" id="por-que" aria-labelledby="why-title">
-    <div class="wrap">
-      <h2 class="section__title" id="why-title">{why.title}</h2>
-      <div class="tiles tiles--3">
-        {why.items.filter(visible).map((w) => (
-          <article class="tile">
-            <h3 class="tile__title">{w.title}</h3>
-            {w.text && <p class="tile__text">{w.text}</p>}
-            {visible(w.dato) && <p class="tile__dato">{w.dato.valor}</p>}
-          </article>
-        ))}
+  {/* Por qué DEFYNIA: tres tarjetas (la tercera con las insignias) y una franja con fabricantes y sectores. */}
+  <section class="wrap py-section" id="por-que" aria-labelledby="why-title">
+    <h2 class="type-title" id="why-title">{why.title}</h2>
+    <div class="mt-10 grid gap-3 lg:mt-14 lg:grid-cols-3">
+      {why.items.map(([icon, titulo, texto]) => (
+        <div class="rounded-3xl bg-card p-7 lg:p-9">
+          <Icon name={icon} className="size-6 text-signal" />
+          <h3 class="mt-8 type-heading">{titulo}</h3>
+          <p class="mt-2 text-muted-foreground">{texto}</p>
+        </div>
+      ))}
+      <div class="rounded-3xl bg-card p-7 lg:p-9">
+        <Icon name="shield-check" className="size-6 text-signal" />
+        <h3 class="mt-8 type-heading">{why.certificados}</h3>
+        <p class="mt-2 text-muted-foreground">{certificacionesTexto}</p>
+        <div class="mt-6"><Certs compact /></div>
       </div>
-      <Certs />
     </div>
+    <div class="mt-3 grid gap-8 rounded-3xl border border-border p-7 lg:grid-cols-2 lg:gap-0 lg:p-9">
+      <div class="lg:pr-9">
+        <h3 class="font-semibold">{sectors.marcas}</h3>
+        <ul class="mt-4 flex flex-wrap gap-2" translate="no">
+          {products.map((p) => <li><Button variant="outline" size="sm" href={url(p.slug + '/')}>{p.brand}</Button></li>)}
+        </ul>
+        <p class="mt-3 type-caption text-muted-foreground">{brandsIntro.also}</p>
+      </div>
+      <div class="lg:border-l lg:border-border lg:pl-9">
+        <h3 class="font-semibold">{sectors.title}</h3>
+        <ul class="mt-4 flex flex-wrap gap-2">{sectors.items.map((x) => <li class="rounded-full border border-input px-3.5 py-1.5 type-caption">{x}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  {/* Al final, antes del formulario: una autoevaluación que le dice algo de su propia empresa, sin pedir correo. */}
+  <section class="wrap pb-section" aria-labelledby="eval-title">
+    <a class="group flex flex-col gap-6 rounded-3xl bg-foreground p-7 text-background transition-opacity hover:opacity-95 sm:p-10 lg:flex-row lg:items-center lg:justify-between lg:p-14" href={url('evaluacion/')} data-evento="evaluacion_inicio_home">
+      <span class="grid gap-3">
+        <span class="type-caption font-medium opacity-70">{assessment.minutos}</span>
+        <h2 class="type-title text-balance" id="eval-title">{assessment.title}</h2>
+        <span class="max-w-xl opacity-80">{assessment.lead}</span>
+      </span>
+      <span class="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full bg-background px-6 font-medium text-foreground lg:self-center">{assessment.start}<ArrowRight className="size-5 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" /></span>
+    </a>
   </section>
 
   <Contact />

@@ -1,0 +1,39 @@
+/* Lo único del hero que no va en utilidades (Hero.jsx): la entrada del logo, que depende de la fase que Hero.jsx
+   marca en <html data-phase> («intro» → «enter» → sin atributo). Capa «components». */
+
+/* hero-word: cada palabra del titular sube desde abajo · hero-late: lo demás aparece después, en el orden de --late. */
+html[data-phase] .hero-word { transition: translate .9s var(--ease-soft) calc(var(--i) * 45ms + .15s); }
+html[data-phase] .hero-late { transition: opacity .7s var(--ease-soft) calc(.75s + var(--late, 0) * .1s), translate .7s var(--ease-soft) calc(.75s + var(--late, 0) * .1s); }
+html[data-phase] .nav { transition: translate .7s var(--ease-soft) .35s; }
+html[data-phase="intro"] .hero-word { translate: 0 118%; transition: none; }
+html[data-phase="intro"] .hero-late { opacity: 0; translate: 0 .75rem; transition: none; }
+html[data-phase="intro"] .nav { translate: 0 -101%; transition: none; }
+
+/* Con animación, la imagen fija del escudo solo se usa si el 3D no arranca (data-three="off"). */
+.js-anim .hero:not([data-three="off"]) .hero-fallback { visibility: hidden; }
+
+/* Teléfono (fase «flat»): el logo plano al centro se corta en diagonal hacia la derecha y entra el mensaje. Solo se animan
+   translate y opacity, que no dependen de que el procesador esté libre. El corte son dos movimientos opuestos: la caja
+   (.intro-logo > div) se va a la derecha y el logo retrocede dentro de ella casi lo mismo.
+   Mientras carga el 3D se ve la imagen fija del escudo; el 3D la releva con un fundido. */
+.intro-logo { display: none; }
+@media (max-width: 56rem) {
+  html[data-phase="flat"] {
+    & .intro-logo { --w: min(68vw, 22rem); --d: calc(var(--w) + 3rem); position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: clip; pointer-events: none; }
+    & .intro-logo > div { overflow: hidden; padding: 1rem 1.5rem; transform: skewX(-12deg); animation: logo-box .55s cubic-bezier(.6, 0, .5, 1) .55s both; }
+    & .intro-logo > div > div { transform: skewX(12deg); animation: logo-back .55s cubic-bezier(.6, 0, .5, 1) .55s both; }
+    & .intro-logo .logo { width: var(--w); height: auto; animation: logo-in .35s var(--ease-soft) both; }
+    & .hero-word { animation: word-in .6s var(--ease-soft) calc(.9s + var(--i) * 25ms) backwards; }
+    & .hero-late { animation: late-in .5s var(--ease-soft) calc(1.15s + var(--late, 0) * .08s) backwards; }
+    & .hero-fallback { animation: logo-in .4s var(--ease-soft) .9s backwards; }
+    & .nav { animation: nav-in .5s var(--ease-soft) 1s backwards; }
+  }
+  .js-anim .hero:not([data-three="off"]) .hero-fallback { visibility: visible; transition: opacity .4s; }
+  .hero[data-three="ready"] .hero-fallback { opacity: 0; }
+}
+@keyframes logo-in { from { opacity: 0; } }
+@keyframes logo-box { to { translate: var(--d) 0; } }
+@keyframes logo-back { to { translate: calc(var(--d) * -.94) 0; } }
+@keyframes word-in { from { translate: 0 118%; } }
+@keyframes late-in { from { opacity: 0; translate: 0 .75rem; } }
+@keyframes nav-in { from { opacity: 0; translate: 0 -101%; } }

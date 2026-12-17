@@ -1,0 +1,6 @@
+/* Lo único de los capítulos que no va en utilidades (ProductStory.jsx): el aviso de carga y el de error del render,
+   que son pseudo-elementos del lienzo (.stage) según su data-state. Capa «components». */
+.stage:not([data-state])::before { content: ""; position: absolute; inset: 50% auto auto 50%; width: 3rem; height: 3px; margin: -1.5px 0 0 -1.5rem; border-radius: 3px; background: var(--input); }
+.js-anim .stage:not([data-state])::before { animation: load 1s var(--ease-soft) infinite alternate; }
+@keyframes load { from { scale: .2 1; } }
+.stage[data-state="error"]::before { content: "No se pudo cargar la animación."; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted-foreground); }

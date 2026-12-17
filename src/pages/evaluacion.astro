@@ -1,0 +1,124 @@
+---
+// Autoevaluación: el gancho del sitio. Diez preguntas de sí o no; el resultado se calcula en el navegador, sin pedir
+// correo y sin enviar nada. Cada punto débil lleva a su solución, y «Revisar esto con un ingeniero» llena el mensaje
+// del formulario con el resultado. Todo el texto viene de site.js; las preguntas las valida ingeniería.
+import { ChevronRight } from 'lucide-react';
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import { Button } from '../ui/button.jsx';
+import { assessment as t } from '../content/site.js';
+import { url } from '../scripts/url.js';
+const areas = Object.entries(t.areas).map(([id, a]) => ({ id, ...a, total: t.preguntas.filter((q) => q.area === id).length }));
+const pill = 'inline-flex min-h-11 min-w-16 cursor-pointer items-center justify-center rounded-full border border-input px-4 font-medium transition-colors hover:border-foreground has-checked:border-foreground has-checked:bg-foreground has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring';
+---
+<Base title={`${t.title} Autoevaluación: DEFYNIA`} description={t.description} current="evaluacion">
+  <section class="wrap pt-[calc(var(--spacing-nav)+clamp(3rem,9vw,7rem))] pb-section" aria-labelledby="eval-title">
+    <h1 class="max-w-4xl type-display text-balance" id="eval-title">{t.title}</h1>
+    <p class="mt-5 max-w-2xl type-lead text-muted-foreground">{t.lead}</p>
+    <p class="mt-3 type-caption text-subtle">{t.minutos} · {t.revision}</p>
+
+    <form class="mt-12 max-w-3xl lg:mt-16" id="evaluacion" novalidate data-faltan={t.faltan}>
+      <ol class="border-b border-border">
+        {t.preguntas.map((q, i) => (
+          <li class="border-t border-border">
+            <fieldset class="py-6 data-missing:text-signal" data-area={q.area}>
+              <legend class="float-left flex w-full gap-3 type-heading text-pretty"><span class="text-subtle tabular-nums">{i + 1}.</span>{q.pregunta}</legend>
+              <div class="clear-left flex flex-wrap gap-2 pt-4 pl-8 text-foreground">
+                {Object.entries(t.respuestas).map(([v, label]) => (
+                  <label class={pill}><input class="sr-only" type="radio" name={`q${i}`} value={v} />{label}</label>
+                ))}
+              </div>
+            </fieldset>
+          </li>
+        ))}
+      </ol>
+      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Button size="lg" type="submit">{t.submit}</Button>
+        <p class="type-caption font-medium" role="status" aria-live="polite" data-status></p>
+      </div>
+    </form>
+
+    <div class="mt-16 scroll-mt-[calc(var(--spacing-nav)+1rem)]" id="resultado" hidden data-niveles={JSON.stringify(t.niveles)}>
+      <h2 class="type-title outline-none" tabindex="-1">{t.resultado}: <span data-score></span> {t.de} {t.preguntas.length} {t.cubiertos}</h2>
+      <ul class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {areas.map((a) => (
+          <li class="flex flex-col gap-3 rounded-3xl bg-card p-7" data-area={a.id}>
+            <h3 class="type-heading">{a.nombre}</h3>
+            <p class="flex gap-1.5" aria-hidden="true">{Array.from({ length: a.total }, () => <span class="h-2 flex-1 rounded-full bg-input data-on:bg-signal" />)}</p>
+            <p class="font-medium"><span data-nivel></span> <span class="type-caption text-muted-foreground">(<span data-n></span> {t.de} {a.total})</span></p>
+          </li>
+        ))}
+      </ul>
+      <h3 class="mt-12 type-heading">{t.revisar}</h3>
+      <p class="mt-3 text-muted-foreground" data-todo-bien hidden>{t.todoBien}</p>
+      <ul class="mt-4 border-b border-border" data-debiles>
+        {t.preguntas.map((q, i) => (
+          <li class="flex flex-col gap-1 border-t border-border py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8" data-q={i} data-area={q.area} data-pregunta={q.pregunta} hidden>
+            <span><span class="type-caption font-medium text-signal">{t.areas[q.area].nombre}</span><br />{q.debil}</span>
+            <a class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-sm font-medium text-signal hover:underline" href={url(t.areas[q.area].ir)}>{t.ver}<ChevronRight className="size-4" /></a>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-12 rounded-3xl bg-card p-7 lg:p-9">
+        <p class="max-w-xl text-muted-foreground">{t.ctaLead}</p>
+        <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button size="lg" href="#contacto" data-tipo="diagnostico" data-interes="diagnostico" data-evento="evaluacion_contacto" data-mensaje={t.mensaje}>{t.cta}</Button>
+          <Button variant="link" className="px-0" type="button" data-repetir>{t.repetir}</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <Contact />
+</Base>
+
+<script>
+  import { clarityEvent } from '../scripts/clarity.js';
+  const form = document.getElementById('evaluacion');
+  const out = document.getElementById('resultado');
+  const status = form.querySelector('[data-status]');
+  const niveles = JSON.parse(out.dataset.niveles);
+  const sets = [...form.querySelectorAll('fieldset')];
+  const answer = (f) => f.querySelector('input:checked')?.value;
+
+  form.addEventListener('change', (e) => {
+    e.target.closest('fieldset').removeAttribute('data-missing');
+    if (!form.dataset.started) { form.dataset.started = '1'; clarityEvent('evaluacion_inicio'); }
+  }, { capture: true });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const missing = sets.filter((f) => !answer(f));
+    sets.forEach((f) => f.toggleAttribute('data-missing', missing.includes(f)));
+    if (missing.length) { status.textContent = `${form.dataset.faltan} (${missing.length})`; missing[0].querySelector('input').focus(); return; }
+    status.textContent = '';
+    // Cubierto = «Sí»; «No» y «No sé» cuentan como punto a revisar.
+    const ok = sets.map((f) => answer(f) === 'si');
+    out.querySelector('[data-score]').textContent = ok.filter(Boolean).length;
+    out.querySelectorAll('li[data-area]:not([data-q])').forEach((card) => {
+      const mine = ok.filter((_, i) => sets[i].dataset.area === card.dataset.area);
+      const n = mine.filter(Boolean).length;
+      card.querySelector('[data-n]').textContent = n;
+      card.querySelector('[data-nivel]').textContent = n === mine.length ? niveles.bien : n * 2 >= mine.length ? niveles.mejorar : niveles.atencion;
+      card.querySelectorAll('[aria-hidden] span').forEach((s, i) => s.toggleAttribute('data-on', i < n));
+    });
+    out.querySelectorAll('[data-debiles] [data-q]').forEach((li, i) => { li.hidden = ok[i]; });
+    out.querySelector('[data-todo-bien]').hidden = !ok.every(Boolean);
+    out.hidden = false;
+    out.querySelector('h2').focus();
+    clarityEvent('evaluacion_resultado');
+  });
+
+  // El resultado viaja en el mensaje del formulario; la persona lo puede editar antes de enviar.
+  out.querySelector('[data-mensaje]').addEventListener('click', (e) => {
+    const lines = [...out.querySelectorAll('[data-debiles] [data-q]:not([hidden])')].map((li) => `- ${li.dataset.pregunta} ${sets[li.dataset.q].querySelector('input:checked').parentElement.textContent}`);
+    const msg = document.getElementById('mensaje');
+    if (msg) msg.value = `${e.currentTarget.dataset.mensaje}\n${lines.join('\n') || '-'}`;
+  });
+
+  out.querySelector('[data-repetir]').addEventListener('click', () => {
+    form.reset();
+    delete form.dataset.started;
+    out.hidden = true;
+    form.querySelector('input').focus();
+  });
+</script>

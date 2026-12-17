@@ -1,0 +1,98 @@
+---
+// Una página por solución: /ciberseguridad, /redes, /infraestructura, /respaldo. Sin tecnicismos.
+// Orden: qué resolvemos → ¿le pasa esto? → qué hacemos → así funciona (las animaciones de sus marcas, que salieron
+// del inicio) → equipos o guía, si los hay → otras soluciones → contacto. Lo técnico sigue en la página de cada marca.
+import { Check, ChevronRight } from 'lucide-react';
+import Base from '../layouts/Base.astro';
+import ProductStory from '../components/ProductStory.jsx';
+import Contact from '../components/Contact.astro';
+import { Button } from '../ui/button.jsx';
+import { solutions, solutionsIntro as t, products, chapters, devices, guides, guidesPage, brandsIntro, visible } from '../content/site.js';
+import { url } from '../scripts/url.js';
+
+export function getStaticPaths() {
+  return solutions.map((s) => ({ params: { solucion: s.slug }, props: { s } }));
+}
+const { s } = Astro.props;
+const marcas = s.marcas.map((m) => products.find((p) => p.slug === m));
+const verbo = chapters.verbos.find((v) => v.solucion === s.slug)?.verbo;
+const guia = visible(guidesPage) && s.guia && guides.find((g) => g.slug === s.guia);
+const split = 'grid gap-x-16 gap-y-8 lg:grid-cols-[5fr_7fr]';
+const stick = 'lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)] lg:self-start';
+---
+<Base title={`${s.nombre} para empresas: DEFYNIA`} description={s.que} current={s.slug}>
+
+  <section class="wrap pt-[calc(var(--spacing-nav)+clamp(3rem,9vw,7rem))] pb-section" aria-labelledby="solution-title">
+    {verbo && <p class="type-caption font-medium text-signal">{verbo}</p>}
+    <h1 class="mt-2 type-display" id="solution-title">{s.nombre}</h1>
+    <p class="mt-5 max-w-3xl text-[clamp(1.25rem,2.4vw,1.75rem)] leading-snug font-medium tracking-[-.02em] text-muted-foreground">{s.que}</p>
+    <p class="mt-8"><Button size="lg" href="#contacto" data-tipo="diagnostico" data-interes={s.slug}>{t.cta}</Button></p>
+  </section>
+
+  <section class="wrap pb-section" aria-labelledby="symptoms-title">
+    <div class={split}>
+      <header class={stick}><h2 class="type-title" id="symptoms-title">{t.sintomas}</h2></header>
+      <ul class="border-b border-border" role="list">
+        {s.sintomas.map((x) => <li class="flex gap-4 border-t border-border py-5 type-lead font-medium"><Check className="mt-1 size-5 shrink-0 text-signal" />{x}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap pb-section" aria-labelledby="does-title">
+    <h2 class="type-title" id="does-title">{t.hace}</h2>
+    <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14" role="list">
+      {s.hace.map(([title, text]) => (
+        <li class="rounded-3xl bg-card p-7 lg:p-9">
+          <h3 class="type-heading">{title}</h3>
+          <p class="mt-2 text-muted-foreground">{text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {/* Las animaciones de las marcas que resuelven esta necesidad (antes vivían en el inicio). */}
+  <section aria-labelledby="how-title">
+    <header class="wrap pb-8">
+      <h2 class="type-title" id="how-title">{t.como}</h2>
+      <p class="mt-4 max-w-xl type-lead text-muted-foreground">{t.comoLead}</p>
+    </header>
+    <div class="chapters">
+      {marcas.map((p) => (
+        <ProductStory client:idle variant="home" level={3} id={p.slug} eyebrow={p.corto} title={p.brand} sub={p.que}
+          sequence={p.sequence} scene={p.escena && { kind: p.slug, data: p.escena, lista: p.paraLista, rule: p.rule }}
+          links={[{ href: url(p.slug + '/'), label: brandsIntro.more(p.brand), vt: true }]} event={`capitulo_${p.slug}`} />
+      ))}
+    </div>
+  </section>
+
+  {(s.equipos || guia) && (
+    <section class="wrap py-section" aria-labelledby="extra-title">
+      <h2 class="sr-only" id="extra-title">{devices.title}</h2>
+      <div class="grid gap-3 lg:grid-cols-2">
+        {s.equipos && (
+          <a class="flex flex-col gap-2 rounded-3xl bg-card p-7 transition-colors hover:bg-accent lg:p-9" href={url('equipos/')}>
+            <h3 class="type-heading">{devices.title}</h3>
+            <p class="text-muted-foreground">{devices.items.map((d) => d.nombre).join(' · ')}</p>
+            <span class="mt-auto inline-flex items-center gap-1 pt-2 font-medium text-signal">{devices.title}<ChevronRight className="size-4" /></span>
+          </a>
+        )}
+        {guia && (
+          <a class="flex flex-col gap-2 rounded-3xl bg-card p-7 transition-colors hover:bg-accent lg:p-9" href={url(guia.slug + '/')}>
+            <p class="type-caption font-medium text-signal">{guidesPage.title}</p>
+            <h3 class="type-heading text-balance">{guia.title}</h3>
+            <span class="mt-auto inline-flex items-center gap-1 pt-2 font-medium text-signal">{guidesPage.leer}<ChevronRight className="size-4" /></span>
+          </a>
+        )}
+      </div>
+    </section>
+  )}
+
+  <nav class="wrap pb-section" aria-label={t.otras}>
+    <p class="border-t border-border pt-8 type-caption text-subtle">{t.otras}</p>
+    <ul class="mt-3 flex flex-wrap gap-2">
+      {solutions.filter((o) => o !== s).map((o) => <li><Button variant="outline" href={url(o.slug + '/')}>{o.nombre}</Button></li>)}
+    </ul>
+  </nav>
+
+  <Contact />
+</Base>

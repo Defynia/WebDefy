@@ -1,10 +1,9 @@
 import { url } from './url.js';
 
-const dark = () => {
-  const t = document.documentElement.dataset.theme;
-  return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-};
-
+// Cuadros de un render de Blender (public/sequences/[id]) dibujados en un <canvas> según el progreso del scroll.
+// Cada render tiene variantes por pantalla y por tema: d- (escritorio) o m- (celular), -dark o -light.
+// Al cambiar el tema (evento «defy-theme», lo lanza el botón del menú) se cargan los cuadros de la otra variante.
+const dark = () => document.documentElement.dataset.theme !== 'light';
 export class SequenceStage {
   constructor(stage, id, ctx) {
     Object.assign(this, { stage, id, ctx, p: 0, target: 0, f: 0, raf: 0, gen: 0, frames: [], disposed: false });
@@ -29,17 +28,15 @@ export class SequenceStage {
     }
     if (this.disposed) return true;
     this.canvas = document.createElement('canvas');
-    this.canvas.className = 'product-canvas';
+    this.canvas.className = 'absolute inset-0 size-full';
     this.g = this.canvas.getContext('2d');
     this.stage.prepend(this.canvas);
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(this.stage);
-    this.onTheme = () => this.load();
-    addEventListener('defy-theme', this.onTheme);
-    this.mq = matchMedia('(prefers-color-scheme: dark)');
-    this.mq.addEventListener('change', this.onTheme);
     this.resize();
     this.load();
+    this.onTheme = () => this.load();
+    addEventListener('defy-theme', this.onTheme);
     return true;
   }
 
@@ -137,7 +134,6 @@ export class SequenceStage {
     cancelAnimationFrame(this.raf);
     this.ro?.disconnect();
     removeEventListener('defy-theme', this.onTheme);
-    this.mq?.removeEventListener('change', this.onTheme);
     this.frames.forEach((b) => b?.close());
     this.frames = [];
     this.canvas?.remove();

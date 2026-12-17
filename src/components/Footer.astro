@@ -1,21 +1,52 @@
 ---
-import { products, nav, footer, cookies } from '../content/site.js';
+// Pie, sobre la superficie de tarjeta: logotipo, qué es defynia y dónde está, enlaces, nota de marcas y lo legal.
+import { visible, products, nav, contact, footer, cookies, brandsIntro, solutions, services, faq, devices, assessment } from '../content/site.js';
 import { url } from '../scripts/url.js';
+import Logo from './Logo.astro';
 const home = url();
 const { clarity = false } = Astro.props;
+const link = 'inline-flex min-h-9 items-center rounded-sm transition-colors hover:text-foreground';
+const pages = [
+  [nav.home, home],
+  ...nav.links.map(([label, to]) => [label, to.startsWith('#') ? home + to : url(to)]),
+  [services.title, url('servicios/')],
+  [assessment.nav, url('evaluacion/')],
+  [faq.title, url('preguntas-frecuentes/')],
+  [devices.title, url('equipos/')],
+];
 ---
-<footer class="footer">
-  <div class="wrap">
-    <p class="footer__note">{footer.trademarks}</p>
-    <div class="footer__row">
-      <span>© 2026 <span translate="no">defynia</span></span>
-      <ul class="footer__links">
-        <li><a href={home}>{nav.home}</a></li>
-        {products.map((p) => <li><a href={url(p.slug + '/')} translate="no">{p.brand}</a></li>)}
-        <li><a href={`${home}#servicios`}>Servicios</a></li>
-        <li><a href={`${home}#contacto`}>Contacto</a></li>
-        <li><a class="footer__legal" href={url('aviso-de-privacidad/')}>{footer.privacy}</a></li>
-        {clarity && <li><button class="footer__legal footer__btn" type="button" data-cookies="open">{cookies.change}</button></li>}
+<footer class="bg-card type-caption text-muted-foreground">
+  <div class="wrap pt-14 pb-8 lg:pt-20">
+    <div class="flex flex-col gap-12 lg:flex-row lg:justify-between">
+      <div class="max-w-sm">
+        <a class="inline-flex rounded-sm text-foreground" href={home} aria-label="defynia, inicio"><Logo /></a>
+        <p class="mt-5">{footer.about} {contact.oficinas.map((o) => o.ciudad).join(' y ')}.</p>
+        <p class="mt-2">{brandsIntro.also}</p>
+        <ul class="mt-4 flex flex-wrap gap-x-5">
+          {contact.redes.filter(visible).map((r) => <li><a class:list={[link, 'font-medium text-foreground underline decoration-input underline-offset-4']} href={r.url} target="_blank" rel="noopener">{r.nombre}</a></li>)}
+        </ul>
+      </div>
+      <nav class="grid grid-cols-2 gap-x-10 gap-y-8 sm:flex sm:gap-x-16 lg:gap-x-20" aria-label="Pie">
+        <div>
+          <p class="mb-2 font-semibold text-foreground">{footer.site}</p>
+          <ul>{pages.map(([label, href]) => <li><a class={link} href={href}>{label}</a></li>)}</ul>
+        </div>
+        <div>
+          <p class="mb-2 font-semibold text-foreground">{nav.soluciones}</p>
+          <ul>{solutions.map((s) => <li><a class={link} href={url(s.slug + '/')}>{s.nombre}</a></li>)}</ul>
+        </div>
+        <div>
+          <p class="mb-2 font-semibold text-foreground">{nav.fabricantes}</p>
+          <ul translate="no">{products.map((p) => <li><a class={link} href={url(p.slug + '/')}>{p.brand}</a></li>)}</ul>
+        </div>
+      </nav>
+    </div>
+    <div class="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-1 border-t border-border pt-6 text-xs">
+      <p class="w-full max-w-4xl pb-2 text-subtle">{footer.trademarks}</p>
+      <span>© 2026 <span translate="no">{contact.razonSocial}</span></span>
+      <ul class="flex flex-wrap gap-x-6">
+        <li><a class:list={[link, 'underline underline-offset-4']} href={url('aviso-de-privacidad/')}>{footer.privacy}</a></li>
+        {clarity && <li><button class:list={[link, 'underline underline-offset-4']} type="button" data-cookies="open">{cookies.change}</button></li>}
       </ul>
     </div>
   </div>

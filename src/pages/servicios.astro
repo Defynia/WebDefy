@@ -1,0 +1,46 @@
+---
+// Servicios: acordeón nativo (details). Se lee la lista de un vistazo y cada uno se abre para ver el detalle;
+// llegan cerrados (o abierto el del enlace, #servicio-…) y solo hay uno abierto a la vez (accordion.js). Después, contacto.
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import Icon from '../components/Icon.jsx';
+import { Button } from '../ui/button.jsx';
+import { services, visible } from '../content/site.js';
+---
+<Base title={`${services.title}: DEFYNIA`} description={services.description} current="servicios">
+  <section class="wrap pt-[calc(var(--spacing-nav)+clamp(3rem,9vw,7rem))] pb-section" id="servicios" aria-labelledby="services-title">
+    <div class="grid gap-x-16 gap-y-10 lg:grid-cols-[5fr_7fr]">
+      <header class="lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)] lg:self-start">
+        <h1 class="type-display" id="services-title">{services.title}</h1>
+        <p class="mt-4 max-w-md type-lead text-muted-foreground">{services.lead}</p>
+      </header>
+      <div class="border-b border-border" data-accordion>
+        {services.items.map((s) => (
+          <details class="group border-t border-border" name="servicios" id={`servicio-${s.id}`}>
+            <summary class="flex list-none items-center gap-4 rounded-sm py-5 [&::-webkit-details-marker]:hidden">
+              <span class="grid size-11 shrink-0 place-items-center rounded-full bg-card text-signal"><Icon name={s.icon} className="size-5" /></span>
+              <span class="flex-1 type-heading">{s.title}</span>
+              <ChevronDown className="size-5 shrink-0 text-subtle transition-transform duration-300 group-[[open]:not([data-closing])]:rotate-180" />
+            </summary>
+            <div class="overflow-clip"><div class="grid justify-items-start gap-3 pb-6 pl-15 text-muted-foreground">
+              <p class="type-caption text-subtle">{services.grupos[s.grupo]}</p>
+              <p class="max-w-xl">{s.text}</p>
+              {visible(s.condiciones) && <p class="max-w-xl">{s.condiciones.valor}</p>}
+              {s.note && <p class="max-w-xl rounded-xl bg-card px-4 py-3 type-caption">{s.note}</p>}
+              <Button variant="link" className="text-[1.0625rem]" href="#contacto" data-interes={s.id} data-tipo={s.id === 'diagnostico' ? 'diagnostico' : 'cotizacion'}>
+                {s.id === 'diagnostico' ? services.ctaDiagnostico : services.cta}<span class="sr-only">: {s.title}</span><ChevronRight />
+              </Button>
+            </div></div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+  <Contact />
+</Base>
+
+<script>
+  import { accordion } from '../scripts/accordion.js';
+  accordion(document.querySelector('[data-accordion]'));
+</script>
