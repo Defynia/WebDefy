@@ -1,6 +1,4 @@
-# Sitio compilado para Hostinger: con cada push a main se compila para https://defynia.com y el resultado
-# queda en la rama `hostinger` (solo los archivos listos para public_html). Hostinger la descarga con su
-# despliegue por Git (hPanel → Avanzado → GIT). Pasos en docs/HOSTINGER.md.
+# Compila el sitio para https://defynia.com con cada push a main y deja el resultado en la rama `hostinger`.
 name: Compilar para Hostinger
 
 on:

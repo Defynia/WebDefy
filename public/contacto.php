@@ -4,6 +4,7 @@
 // Configuración: edita CONFIG abajo, o crea contacto.local.php junto a este archivo que devuelva un array con
 // las claves a sobrescribir (no lo subas al repositorio si lleva secretos). Ver docs/seguimiento/PENDIENTES.md.
 declare(strict_types=1);
+ini_set('display_errors', '0'); // los errores van al registro del servidor, nunca a la respuesta
 
 const CONFIG = [
     'contact_to'        => 'administracion@defynia.com', // correo que recibe las solicitudes

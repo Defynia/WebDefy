@@ -574,10 +574,10 @@ export const devices = {
   cta: 'Solicitar cotización',
   guia: '¿No sabe cuál elegir? Lea la guía',
   items: [
-    { slug: 'fortigate-40f', nombre: 'FortiGate 40F', para: 'Oficinas pequeñas y sucursales', texto: 'Para una sucursal o una oficina con pocas personas que necesita navegar segura y conectarse con la oficina central.', usuarios: '[Hasta XX usuarios, por confirmar]' },
-    { slug: 'fortigate-60f', nombre: 'FortiGate 60F', destacado: true, para: 'Oficinas medianas', texto: 'El punto de partida más común: una oficina que necesita protección completa, conectar sucursales y dar acceso a personal remoto.', usuarios: '[Hasta XX usuarios, por confirmar]' },
-    { slug: 'fortigate-100f', nombre: 'FortiGate 100F', para: 'Oficinas centrales', texto: 'Para la oficina que concentra la conexión de varias sucursales y necesita más capacidad de revisión.', usuarios: '[Hasta XX usuarios, por confirmar]' },
-    { slug: 'fortigate-200f', nombre: 'FortiGate 200F', para: 'Corporativos y centros de datos', texto: 'Para corporativos con mucho tráfico, varias redes internas y la necesidad de revisar todo lo que entra y sale.', usuarios: '[Hasta XX usuarios, por confirmar]' },
+    { slug: 'fortigate-40f', nombre: 'FortiGate 40F', para: 'Oficinas pequeñas y sucursales', texto: 'Para una sucursal o una oficina con pocas personas que necesita navegar segura y conectarse con la oficina central.' },
+    { slug: 'fortigate-60f', nombre: 'FortiGate 60F', destacado: true, para: 'Oficinas medianas', texto: 'El punto de partida más común: una oficina que necesita protección completa, conectar sucursales y dar acceso a personal remoto.' },
+    { slug: 'fortigate-100f', nombre: 'FortiGate 100F', para: 'Oficinas centrales', texto: 'Para la oficina que concentra la conexión de varias sucursales y necesita más capacidad de revisión.' },
+    { slug: 'fortigate-200f', nombre: 'FortiGate 200F', para: 'Corporativos y centros de datos', texto: 'Para corporativos con mucho tráfico, varias redes internas y la necesidad de revisar todo lo que entra y sale.' },
   ],
 };
 
@@ -592,7 +592,6 @@ export const assessment = {
   description: 'Autoevaluación de 2 minutos: protección, red, respaldo y soporte de su empresa. Resultado inmediato y sin registro.',
   start: 'Empezar la evaluación',
   minutos: '2 minutos · sin registro',
-  revision: '[Preguntas y calificación de ejemplo, por validar con ingeniería]',
   respuestas: { si: 'Sí', no: 'No', nose: 'No sé' },
   submit: 'Ver mi resultado',
   faltan: 'Faltan preguntas por contestar.',
@@ -729,13 +728,12 @@ export const guides = [
 // Certificaciones personales de los ingenieros (no un nivel de partner). Sin fechas.
 // Imagen en public/certificaciones/[archivo].png o .webp; si falta, esa insignia no se muestra.
 // Preguntas frecuentes (/preguntas-frecuentes, respuestas V-7): respuesta corta, por tipo de empresa y por sector.
-// Propuesta: falta el visto bueno de Misael y, en las técnicas, de Santiago. Se publican con datos estructurados (FAQPage).
+// Se publican con datos estructurados (FAQPage).
 export const faq = {
   title: 'Preguntas frecuentes',
   corto: 'Respuestas cortas a las dudas de siempre',
   lead: 'Lo que más nos preguntan antes de empezar un proyecto, en respuestas cortas y sin tecnicismos.',
   description: 'Preguntas frecuentes sobre ciberseguridad, redes, servidores, respaldo y soporte de TI para empresas: precios, diagnóstico, emergencias, sucursales, Microsoft 365 y más.',
-  revision: '[Respuestas por validar con dirección e ingeniería]',
   todas: 'Ver todas las preguntas',
   cta: '¿No encontró su pregunta?',
   grupos: [

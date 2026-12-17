@@ -132,7 +132,7 @@ test('3. Sin afirmaciones retiradas, sin «Lorem» y sin datos pendientes', asyn
   await rejectCookies(page);
   const banned = ['servidores en México', 'menos de un día hábil', '9×', 'gama media', 'Security Compute Rating', 'Lorem',
     'NP7', 'CP9', 'serie 730', '9.3', '1U', '2U', '4 nodos', 'te contacta', 'Tu información',
-    'Best Seller']; // «Best Seller» era el equipo más vendido (FortiGate 60F), no un reconocimiento de Fortinet
+    'Best Seller', 'por validar', 'por confirmar']; // «Best Seller» era el equipo más vendido (FortiGate 60F), no un reconocimiento de Fortinet
   const pending = pendingTexts(site);
   for (const path of PAGES) {
     await page.goto(path);
