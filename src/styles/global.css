@@ -150,8 +150,6 @@
 
 /* ═════════ TRANSICIÓN ENTRE PÁGINAS ═════════ */
 /* Fundido corto al navegar; el nombre de la marca que se pulsó viaja hasta el título de su página (name: marca). */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
-  ::view-transition-group(marca) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
-}
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+::view-transition-group(marca) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }

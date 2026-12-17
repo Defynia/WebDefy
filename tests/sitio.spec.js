@@ -256,18 +256,14 @@ test('4e. Cada necesidad lleva a la página de su solución; cada servicio del i
   await expect(page.locator('#servicio-administrados')).toHaveAttribute('open');
 });
 
-test.describe('5. Movimiento reducido', () => {
+test.describe('5. Movimiento reducido en el sistema', () => {
   test.use({ reducedMotion: 'reduce' });
-  test('el contenido se ve completo sin animación', async ({ page }) => {
+  test('las animaciones siguen activas', async ({ page }) => {
     await rejectCookies(page);
-    for (const path of ['/', '/ciberseguridad/', '/sentinelone/', '/fortinet/', '/preguntas-frecuentes/']) {
+    for (const path of ['/', '/ciberseguridad/', '/fortinet/']) {
       await page.goto(path);
-      await expect(page.locator('html')).toHaveClass(/reduce-motion/);
-      const hidden = await page.evaluate(() => [...document.querySelectorAll('main :is(h1, h2, h3, h4, p, li, dt, dd)')]
-        .filter((el) => el.getClientRects().length && !el.closest('[aria-hidden="true"], [hidden]') && el.textContent.trim())
-        .filter((el) => { for (let e = el; e; e = e.parentElement) if (Number(getComputedStyle(e).opacity) < 0.99) return true; return false; })
-        .map((el) => el.textContent.trim().slice(0, 60)));
-      expect(hidden, `elementos a medio ver en ${path}`).toEqual([]);
+      await expect(page.locator('html')).toHaveClass(/js-anim/);
+      await expect(page.locator('html')).not.toHaveClass(/reduce-motion/);
     }
   });
 });
@@ -493,7 +489,7 @@ test('11b. Cada capítulo se queda fijo durante todo su recorrido', async ({ pag
 
 test.describe('11c. Escenas de SentinelOne y Veeam', () => {
   test.use({ reducedMotion: 'reduce' });
-  test('se describen para lectores de pantalla y, sin animación, se ven completas', async ({ page }) => {
+  test('se describen para lectores de pantalla y se ven, aunque el sistema pida movimiento reducido', async ({ page }) => {
     await rejectCookies(page);
     for (const p of site.products.filter((x) => x.escena)) {
       for (const [path, id] of [[`/${homeOf(p.slug)}/`, p.slug], [`/${p.slug}/`, `${p.slug}-detalle`]]) {

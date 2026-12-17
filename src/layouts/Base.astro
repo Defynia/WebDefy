@@ -47,10 +47,10 @@ const canonical = site ? new URL(Astro.url.pathname, site).href : null;
   // Para los scripts (escudo 3D, renders): el tema que se ve. El CSS no depende de este atributo (ver global.css).
   var scheme = document.querySelector('meta[name="color-scheme"]').content;
   root.dataset.theme = scheme !== 'light dark' ? scheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  // ?motion=1 fuerza la experiencia completa aunque el sistema pida movimiento reducido (revisión/QA).
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]motion=1\b/.test(location.search)) {
-    root.classList.add('reduce-motion');
-  } else {
+  // Animación siempre, aunque el sistema pida movimiento reducido (decisión de DEFYNIA, 17 dic 2026).
+  // shortcut: la clase reduce-motion ya no se pone, así que still:, reducedMotion() y .reduce-motion no se usan;
+  // para volver a respetar el sistema, poner reduce-motion aquí cuando matchMedia('(prefers-reduced-motion: reduce)').
+  {
     root.classList.add('js-anim');
     // La marca se pone en cualquier página: ir al inicio desde otra parte del sitio no repite la entrada; recargar sí.
     var seen = false;

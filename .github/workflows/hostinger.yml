@@ -27,10 +27,15 @@ jobs:
         env:
           SITE_URL: https://defynia.com
           PUBLIC_CLARITY_ID: ${{ vars.PUBLIC_CLARITY_ID }}
+      # Un commit nuevo encima del anterior (sin forzar): en el servidor basta `git pull`.
       - name: Publicar dist en la rama hostinger
-        working-directory: dist
+        env:
+          REPO: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
         run: |
-          git init -q -b hostinger
+          git clone -q --depth 1 -b hostinger "$REPO" out || git init -q -b hostinger out
+          rsync -a --delete --exclude .git dist/ out/
+          cd out
           git add -A
+          git diff --cached --quiet && exit 0
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -q -m "Sitio compilado de ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" hostinger
+          git push -q "$REPO" hostinger

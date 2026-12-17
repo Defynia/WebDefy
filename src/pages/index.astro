@@ -71,7 +71,7 @@ const service = (id) => services.items.find((s) => s.id === id);
             </span>
             <span class="mt-auto flex items-center justify-between gap-3 type-caption text-muted-foreground">
               <span translate="no">{brandsOf(s)}</span>
-              <ArrowRight className="size-5 shrink-0 text-signal motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+              <ArrowRight className="size-5 shrink-0 text-signal transition-transform group-hover:translate-x-1" />
             </span>
           </a>
         </li>
@@ -145,7 +145,7 @@ const service = (id) => services.items.find((s) => s.id === id);
         <h2 class="type-title text-balance" id="eval-title">{assessment.title}</h2>
         <span class="max-w-xl opacity-80">{assessment.lead}</span>
       </span>
-      <span class="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full bg-background px-6 font-medium text-foreground lg:self-center">{assessment.start}<ArrowRight className="size-5 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" /></span>
+      <span class="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full bg-background px-6 font-medium text-foreground lg:self-center">{assessment.start}<ArrowRight className="size-5 transition-transform group-hover:translate-x-1" /></span>
     </a>
   </section>
 
