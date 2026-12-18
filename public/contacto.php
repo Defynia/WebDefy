@@ -8,7 +8,12 @@ ini_set('display_errors', '0'); // los errores van al registro del servidor, nun
 
 const CONFIG = [
     'contact_to'        => 'administracion@defynia.com', // correo que recibe las solicitudes
-    'mail_from'         => '',          // remitente del dominio, p. ej. no-reply@tudominio.com
+    'mail_from'         => '',          // remitente del dominio, p. ej. noreply@defynia.com
+    // Microsoft 365 (correo de defynia.com): envío con Microsoft Graph y OAuth 2.0, sin contraseña del buzón.
+    // Con las tres claves llenas se usa Graph; si no, mail() de PHP. Ver docs/seguimiento/PENDIENTES.md.
+    'graph_tenant'      => '',          // Id. de directorio (inquilino) de Entra ID
+    'graph_client_id'   => '',          // Id. de la aplicación registrada
+    'graph_secret'      => '',          // secreto de cliente de esa aplicación
     'turnstile_secret'  => '',          // clave secreta de Cloudflare Turnstile
     'captcha_required'  => true,        // nunca false en producción
     'global_max'        => 5,           // intentos totales…
@@ -149,16 +154,53 @@ $body = "Nueva solicitud desde el sitio\n\n"
       . "Aceptó el aviso de privacidad: sí\n";
 $from = $cfg['mail_from'] ?: ('no-reply@' . preg_replace('/[^a-z0-9.\-]/i', '', $_SERVER['SERVER_NAME'] ?? 'localhost'));
 $headers = "From: DEFYNIA <{$from}>\r\nReply-To: {$f['correo']}\r\nContent-Type: text/plain; charset=UTF-8\r\nX-Mailer: defynia";
-$subject = '=?UTF-8?B?' . base64_encode("Solicitud de {$f['tipo']}: {$f['empresa']}") . '?=';
+$plainSubject = "Solicitud de {$f['tipo']}: {$f['empresa']}";
+$subject = '=?UTF-8?B?' . base64_encode($plainSubject) . '?=';
 
+// POST por HTTPS; devuelve [código HTTP, cuerpo]. Sin cURL: basta allow_url_fopen (igual que la verificación del captcha).
+function post(string $url, string $type, string $content, array $headers = []): array {
+    $ctx = stream_context_create(['http' => [
+        'method' => 'POST', 'timeout' => 10, 'ignore_errors' => true,
+        'header' => implode("\r\n", ["Content-Type: {$type}", ...$headers]) . "\r\n",
+        'content' => $content,
+    ]]);
+    $res = @file_get_contents($url, false, $ctx);
+    preg_match('#^HTTP/\S+ (\d{3})#', $http_response_header[0] ?? '', $m);
+    return [(int) ($m[1] ?? 0), (string) $res];
+}
+
+// Microsoft Graph: token de la aplicación (client credentials) y sendMail como el buzón remitente.
+function sendGraph(array $cfg, string $from, string $to, string $replyTo, string $subject, string $body): bool {
+    [$code, $res] = post("https://login.microsoftonline.com/" . rawurlencode($cfg['graph_tenant']) . "/oauth2/v2.0/token",
+        'application/x-www-form-urlencoded', http_build_query([
+            'client_id' => $cfg['graph_client_id'], 'client_secret' => $cfg['graph_secret'],
+            'scope' => 'https://graph.microsoft.com/.default', 'grant_type' => 'client_credentials',
+        ]));
+    $token = json_decode($res, true)['access_token'] ?? '';
+    if ($token === '') { error_log("[contacto] Graph token {$code}: " . substr($res, 0, 300)); return false; }
+    $mail = ['message' => [
+        'subject' => $subject,
+        'body' => ['contentType' => 'Text', 'content' => $body],
+        'toRecipients' => [['emailAddress' => ['address' => $to]]],
+        'replyTo' => [['emailAddress' => ['address' => $replyTo]]],
+    ], 'saveToSentItems' => false];
+    [$code, $res] = post('https://graph.microsoft.com/v1.0/users/' . rawurlencode($from) . '/sendMail',
+        'application/json', json_encode($mail, JSON_UNESCAPED_UNICODE), ["Authorization: Bearer {$token}"]);
+    if ($code !== 202) { error_log("[contacto] Graph sendMail {$code}: " . substr($res, 0, 300)); return false; }
+    return true;
+}
+
+$useGraph = $cfg['graph_tenant'] !== '' && $cfg['graph_client_id'] !== '' && $cfg['graph_secret'] !== '';
 if ($cfg['mail_dry_run']) {
     file_put_contents($cfg['data_dir'] . '/outbox.log', "To: {$cfg['contact_to']}\n{$headers}\nSubject: {$subject}\n\n{$body}\n-----\n", FILE_APPEND | LOCK_EX);
     $sent = true;
+} elseif ($useGraph) {
+    $sent = sendGraph($cfg, $from, $cfg['contact_to'], $f['correo'], $plainSubject, $body);
 } else {
     $sent = mail($cfg['contact_to'], $subject, $body, $headers);
 }
 if (!$sent) {
-    error_log('[contacto] mail() falló');
+    error_log('[contacto] el envío falló (' . ($useGraph ? 'Graph' : 'mail()') . ')');
     reply(500, ['error' => 'No pudimos enviar su solicitud. Escríbanos por correo.']);
 }
 reply(200, ['ok' => true]);
