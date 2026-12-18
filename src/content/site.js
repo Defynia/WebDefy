@@ -64,25 +64,16 @@ export const hero = {
   secondary: 'Ver soluciones',
   place: 'Integrador de tecnología para empresas',
   brands: 'Marcas que integramos',
-  // Mockup después de la entrada del logo: el trabajo de todos los días de un cliente, ya protegido (no es un producto).
-  // Laptop: su bandeja de correo con un correo falso bloqueado. Teléfono: pantalla bloqueada con dos avisos del sistema.
+  // Mockup después de la entrada del logo: la laptop pasa por los cuatro verbos del titular (en el mismo orden que
+  // chapters.verbos), cada uno con lo que hacemos en tres líneas y una ilustración animada.
   mock: {
-    ventana: 'Correo · Su empresa',
-    correos: [
-      ['Contabilidad', 'Facturas de diciembre'],
-      ['Aviso de su banco', 'Verifique su contraseña hoy', true],
-      ['Dirección', 'Junta del lunes'],
-      ['Ventas', 'Cotización actualizada'],
+    escenas: [
+      { icon: 'shield-check', items: ['Correo falso bloqueado', 'Equipos con protección al día', 'Firewall actualizado'] },
+      { icon: 'wifi', nodos: ['Oficina', 'Sucursal', 'Remoto'], items: ['Oficina y sucursales en una red', 'Acceso seguro para quien trabaja fuera', 'Wi-Fi de visitas separado'] },
+      { icon: 'server', items: ['Servidores renovados', 'Cambio sin detener la operación', 'Todo en un solo lugar'] },
+      { icon: 'database', items: ['Copia diaria completada', 'Copia guardada fuera de la oficina', 'Recuperación probada'] },
     ],
-    bloqueado: 'Bloqueado',
-    aviso: ['Correo falso bloqueado', 'Pedía la contraseña de su banco'],
-    estado: ['Conexión segura', 'Respaldo al día'],
-    hora: '9:41',
-    dia: 'lunes',
-    notas: [
-      ['Wi-Fi Oficina', 'Conectado de forma segura'],
-      ['Respaldo', 'La copia de anoche se completó'],
-    ],
+    chips: ['Ingenieros certificados', 'Soporte 24/7'],
   },
 };
 

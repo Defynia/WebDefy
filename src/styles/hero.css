@@ -14,84 +14,99 @@ html[data-phase="intro"] .nav { translate: 0 -101%; transition: none; }
 
 
 /* ── Mockup del panel (Hero.jsx, <Mockup>) ── Con data-mock="on" el escudo 3D se desvanece y en su hueco se abre una
-   laptop con el panel y sube un teléfono con avisos. Medidas en unidades del contenedor: escala con el hueco. */
+   laptop que pasa por los cuatro verbos del titular. Medidas en unidades del contenedor: escala con el hueco. */
 .hero-slot { container-type: size; }
 .hero-stage { transition: opacity .7s var(--ease-soft); }
 .hero[data-mock="on"] .hero-stage, .hero[data-mock="on"] .hero-fallback { opacity: 0; transition: opacity .5s var(--ease-soft); }
 .hero-mock { position: absolute; inset: 0; display: grid; place-items: center; visibility: hidden; }
 .hero[data-mock="on"] .hero-mock { visibility: visible; }
-.mock { position: relative; width: min(100cqw, 145cqh); aspect-ratio: 29 / 20; container-type: inline-size; font-size: 2.3cqw; line-height: 1.25; }
+.mock { position: relative; width: min(100cqw, 150cqh); aspect-ratio: 16 / 10.6; container-type: inline-size; font-size: 2.4cqw; line-height: 1.25; }
 .mock img { display: block; }
-.mock-laptop { position: absolute; left: 0; top: 6%; width: 84%; perspective: 120cqw; }
+.mock-laptop { position: absolute; left: 5%; top: 3%; width: 90%; perspective: 120cqw; }
 .mock-lid { aspect-ratio: 16 / 10; padding: 1.5cqw; border-radius: 2.6cqw 2.6cqw .6cqw .6cqw; background: #0c0c0f; box-shadow: 0 0 0 1px rgb(255 255 255 / .08) inset, 0 4cqw 8cqw -3cqw rgb(20 0 60 / .45); transform-origin: 50% 100%; }
 .mock-screen { position: relative; height: 100%; overflow: hidden; border-radius: 1cqw; background: var(--card); }
 .mock-base { position: relative; height: 2.4cqw; margin-inline: -6%; border-radius: .4cqw .4cqw 2.4cqw 2.4cqw; background: linear-gradient(light-dark(#e4e4ea, #3a3a40), light-dark(#a6a6ae, #1f1f23)); }
 .mock-base::before { content: ""; position: absolute; left: 42%; right: 42%; top: 0; height: 38%; border-radius: 0 0 1cqw 1cqw; background: rgb(0 0 0 / .18); }
 .mock-splash { position: absolute; inset: 0; margin: auto; height: 42%; width: auto; opacity: 0; }
-/* Laptop: ventana de correo. */
-.mock-ui { display: grid; grid-template-rows: auto 1fr auto; height: 100%; font-size: .8em; }
-.mock-win { display: flex; align-items: center; gap: .45em; padding: .7em 1em; border-bottom: 1px solid var(--border); background: var(--background); }
-.mock-win i { width: .6em; height: .6em; border-radius: 50%; background: var(--input); opacity: .5; }
-.mock-win span { margin-inline: auto; padding-right: 2.6em; color: var(--muted-foreground); font-size: .85em; }
-.mock-mail { display: grid; align-content: start; }
-.mock-mail li { display: flex; align-items: center; gap: .8em; padding: .65em 1em; border-bottom: 1px solid var(--border); }
-.mock-avatar { display: grid; place-items: center; flex: none; width: 2em; height: 2em; border-radius: 50%; background: var(--secondary); font-size: .9em; font-weight: 600; }
-.mock-mail__txt { display: grid; min-width: 0; line-height: 1.25; }
-.mock-mail__txt b { font-weight: 600; }
-.mock-mail__txt span, .mock-mail__txt b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.mock-mail__txt span { color: var(--muted-foreground); font-size: .9em; }
-.mock-mail em { flex: none; padding: .25em .7em; border-radius: 1em; background: linear-gradient(135deg, #6610f2, #8a3ffc); color: #fff; font-size: .8em; font-style: normal; font-weight: 600; }
-.mock-mail .is-bad { background: color-mix(in oklab, var(--signal) 6%, transparent); }
-.mock-mail .is-bad .mock-mail__txt { text-decoration: line-through; text-decoration-color: color-mix(in oklab, var(--signal) 70%, transparent); }
-.mock-status { display: flex; gap: 1.4em; padding: .6em 1em; border-top: 1px solid var(--border); background: var(--background); color: var(--muted-foreground); font-size: .85em; }
-.mock-status span { display: inline-flex; align-items: center; gap: .4em; }
-.mock-status span::before { content: ""; width: .55em; height: .55em; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 0 rgb(34 197 94 / .6); }
-.mock-toast { position: absolute; left: 2cqw; bottom: 4.6cqw; display: flex; align-items: center; gap: .7em; max-width: 60%; padding: .7em .9em; border: 1px solid var(--border); border-radius: 1.2cqw; background: var(--popover); box-shadow: 0 1.5cqw 3cqw -1.2cqw rgb(20 0 60 / .45); font-size: .72em; line-height: 1.3; opacity: 0; }
-.mock-toast img, .mock-note img { flex: none; width: 1.9em; height: auto; }
-.mock-toast span, .mock-note span { display: grid; color: var(--muted-foreground); }
-.mock-toast b, .mock-note b { color: var(--foreground); font-weight: 600; }
-/* Teléfono: pantalla bloqueada con dos avisos. */
-.mock-phone { position: absolute; right: 0; bottom: 0; width: 27%; aspect-ratio: 9 / 18.5; padding: 1cqw; border-radius: 4.6cqw; background: #0c0c0f; box-shadow: 0 0 0 1px rgb(255 255 255 / .1) inset, 0 4cqw 8cqw -3cqw rgb(20 0 60 / .5); }
-.mock-phone__screen { display: grid; align-content: start; gap: 1.2cqw; height: 100%; padding: 2.4cqw 1.6cqw; overflow: hidden; border-radius: 3.7cqw; background: var(--card); font-size: .78em; }
-.mock-clock { display: grid; justify-items: center; margin: .6em 0 1em; line-height: 1; }
-.mock-clock b { font-size: 3.1em; font-weight: 600; letter-spacing: -.04em; }
-.mock-clock span { margin-top: .35em; color: var(--muted-foreground); font-size: .85em; }
-.mock-note { display: flex; align-items: center; gap: .6em; padding: .7em .75em; border-radius: 1.4cqw; background: var(--background); box-shadow: 0 .6cqw 1.6cqw -1cqw rgb(0 0 0 / .3); font-size: .78em; line-height: 1.25; }
-.mock-note img { width: 1.6em; }
+/* Brillo morado detrás de los equipos y etiquetas flotantes alrededor. */
+.mock::before { content: ""; position: absolute; inset: 8% 4% 0 10%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgb(102 16 242 / .35), transparent); filter: blur(4cqw); }
+.mock-chip { position: absolute; z-index: 2; display: flex; align-items: center; gap: .45em; padding: .55em .85em; border: 1px solid var(--border); border-radius: 2em; background: color-mix(in oklab, var(--popover) 85%, transparent); backdrop-filter: blur(8px); box-shadow: 0 1.4cqw 3cqw -1.6cqw rgb(20 0 60 / .5); font-size: .72em; font-weight: 600; white-space: nowrap; }
+.mock-chip svg { width: 1.2em; height: 1.2em; color: var(--signal); }
+.mock-chip--0 { left: 0; top: 0; }
+.mock-chip--1 { right: 0; bottom: 14%; }
 
-/* Secuencia: tapa que se abre → escudo en la pantalla → correo → el falso se bloquea y sale el aviso → teléfono. */
+/* Laptop: una escena por verbo; ocupan el mismo lugar y se turnan (12 s el ciclo, 3 s cada una). */
+.mock-screen { background: radial-gradient(120% 90% at 100% 100%, color-mix(in oklab, var(--signal) 14%, var(--card)), var(--card) 60%); }
+.mock-win { position: absolute; inset: 0 0 auto; z-index: 1; display: flex; align-items: center; gap: .45em; padding: .7em 1em; border-bottom: 1px solid var(--border); background: color-mix(in oklab, var(--background) 80%, transparent); backdrop-filter: blur(6px); font-size: .8em; }
+.mock-win i { width: .6em; height: .6em; border-radius: 50%; background: var(--input); opacity: .5; }
+.mock-win img { height: 1.3em; width: auto; margin-inline: auto; padding-right: 2.6em; }
+.mock-progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: linear-gradient(90deg, #6610f2, #a15cff); transform-origin: 0 50%; transform: scaleX(0); }
+.mock-scene { position: absolute; inset: 2.6em 0 0; display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 4%; padding: 0 5% 0 6%; opacity: 0; }
+.mock-scene__txt { display: grid; justify-items: start; gap: .5em; min-width: 0; }
+.mock-scene__icon { display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: .8em; background: linear-gradient(135deg, #6610f2, #8a3ffc); color: #fff; box-shadow: 0 1cqw 2.4cqw -1cqw rgb(102 16 242 / .8); }
+.mock-scene__icon svg { width: 1.3em; height: 1.3em; }
+.mock-scene__verb { font-size: 2em; font-weight: 600; line-height: 1.1; letter-spacing: -.035em; text-transform: capitalize; }
+.mock-scene ul { display: grid; gap: .45em; margin-top: .2em; font-size: .78em; color: var(--muted-foreground); }
+.mock-scene li { display: flex; align-items: center; gap: .55em; }
+.mock-scene li::before { content: "✓"; display: grid; place-items: center; flex: none; width: 1.35em; height: 1.35em; border-radius: 50%; background: color-mix(in oklab, #22c55e 18%, transparent); color: #16a34a; font-size: .8em; font-weight: 700; }
+
+/* Ilustraciones (Hero.jsx, <Art>). */
+.mock-art { width: 100%; height: auto; overflow: visible; }
+.mock-art * { transform-box: fill-box; transform-origin: center; }
+.art-ring { fill: none; stroke: var(--signal); stroke-width: 1.5; opacity: 0; }
+.art-threat { fill: var(--muted-foreground); }
+.art-net .art-link { stroke: var(--signal); stroke-width: 2; stroke-dasharray: 4 5; fill: none; opacity: .7; }
+.art-node circle { fill: var(--background); stroke: var(--signal); stroke-width: 2; }
+.art-node .art-dot { fill: var(--signal); stroke: none; }
+.art-node text { fill: var(--foreground); font-size: 11px; font-weight: 600; text-anchor: middle; }
+.art-hub { fill: var(--background); stroke: var(--signal); stroke-width: 2.5; }
+.art-unit rect:first-child { fill: var(--background); stroke: var(--border); stroke-width: 1.5; }
+.art-slot { fill: var(--secondary); }
+.art-led { fill: #22c55e; }
+.art-track { fill: var(--secondary); }
+.art-fill { fill: #7c3aed; transform-origin: 0 50%; transform: scaleX(0); }
+.art-cloud__shape { fill: var(--background); stroke: var(--signal); stroke-width: 2.5; stroke-linejoin: round; }
+.art-cloud__check { fill: none; stroke: #22c55e; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 50; stroke-dashoffset: 50; }
+.art-file rect { fill: var(--background); stroke: var(--signal); stroke-width: 1.8; }
+.art-file path { stroke: var(--muted-foreground); stroke-width: 1.8; stroke-linecap: round; }
+
+/* Las entradas que escalan usan fill backwards: con «both» Chrome deja la capa pintada a la escala inicial (borrosa).
+   Secuencia: tapa que se abre → escudo en la pantalla → los cuatro verbos en ciclo (en la laptop).
+   Cada escena empieza en 1.4 s + 3 s × --k y se repite cada 12 s; lo de adentro se anima en bucle de 3 s, sincronizado. */
 .hero[data-mock="on"] {
-  & .mock-laptop { animation: mock-in .8s var(--ease-soft) both; }
-  & .mock-lid { animation: lid-open 1s var(--ease-soft) .1s both; }
+  --t0: 1.4s;
+  & .mock-laptop { animation: mock-in .8s var(--ease-soft) backwards; }
+  & .mock-lid { animation: lid-open 1s var(--ease-soft) .1s backwards; }
   & .mock-splash { animation: splash 1.3s var(--ease-soft) .35s both; }
-  & .mock-ui > * { animation: ui-in .6s var(--ease-soft) both; }
-  & .mock-ui > :nth-child(1) { animation-delay: 1.3s; }
-  & .mock-ui > :nth-child(2) { animation-delay: 1.4s; }
-  & .mock-ui > :nth-child(3) { animation-delay: 1.5s; }
-  & .mock-mail li { animation: ui-in .5s var(--ease-soft) both; }
-  & .mock-mail li:nth-child(2) { animation-delay: 1.5s; }
-  & .mock-mail li:nth-child(3) { animation-delay: 1.6s; }
-  & .mock-mail li:nth-child(4) { animation-delay: 1.7s; }
-  & .mock-mail em { animation: pop .5s var(--ease-soft) 2.3s both; }
-  & .mock-mail .is-bad { animation: ui-in .5s var(--ease-soft) 1.6s both, flag 1.2s ease-out 2.3s both; }
-  & .mock-mail .is-bad .mock-mail__txt { animation: strike .5s var(--ease-soft) 2.3s both; }
-  & .mock-toast { animation: toast 4.5s var(--ease-soft) 2.6s both; }
-  & .mock-status span::before { animation: live 2s ease-out 2s infinite; }
-  & .mock-phone { animation: phone-in .9s var(--ease-soft) 1.2s both, float 6s ease-in-out 2.4s infinite; }
-  & .mock-clock { animation: ui-in .6s var(--ease-soft) 1.7s both; }
-  & .mock-note { animation: note-in .6s var(--ease-soft) both; }
-  & .mock-note:nth-of-type(2) { animation-delay: 2.2s; }
-  & .mock-note:nth-of-type(3) { animation-delay: 3s; }
+  & .mock-win { animation: ui-in .6s var(--ease-soft) 1.3s both; }
+  & .mock-progress { animation: progress 3s linear var(--t0) infinite; }
+  & .mock-scene { animation: scene 12s var(--ease-soft) calc(var(--t0) + var(--k) * 3s) infinite backwards; }
+  & .mock-scene li { animation: item 12s var(--ease-soft) calc(var(--t0) + var(--k) * 3s + .25s + var(--j) * .15s) infinite backwards; }
+  & .art-ring { animation: ring 3s ease-out calc(var(--t0) + var(--r) * 1s) infinite; }
+  & .art-threat { animation: threat 3s var(--ease-soft) calc(var(--t0) + var(--i) * .35s) infinite; }
+  & .art-link { animation: flow 1s linear infinite; }
+  & .art-node { animation: node 3s var(--ease-soft) calc(var(--t0) + 3s + var(--i) * .2s) infinite; }
+  & .art-led { animation: blink 1.2s steps(2, jump-none) calc(var(--l) * .3s) infinite; }
+  & .art-fill { animation: fill 3s var(--ease-soft) calc(var(--t0) + 6s) infinite; }
+  & .art-file { animation: upload 3s var(--ease-soft) calc(var(--t0) + 9s + var(--i) * .3s) infinite; }
+  & .art-cloud__check { animation: check 3s var(--ease-soft) calc(var(--t0) + 9s) infinite; }
+  & .mock-chip--0 { animation: chip-in .7s var(--ease-soft) 2s backwards, float 7s ease-in-out 2.7s infinite; }
+  & .mock-chip--1 { animation: chip-in .7s var(--ease-soft) 2.3s backwards, float 8s ease-in-out 3s infinite reverse; }
 }
 @keyframes mock-in { from { opacity: 0; scale: .7; } }
 @keyframes lid-open { from { transform: rotateX(-88deg); } }
 @keyframes splash { 0% { opacity: 0; scale: 1.8; } 30%, 60% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: .6; } }
 @keyframes ui-in { from { opacity: 0; translate: 0 1.2cqw; } }
-@keyframes live { to { box-shadow: 0 0 0 .6em rgb(34 197 94 / 0); } }
-@keyframes phone-in { from { opacity: 0; translate: 0 30%; rotate: 6deg; } }
 @keyframes float { 50% { translate: 0 -2.5%; } }
-@keyframes pop { from { opacity: 0; scale: .5; } }
-@keyframes flag { from { background: color-mix(in oklab, var(--signal) 18%, transparent); } }
-@keyframes strike { from { text-decoration-color: transparent; } }
-@keyframes toast { 0% { opacity: 0; translate: 0 30%; } 10%, 100% { opacity: 1; translate: 0 0; } }
-@keyframes note-in { from { opacity: 0; translate: 0 -40%; scale: .9; } }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes item { 0% { opacity: 0; translate: -.6em 0; } 4%, 100% { opacity: 1; translate: 0 0; } }
+@keyframes ring { from { opacity: .7; scale: .9; } to { opacity: 0; scale: 2.2; } }
+@keyframes threat { 0% { opacity: 0; translate: 0 0; } 15% { opacity: .8; } 45% { opacity: .8; translate: calc(var(--x) * .45) calc(var(--y) * .45); fill: var(--muted-foreground); } 60% { opacity: .9; fill: var(--signal); translate: calc(var(--x) * .3) calc(var(--y) * .3); } 100% { opacity: 0; translate: 0 0; } }
+@keyframes flow { to { stroke-dashoffset: -9; } }
+@keyframes node { 0% { scale: .6; opacity: 0; } 20%, 100% { scale: 1; opacity: 1; } }
+@keyframes blink { 50% { fill: #a15cff; } }
+@keyframes fill { 0% { transform: scaleX(0); } 70%, 100% { transform: scaleX(1); } }
+@keyframes upload { 0% { opacity: 0; translate: 0 10px; } 20% { opacity: 1; translate: 0 0; } 70% { opacity: 1; translate: 0 -40px; scale: .7; } 85%, 100% { opacity: 0; translate: 0 -50px; scale: .5; } }
+@keyframes check { 0%, 55% { stroke-dashoffset: 50; } 80%, 100% { stroke-dashoffset: 0; } }
+@keyframes chip-in { from { opacity: 0; scale: .8; } to { opacity: 1; scale: 1; } }
+@keyframes scene { 0% { opacity: 0; translate: 0 6%; } 4%, 22% { opacity: 1; translate: 0 0; } 26%, 100% { opacity: 0; translate: 0 -6%; } }

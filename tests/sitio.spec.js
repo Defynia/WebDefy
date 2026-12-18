@@ -269,7 +269,7 @@ test.describe('5. Movimiento reducido en el sistema', () => {
   });
 });
 
-test('6. Sin WebGL: carga el texto y aparece el mockup del panel, sin 3D', async ({ page }) => {
+test('6. Sin WebGL: carga el texto y aparece el mockup de la laptop, sin 3D', async ({ page }) => {
   await rejectCookies(page);
   await page.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext;
@@ -277,7 +277,7 @@ test('6. Sin WebGL: carga el texto y aparece el mockup del panel, sin 3D', async
   });
   await page.goto('/');
   await expect(page.locator('h1')).toHaveText(site.hero.title);
-  await expect(page.locator('#top .mock-phone')).toBeVisible();
+  await expect(page.locator('#top .mock-laptop')).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(page.locator('#top canvas')).toHaveCount(0);
 });

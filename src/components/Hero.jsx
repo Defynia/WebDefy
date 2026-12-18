@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { reducedMotion, useMedia } from '../scripts/media.js';
 import { url } from '../scripts/url.js';
 import { Button } from '../ui/button.jsx';
+import Icon from './Icon.jsx';
 
 // GPU por software (máquinas virtuales, escritorio remoto) o sin WebGL: se queda la imagen fija del escudo.
 const softGPU = () => {
@@ -32,7 +33,7 @@ const words = (title, verbs) => title.split(' ').map((raw) => {
 // pintar): «intro» → «enter» → sin atributo; hero.css mueve con ella las piezas marcadas hero-word y hero-late.
 // Cualquier gesto (scroll, tecla, clic) salta la entrada.
 // Sin WebGL o con movimiento reducido no hay entrada: mensaje completo y el escudo como imagen fija.
-// Al final el escudo se vuelve un mockup (laptop y teléfono con el panel, <Mockup>): <section data-mock="on">. El 3D solo
+// Al final el escudo se vuelve un mockup (laptop con los cuatro verbos, <Mockup>): <section data-mock="on">. El 3D solo
 // se carga para la entrada; sin ella (visita repetida) el mockup aparece directo y no se baja three.js.
 export default function Hero({ hero, verbs, brands }) {
   const ref = useRef(null);
@@ -131,7 +132,7 @@ export default function Hero({ hero, verbs, brands }) {
         </div>
         <div className="hero-slot relative order-first h-[clamp(12rem,30svh,17rem)] min-[56.01rem]:order-none min-[56.01rem]:h-[min(60svh,38rem)]" aria-hidden="true" ref={slot}>
           <img className="hero-fallback absolute inset-0 m-auto h-[62%] w-auto" src={url('assets/logo-shield.svg')} alt="" width="390" height="386" />
-          <Mockup t={hero.mock} />
+          <Mockup t={hero.mock} verbs={verbs.map((v) => v.dice)} />
         </div>
       </div>
       <div className="hero-late wrap relative z-2 [--late:2]">
@@ -145,10 +146,10 @@ export default function Hero({ hero, verbs, brands }) {
   );
 }
 
-// Laptop y teléfono con el día a día de un cliente ya protegido (decorativo; texto en site.js → hero.mock). Lo anima
-// hero.css: la tapa se abre, el escudo aparece en la pantalla y da paso al correo; un correo falso se marca como
-// bloqueado y sale el aviso; el teléfono sube con sus notificaciones.
-function Mockup({ t }) {
+// Laptop con los cuatro verbos del titular (decorativo; texto en site.js → hero.mock). Lo anima hero.css:
+// la tapa se abre, el escudo aparece en la pantalla y da paso a las escenas, una por verbo, en ciclo de 12 s; cada
+// escena trae su ilustración animada (<Art>); --k es su lugar en el ciclo. Sin teléfono: la laptop ocupa todo el hueco.
+function Mockup({ t, verbs }) {
   const shield = url('assets/logo-shield.svg');
   return (
     <div className="hero-mock">
@@ -157,31 +158,73 @@ function Mockup({ t }) {
           <div className="mock-lid">
             <div className="mock-screen">
               <img className="mock-splash" src={shield} alt="" width="390" height="386" />
-              <div className="mock-ui">
-                <p className="mock-win"><i /><i /><i /><span>{t.ventana}</span></p>
-                <ul className="mock-mail">
-                  {t.correos.map(([de, asunto, malo]) => (
-                    <li className={malo ? 'is-bad' : undefined} key={de}>
-                      <span className="mock-avatar">{de[0]}</span>
-                      <span className="mock-mail__txt"><b>{de}</b><span>{asunto}</span></span>
-                      {malo && <em>{t.bloqueado}</em>}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mock-status">{t.estado.map((x) => <span key={x}>{x}</span>)}</p>
-              </div>
-              <p className="mock-toast"><img src={shield} alt="" width="390" height="386" /><span><b>{t.aviso[0]}</b>{t.aviso[1]}</span></p>
+              <p className="mock-win"><i /><i /><i /><img src={shield} alt="" width="390" height="386" /><span className="mock-progress" /></p>
+              {t.escenas.map((e, k) => (
+                <div className="mock-scene" style={{ '--k': k }} key={k}>
+                  <div className="mock-scene__txt">
+                    <span className="mock-scene__icon"><Icon name={e.icon} /></span>
+                    <b className="mock-scene__verb">{verbs[k]}</b>
+                    <ul>{e.items.map((x, j) => <li style={{ '--j': j }} key={x}>{x}</li>)}</ul>
+                  </div>
+                  <Art k={k} shield={shield} nodos={e.nodos} />
+                </div>
+              ))}
             </div>
           </div>
           <div className="mock-base" />
         </div>
-        <div className="mock-phone">
-          <div className="mock-phone__screen">
-            <p className="mock-clock"><b>{t.hora}</b><span>{t.dia}</span></p>
-            {t.notas.map(([a, b]) => <p className="mock-note" key={a}><img src={shield} alt="" width="390" height="386" /><span><b>{a}</b>{b}</span></p>)}
-          </div>
-        </div>
+        {t.chips.map((c, k) => <p className={`mock-chip mock-chip--${k}`} key={c}><Icon name={k ? 'headset' : 'shield-check'} />{c}</p>)}
       </div>
     </div>
+  );
+}
+
+// Ilustración de cada escena, en SVG (viewBox 200×160): radar, red, servidores y nube.
+function Art({ k, shield, nodos }) {
+  if (k === 0) return (
+    <svg className="mock-art art-shield" viewBox="0 0 200 160">
+      {[0, 1, 2].map((r) => <circle className="art-ring" style={{ '--r': r }} cx="100" cy="80" r="34" key={r} />)}
+      {[[28, 30], [176, 50], [40, 134], [168, 128]].map(([x, y], i) => <circle className="art-threat" style={{ '--i': i, '--x': `${100 - x}px`, '--y': `${80 - y}px` }} cx={x} cy={y} r="5" key={i} />)}
+      <image href={shield} x="76" y="56" width="48" height="48" />
+    </svg>
+  );
+  if (k === 1) {
+    const pts = [[40, 36], [164, 44], [100, 136]];
+    return (
+      <svg className="mock-art art-net" viewBox="0 0 200 160">
+        {pts.map(([x, y], i) => <path className="art-link" style={{ '--i': i }} d={`M100 84 L${x} ${y}`} key={i} />)}
+        {pts.map(([x, y], i) => (
+          <g className="art-node" style={{ '--i': i }} key={`n${i}`}>
+            <circle cx={x} cy={y} r="13" /><circle className="art-dot" cx={x} cy={y} r="4.5" /><text x={x} y={y + (y > 100 ? 26 : -19)}>{nodos[i]}</text>
+          </g>
+        ))}
+        <circle className="art-hub" cx="100" cy="84" r="21" />
+        <image href={shield} x="88" y="72" width="24" height="24" />
+      </svg>
+    );
+  }
+  if (k === 2) return (
+    <svg className="mock-art art-rack" viewBox="0 0 200 160">
+      {[0, 1, 2].map((r) => (
+        <g style={{ '--r': r }} className="art-unit" key={r}>
+          <rect x="44" y={22 + r * 34} width="112" height="26" rx="6" />
+          {[0, 1, 2, 3].map((l) => <rect className="art-slot" x={56 + l * 14} y={32 + r * 34} width="9" height="6" rx="2" key={l} />)}
+          <circle className="art-led" style={{ '--l': r }} cx="140" cy={35 + r * 34} r="3.5" />
+        </g>
+      ))}
+      <rect className="art-track" x="44" y="130" width="112" height="7" rx="3.5" />
+      <rect className="art-fill" x="44" y="130" width="112" height="7" rx="3.5" />
+    </svg>
+  );
+  return (
+    <svg className="mock-art art-cloud" viewBox="0 0 200 160">
+      <path className="art-cloud__shape" d="M62 82a26 26 0 0 1 8-50 34 34 0 0 1 63 6 24 24 0 0 1 5 44Z" />
+      <path className="art-cloud__check" d="M86 58l10 10 20-20" />
+      {[0, 1, 2].map((i) => (
+        <g className="art-file" style={{ '--i': i }} key={i}>
+          <rect x={58 + i * 32} y="112" width="22" height="28" rx="4" /><path d={`M${63 + i * 32} 122h12M${63 + i * 32} 128h8`} />
+        </g>
+      ))}
+    </svg>
   );
 }
