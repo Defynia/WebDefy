@@ -1,69 +1,109 @@
 ---
-// Autoevaluación: el gancho del sitio. Diez preguntas de sí o no; el resultado se calcula en el navegador, sin pedir
-// correo y sin enviar nada. Cada punto débil lleva a su solución, y «Revisar esto con un ingeniero» llena el mensaje
-// del formulario con el resultado. Todo el texto viene de site.js; las preguntas las valida ingeniería.
-import { ChevronRight } from 'lucide-react';
+// Autoevaluación: el gancho del sitio, como un test. Pantalla de inicio → una pregunta a la vez (Sí / No / No sé, avanza
+// sola al contestar, con «Anterior» para volver) → resultado animado: puntaje en un anillo, nivel por área y lo que
+// conviene revisar. Al final, «Solicitar asesoría» lleva al formulario con el resultado en el mensaje.
+// Todo se calcula en el navegador, sin pedir correo ni enviar nada. Texto en site.js; las preguntas las valida ingeniería.
+import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react';
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
+import Icon from '../components/Icon.jsx';
 import { Button } from '../ui/button.jsx';
 import { assessment as t } from '../content/site.js';
 import { url } from '../scripts/url.js';
 const areas = Object.entries(t.areas).map(([id, a]) => ({ id, ...a, total: t.preguntas.filter((q) => q.area === id).length }));
-const pill = 'inline-flex min-h-11 min-w-16 cursor-pointer items-center justify-center rounded-full border border-input px-4 font-medium transition-colors hover:border-foreground has-checked:border-foreground has-checked:bg-foreground has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring';
+const icons = { si: 'check', no: 'x', nose: 'circle-help' };
+const answer = 'group flex min-h-16 w-full items-center gap-4 rounded-2xl border border-input bg-background p-3 pr-5 text-left text-lg font-medium transition-[translate,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-signal hover:shadow-[0_14px_28px_-18px_rgb(102_16_242/.8)] aria-pressed:border-transparent aria-pressed:bg-[linear-gradient(135deg,#6610f2,#8a3ffc)] aria-pressed:text-white';
 ---
 <Base title={`${t.title} Autoevaluación: DEFYNIA`} description={t.description} current="evaluacion">
   <section class="wrap pt-[calc(var(--spacing-nav)+clamp(3rem,9vw,7rem))] pb-section" aria-labelledby="eval-title">
     <h1 class="max-w-4xl type-display text-balance" id="eval-title">{t.title}</h1>
     <p class="mt-5 max-w-2xl type-lead text-muted-foreground">{t.lead}</p>
-    <p class="mt-3 type-caption text-subtle">{t.minutos}</p>
 
-    <form class="mt-12 max-w-3xl lg:mt-16" id="evaluacion" novalidate data-faltan={t.faltan}>
-      <ol class="border-b border-border">
-        {t.preguntas.map((q, i) => (
-          <li class="border-t border-border">
-            <fieldset class="py-6 data-missing:text-signal" data-area={q.area}>
-              <legend class="float-left flex w-full gap-3 type-heading text-pretty"><span class="text-subtle tabular-nums">{i + 1}.</span>{q.pregunta}</legend>
-              <div class="clear-left flex flex-wrap gap-2 pt-4 pl-8 text-foreground">
-                {Object.entries(t.respuestas).map(([v, label]) => (
-                  <label class={pill}><input class="sr-only" type="radio" name={`q${i}`} value={v} />{label}</label>
-                ))}
-              </div>
-            </fieldset>
-          </li>
-        ))}
-      </ol>
-      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Button size="lg" type="submit">{t.submit}</Button>
-        <p class="type-caption font-medium" role="status" aria-live="polite" data-status></p>
+    <div class="mt-12 max-w-3xl scroll-mt-[calc(var(--spacing-nav)+1rem)] lg:mt-16" id="evaluacion">
+      {/* Inicio del test */}
+      <div class="glow rounded-[2rem] bg-[#141417] p-7 text-white sm:p-10" data-start>
+        <p class="type-caption font-medium text-white/70">{t.minutos}</p>
+        <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {areas.map((a) => (
+            <li class="flex flex-col gap-3 rounded-2xl bg-white/[.06] p-4">
+              <Icon name={a.icon} className="size-6 text-[#b39bff]" />
+              <span class="font-medium">{a.nombre}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-6 max-w-lg text-white/75">{t.comenzarLead}</p>
+        <Button size="lg" className="mt-6" type="button" data-begin>{t.comenzar}<ArrowRight /></Button>
       </div>
-    </form>
 
-    <div class="mt-16 scroll-mt-[calc(var(--spacing-nav)+1rem)]" id="resultado" hidden data-niveles={JSON.stringify(t.niveles)}>
-      <h2 class="type-title outline-none" tabindex="-1">{t.resultado}: <span data-score></span> {t.de} {t.preguntas.length} {t.cubiertos}</h2>
-      <ul class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {areas.map((a) => (
-          <li class="flex flex-col gap-3 rounded-3xl bg-card p-7" data-area={a.id}>
+      {/* Una pregunta a la vez */}
+      <div class="surface p-6 hover:translate-y-0 sm:p-10" data-quiz data-pregunta={t.pregunta} data-de={t.de} hidden>
+        <div class="flex items-center justify-between gap-4 type-caption">
+          <span class="font-medium" data-paso aria-live="polite"></span>
+          <span class="inline-flex items-center gap-2 rounded-full bg-background px-3 py-1 text-signal" data-area-chip></span>
+        </div>
+        <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden="true">
+          <div class="h-full w-0 rounded-full bg-[linear-gradient(90deg,#6610f2,#a15cff)] transition-[width] duration-500 ease-(--ease-soft)" data-barra></div>
+        </div>
+        {t.preguntas.map((q, i) => (
+          <div class="quiz-step mt-8" role="group" aria-labelledby={`q${i}`} data-step={i} data-area={q.area} data-pregunta={q.pregunta} hidden>
+            <h2 class="min-h-[2.3em] type-heading text-pretty outline-none" id={`q${i}`} tabindex="-1">{q.pregunta}</h2>
+            <div class="mt-6 grid gap-3 sm:grid-cols-3">
+              {Object.entries(t.respuestas).map(([v, label]) => (
+                <button class={answer} type="button" aria-pressed="false" data-v={v}>
+                  <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-signal transition-colors group-aria-pressed:bg-white/20 group-aria-pressed:text-white"><Icon name={icons[v]} className="size-5" /></span>{label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+        <Button variant="link" className="mt-8" type="button" data-back><ArrowLeft />{t.anterior}</Button>
+      </div>
+    </div>
+
+    {/* Resultado */}
+    <div class="mt-16 max-w-5xl scroll-mt-[calc(var(--spacing-nav)+1rem)]" id="resultado" hidden data-niveles={JSON.stringify(t.niveles)} data-global={JSON.stringify(t.global)}>
+      <div class="flex flex-col items-start gap-8 sm:flex-row sm:items-center" data-pop>
+        <div class="relative grid size-40 shrink-0 place-items-center" aria-hidden="true">
+          <svg class="absolute inset-0 size-full -rotate-90" viewBox="0 0 120 120">
+            <defs><linearGradient id="anillo" x1="0" x2="1"><stop offset="0" stop-color="#6610f2" /><stop offset="1" stop-color="#a15cff" /></linearGradient></defs>
+            <circle cx="60" cy="60" r="52" fill="none" stroke="var(--secondary)" stroke-width="10" />
+            <circle class="transition-[stroke-dashoffset] duration-[1600ms] ease-(--ease-soft)" cx="60" cy="60" r="52" fill="none" stroke="url(#anillo)" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" data-anillo />
+          </svg>
+          <span class="text-5xl font-semibold tracking-tight tabular-nums"><span class="text-gradient" data-cuenta>0</span><span class="text-xl text-subtle">/{t.preguntas.length}</span></span>
+        </div>
+        <div>
+          <h2 class="type-title outline-none" tabindex="-1">{t.resultado}: <span data-score></span> {t.de} {t.preguntas.length} {t.cubiertos}</h2>
+          <p class="mt-3 type-lead text-muted-foreground" data-mensaje-global></p>
+        </div>
+      </div>
+      <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {areas.map((a, k) => (
+          <li class="surface flex flex-col gap-3 p-7" data-area={a.id} data-pop style={`--rd:${300 + k * 120}ms`}>
+            <Icon name={a.icon} className="size-6 text-signal" />
             <h3 class="type-heading">{a.nombre}</h3>
-            <p class="flex gap-1.5" aria-hidden="true">{Array.from({ length: a.total }, () => <span class="h-2 flex-1 rounded-full bg-input data-on:bg-signal" />)}</p>
+            <p class="flex gap-1.5" aria-hidden="true">{Array.from({ length: a.total }, (_, j) => <span class="h-2 flex-1 rounded-full bg-input transition-colors duration-500 data-on:bg-signal" style={`transition-delay:${600 + k * 120 + j * 150}ms`} />)}</p>
             <p class="font-medium"><span data-nivel></span> <span class="type-caption text-muted-foreground">(<span data-n></span> {t.de} {a.total})</span></p>
           </li>
         ))}
       </ul>
       <h3 class="mt-12 type-heading">{t.revisar}</h3>
       <p class="mt-3 text-muted-foreground" data-todo-bien hidden>{t.todoBien}</p>
-      <ul class="mt-4 border-b border-border" data-debiles>
+      <ul class="mt-4 grid gap-3" data-debiles>
         {t.preguntas.map((q, i) => (
-          <li class="flex flex-col gap-1 border-t border-border py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8" data-q={i} data-area={q.area} data-pregunta={q.pregunta} hidden>
-            <span><span class="type-caption font-medium text-signal">{t.areas[q.area].nombre}</span><br />{q.debil}</span>
+          <li class="surface flex flex-col gap-2 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8" data-q={i} data-area={q.area} data-pregunta={q.pregunta} hidden>
+            <span class="flex gap-4"><Icon name={t.areas[q.area].icon} className="mt-0.5 size-5 shrink-0 text-signal" /><span><span class="type-caption font-medium text-signal">{t.areas[q.area].nombre}</span><br />{q.debil}</span></span>
             <a class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-sm font-medium text-signal hover:underline" href={url(t.areas[q.area].ir)}>{t.ver}<ChevronRight className="size-4" /></a>
           </li>
         ))}
       </ul>
-      <div class="mt-12 rounded-3xl bg-card p-7 lg:p-9">
-        <p class="max-w-xl text-muted-foreground">{t.ctaLead}</p>
-        <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Button size="lg" href="#contacto" data-tipo="diagnostico" data-interes="diagnostico" data-evento="evaluacion_contacto" data-mensaje={t.mensaje}>{t.cta}</Button>
-          <Button variant="link" className="px-0" type="button" data-repetir>{t.repetir}</Button>
+      <div class="glow mt-12 flex flex-col gap-6 rounded-[2rem] bg-[#141417] p-7 text-white sm:p-10 lg:flex-row lg:items-center lg:justify-between" data-pop>
+        <div>
+          <h3 class="type-title">{t.ctaTitle}</h3>
+          <p class="mt-3 max-w-xl text-white/75">{t.ctaLead}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button size="lg" href="#contacto" data-tipo="asesoria" data-interes="diagnostico" data-evento="evaluacion_contacto" data-mensaje={t.mensaje}>{t.cta}<ArrowRight /></Button>
+          <Button variant="link" className="text-[#c9b5ff]" type="button" data-repetir>{t.repetir}</Button>
         </div>
       </div>
     </div>
@@ -73,52 +113,105 @@ const pill = 'inline-flex min-h-11 min-w-16 cursor-pointer items-center justify-
 
 <script>
   import { clarityEvent } from '../scripts/clarity.js';
-  const form = document.getElementById('evaluacion');
+  const app = document.getElementById('evaluacion');
+  const start = app.querySelector('[data-start]');
+  const quiz = app.querySelector('[data-quiz]');
+  const steps = [...quiz.querySelectorAll('[data-step]')];
+  const back = quiz.querySelector('[data-back]');
   const out = document.getElementById('resultado');
-  const status = form.querySelector('[data-status]');
   const niveles = JSON.parse(out.dataset.niveles);
-  const sets = [...form.querySelectorAll('fieldset')];
-  const answer = (f) => f.querySelector('input:checked')?.value;
+  const global = JSON.parse(out.dataset.global);
+  const areaNames = Object.fromEntries([...out.querySelectorAll('li[data-area]:not([data-q])')].map((c) => [c.dataset.area, c.querySelector('h3').textContent]));
+  const answers = []; // [{ v: 'si' | 'no' | 'nose', label }]
+  let cur = 0;
+  let busy = false;
 
-  form.addEventListener('change', (e) => {
-    e.target.closest('fieldset').removeAttribute('data-missing');
-    if (!form.dataset.started) { form.dataset.started = '1'; clarityEvent('evaluacion_inicio'); }
-  }, { capture: true });
+  const show = (i, dir = 1) => {
+    cur = i;
+    steps.forEach((s, k) => { s.hidden = k !== i; });
+    steps[i].style.setProperty('--dir', dir);
+    quiz.querySelector('[data-paso]').textContent = `${quiz.dataset.pregunta} ${i + 1} ${quiz.dataset.de} ${steps.length}`;
+    quiz.querySelector('[data-area-chip]').textContent = areaNames[steps[i].dataset.area];
+    quiz.querySelector('[data-barra]').style.width = `${(i / steps.length) * 100}%`;
+    back.hidden = i === 0;
+    steps[i].querySelector('h2').focus({ preventScroll: true });
+  };
 
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const missing = sets.filter((f) => !answer(f));
-    sets.forEach((f) => f.toggleAttribute('data-missing', missing.includes(f)));
-    if (missing.length) { status.textContent = `${form.dataset.faltan} (${missing.length})`; missing[0].querySelector('input').focus(); return; }
-    status.textContent = '';
+  app.querySelector('[data-begin]').addEventListener('click', () => {
+    start.hidden = true;
+    quiz.hidden = false;
+    show(0);
+    app.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    clarityEvent('evaluacion_inicio');
+  });
+
+  // Al contestar se marca la respuesta y, tras un momento, pasa sola a la siguiente (o al resultado).
+  quiz.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-v]');
+    if (!b || busy) return;
+    busy = true;
+    b.closest('[data-step]').querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    answers[cur] = { v: b.dataset.v, label: b.textContent.trim() };
+    quiz.querySelector('[data-barra]').style.width = `${((cur + 1) / steps.length) * 100}%`;
+    setTimeout(() => { busy = false; cur < steps.length - 1 ? show(cur + 1) : finish(); }, 420);
+  });
+  back.addEventListener('click', () => { if (cur > 0) show(cur - 1, -1); });
+
+  function finish() {
     // Cubierto = «Sí»; «No» y «No sé» cuentan como punto a revisar.
-    const ok = sets.map((f) => answer(f) === 'si');
-    out.querySelector('[data-score]').textContent = ok.filter(Boolean).length;
+    const ok = answers.map((a) => a.v === 'si');
+    const score = ok.filter(Boolean).length;
+    quiz.hidden = true;
+    out.querySelector('[data-score]').textContent = score;
+    out.querySelector('[data-mensaje-global]').textContent = score >= 8 ? global.bien : score >= 5 ? global.mejorar : global.atencion;
     out.querySelectorAll('li[data-area]:not([data-q])').forEach((card) => {
-      const mine = ok.filter((_, i) => sets[i].dataset.area === card.dataset.area);
+      const mine = ok.filter((_, i) => steps[i].dataset.area === card.dataset.area);
       const n = mine.filter(Boolean).length;
       card.querySelector('[data-n]').textContent = n;
       card.querySelector('[data-nivel]').textContent = n === mine.length ? niveles.bien : n * 2 >= mine.length ? niveles.mejorar : niveles.atencion;
-      card.querySelectorAll('[aria-hidden] span').forEach((s, i) => s.toggleAttribute('data-on', i < n));
+      card.querySelectorAll('[aria-hidden] span').forEach((s) => s.removeAttribute('data-on'));
     });
     out.querySelectorAll('[data-debiles] [data-q]').forEach((li, i) => { li.hidden = ok[i]; });
     out.querySelector('[data-todo-bien]').hidden = !ok.every(Boolean);
     out.hidden = false;
-    out.querySelector('h2').focus();
+    out.querySelector('h2').focus({ preventScroll: true });
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Anillo, cuenta y barras se llenan después de mostrarse (la transición necesita un cuadro en el estado inicial).
+    const ring = out.querySelector('[data-anillo]');
+    const num = out.querySelector('[data-cuenta]');
+    ring.style.transition = 'none';
+    ring.setAttribute('stroke-dashoffset', 100);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      ring.style.transition = '';
+      ring.setAttribute('stroke-dashoffset', 100 - (score / steps.length) * 100);
+      out.querySelectorAll('li[data-area]:not([data-q])').forEach((card) => {
+        const n = Number(card.querySelector('[data-n]').textContent);
+        card.querySelectorAll('[aria-hidden] span').forEach((s, i) => s.toggleAttribute('data-on', i < n));
+      });
+      const t0 = performance.now();
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / 1400);
+        num.textContent = Math.round((1 - (1 - p) ** 3) * score);
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }));
     clarityEvent('evaluacion_resultado');
-  });
+  }
 
   // El resultado viaja en el mensaje del formulario; la persona lo puede editar antes de enviar.
   out.querySelector('[data-mensaje]').addEventListener('click', (e) => {
-    const lines = [...out.querySelectorAll('[data-debiles] [data-q]:not([hidden])')].map((li) => `- ${li.dataset.pregunta} ${sets[li.dataset.q].querySelector('input:checked').parentElement.textContent}`);
+    const lines = answers.map((a, i) => (a.v === 'si' ? null : `- ${steps[i].dataset.pregunta} ${a.label}`)).filter(Boolean);
     const msg = document.getElementById('mensaje');
     if (msg) msg.value = `${e.currentTarget.dataset.mensaje}\n${lines.join('\n') || '-'}`;
   });
 
   out.querySelector('[data-repetir]').addEventListener('click', () => {
-    form.reset();
-    delete form.dataset.started;
+    answers.length = 0;
+    quiz.querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
     out.hidden = true;
-    form.querySelector('input').focus();
+    quiz.hidden = false;
+    show(0);
+    app.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 </script>

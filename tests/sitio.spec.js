@@ -155,19 +155,20 @@ test('4. El formulario valida, trae elegidos el tipo y el interés, y confirma e
   await form.locator('[name="telefono"]').fill('abc');
   await form.locator('[name="telefono"]').blur(); // el error del teléfono aparece al salir y mueve el botón
   await submit.click();
-  for (const name of ['nombre', 'empresa', 'correo', 'telefono', 'mensaje', 'privacidad']) {
+  for (const name of ['interes', 'nombre', 'empresa', 'correo', 'telefono', 'mensaje', 'privacidad']) {
     await expect(form.locator(`#${name}-error`), `sin error en ${name}`).toBeVisible();
   }
   await expect(form.getByRole('status')).toHaveText(site.form.status.check);
   expect(sent).toBeNull();
-  // Tipo de solicitud e interés no se piden: llegan elegidos (asesoría, «aún no lo sé») y van plegados.
-  await expect(form.locator('[name="tipo"]')).toHaveValue(site.form.tipos[0]);
-  await expect(form.locator('[name="interes"]')).toHaveValue(site.form.labels.other);
-  await expect(form.locator('[name="tipo"]')).toBeHidden();
-  // «Cambiar» los despliega.
-  await form.getByText(site.form.labels.change, { exact: true }).click();
-  await form.locator('[name="tipo"]').selectOption('Diagnóstico');
-  await form.locator('[name="interes"]').selectOption('Fortinet');
+  // Tipo de solicitud llega elegido (asesoría); el interés se elige tocando una opción.
+  await expect(form.locator('[name="tipo"]:checked')).toHaveValue(site.form.tipos[0]);
+  // «Otro» abre un campo para escribir lo que busca y se envía como «Otro: …».
+  await form.getByText(site.form.labels.other, { exact: true }).click();
+  await form.locator('[name="interes_otro"]').fill('Cámaras');
+  await expect(form.locator('[name="interes"]:checked')).toHaveValue(`${site.form.labels.other}: Cámaras`);
+  await form.getByText('Diagnóstico', { exact: true }).click();
+  await form.getByText(site.form.labels.more).click();
+  await form.getByText('Fortinet', { exact: true }).click();
   await form.locator('[name="nombre"]').fill('Ana López');
   await form.locator('[name="empresa"]').fill('Despacho López');
   await form.locator('[name="correo"]').fill('ana@despacho.com');
@@ -184,8 +185,8 @@ test('4b. «Solicitar cotización de [marca]» llega con la marca elegida', asyn
   await page.goto('/veeam/');
   await page.waitForLoadState('networkidle');
   await page.getByRole('link', { name: site.brandPage.cta('Veeam') }).first().click();
-  await expect(page.locator('[name="interes"]')).toHaveValue('Veeam');
-  await expect(page.locator('[name="tipo"]')).toHaveValue(site.form.tipoIds.cotizacion);
+  await expect(page.locator('[name="interes"]:checked')).toHaveValue('Veeam');
+  await expect(page.locator('[name="tipo"]:checked')).toHaveValue(site.form.tipoIds.cotizacion);
 });
 
 test('4c. Cada servicio lleva al formulario con su interés elegido', async ({ page }) => {
@@ -202,11 +203,11 @@ test('4c. Cada servicio lleva al formulario con su interés elegido', async ({ p
     await item.getByRole('link').click();
   };
   await ask('soporte');
-  await expect(page.locator('[name="interes"]')).toHaveValue(s.title);
-  await expect(page.locator('[name="tipo"]')).toHaveValue(site.form.tipoIds.cotizacion);
+  await expect(page.locator('[name="interes"]:checked')).toHaveValue(s.title);
+  await expect(page.locator('[name="tipo"]:checked')).toHaveValue(site.form.tipoIds.cotizacion);
   // El de diagnóstico además cambia el tipo de solicitud.
   await ask('diagnostico');
-  await expect(page.locator('[name="tipo"]')).toHaveValue(site.form.tipoIds.diagnostico);
+  await expect(page.locator('[name="tipo"]:checked')).toHaveValue(site.form.tipoIds.diagnostico);
 });
 
 test('4d. Servicios: al abrir uno se cierra el anterior y el título pulsado no salta', async ({ page }) => {
@@ -268,7 +269,7 @@ test.describe('5. Movimiento reducido en el sistema', () => {
   });
 });
 
-test('6. Sin WebGL: carga el texto y el escudo se queda como imagen fija', async ({ page }) => {
+test('6. Sin WebGL: carga el texto y aparece el mockup del panel, sin 3D', async ({ page }) => {
   await rejectCookies(page);
   await page.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext;
@@ -276,7 +277,7 @@ test('6. Sin WebGL: carga el texto y el escudo se queda como imagen fija', async
   });
   await page.goto('/');
   await expect(page.locator('h1')).toHaveText(site.hero.title);
-  await expect(page.locator('#top img')).toBeVisible();
+  await expect(page.locator('#top .mock-phone')).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(page.locator('#top canvas')).toHaveCount(0);
 });
@@ -418,7 +419,10 @@ test('10. Insignias: en gris y a color con hover y con foco (escritorio); a colo
     expect(await style(imgs.first())).toEqual(COLOR);
     return;
   }
-  const [first, second] = [imgs.nth(0), imgs.nth(1)];
+  // En el inicio la fila se desliza sola; el globo con el nombre y el foco se prueban en /nosotros, donde está quieta.
+  await page.goto('/nosotros/');
+  const still = badges(page.locator('main'));
+  const [first, second] = [still.nth(0), still.nth(1)];
   const tip = (img) => img.locator('xpath=following-sibling::*[1]'); // el globo con el nombre
   await first.scrollIntoViewIfNeeded();
   expect(await style(first)).toEqual(GRAY);
@@ -522,20 +526,19 @@ test('11d. Preguntas frecuentes a la vista y en datos estructurados; la empresa,
   for (const path of ['/guias/', ...site.guides.map((g) => `/${g.slug}/`)]) expect((await request.get(path)).status(), path).toBe(404);
 });
 
-test('11e. La autoevaluación pide todas las respuestas, califica por área y lleva el resultado al formulario', async ({ page }) => {
+test('11e. La autoevaluación va pregunta por pregunta, califica por área y lleva el resultado al formulario', async ({ page }) => {
   await rejectCookies(page);
   const t = site.assessment;
   await page.goto('/');
   await page.getByRole('link', { name: new RegExp(t.start) }).click();
   await expect(page.locator('h1')).toHaveText(t.title);
-  await page.waitForLoadState(); // el script del formulario ya corre
-  await page.getByRole('button', { name: t.submit }).click();
-  await expect(page.getByRole('status').filter({ hasText: t.faltan })).toBeVisible();
-  await expect(page.locator('#resultado')).toBeHidden();
-  // Todo «Sí» menos la pregunta del respaldo probado (índice 7), que se contesta «No sé».
-  const groups = page.locator('#evaluacion fieldset');
-  for (let i = 0; i < t.preguntas.length; i++) await groups.nth(i).getByText(i === 7 ? t.respuestas.nose : t.respuestas.si, { exact: true }).click();
-  await page.getByRole('button', { name: t.submit }).click();
+  await page.getByRole('button', { name: t.comenzar }).click();
+  // Todo «Sí» menos la pregunta del respaldo probado (índice 7), que se contesta «No sé». Cada respuesta avanza sola.
+  for (let i = 0; i < t.preguntas.length; i++) {
+    const step = page.locator(`[data-step="${i}"]`);
+    await expect(step).toBeVisible();
+    await step.getByRole('button', { name: i === 7 ? t.respuestas.nose : t.respuestas.si, exact: true }).click();
+  }
   const out = page.locator('#resultado');
   await expect(out.getByRole('heading', { level: 2 })).toContainText(`9 ${t.de} ${t.preguntas.length}`);
   await expect(out.locator('[data-area="respaldo"]:not([data-q]) [data-nivel]')).toHaveText(t.niveles.mejorar);
@@ -544,6 +547,7 @@ test('11e. La autoevaluación pide todas las respuestas, califica por área y ll
   await expect(out.getByText(t.preguntas[0].debil)).toBeHidden();
   await out.getByRole('link', { name: t.cta }).click();
   await expect(page.locator('#mensaje')).toHaveValue(new RegExp(t.preguntas[7].pregunta.replace(/[?¿]/g, '.')));
+  await expect(page.locator('[name="tipo"]:checked')).toHaveValue(site.form.tipoIds.asesoria);
 });
 
 test('12. Teléfono primero: ninguna página se desborda a lo ancho', async ({ page }) => {

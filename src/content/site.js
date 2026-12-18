@@ -7,7 +7,7 @@ export const visible = (d) => Boolean(d) && !d.pendiente;
 
 export const seo = {
   home: {
-    title: 'DEFYNIA: ciberseguridad, redes y TI para empresas en Jalisco y CDMX',
+    title: 'DEFYNIA: ciberseguridad, redes y TI para empresas',
     description: 'Integrador de tecnología con oficinas en Zapopan y Ciudad de México: ciberseguridad, redes, servidores, respaldo y soporte 8x5 o 24/7. Fortinet, SentinelOne, HPE Aruba Networking, Nutanix y Veeam.',
   },
   privacy: {
@@ -64,6 +64,26 @@ export const hero = {
   secondary: 'Ver soluciones',
   place: 'Integrador de tecnología para empresas',
   brands: 'Marcas que integramos',
+  // Mockup después de la entrada del logo: el trabajo de todos los días de un cliente, ya protegido (no es un producto).
+  // Laptop: su bandeja de correo con un correo falso bloqueado. Teléfono: pantalla bloqueada con dos avisos del sistema.
+  mock: {
+    ventana: 'Correo · Su empresa',
+    correos: [
+      ['Contabilidad', 'Facturas de diciembre'],
+      ['Aviso de su banco', 'Verifique su contraseña hoy', true],
+      ['Dirección', 'Junta del lunes'],
+      ['Ventas', 'Cotización actualizada'],
+    ],
+    bloqueado: 'Bloqueado',
+    aviso: ['Correo falso bloqueado', 'Pedía la contraseña de su banco'],
+    estado: ['Conexión segura', 'Respaldo al día'],
+    hora: '9:41',
+    dia: 'lunes',
+    notas: [
+      ['Wi-Fi Oficina', 'Conectado de forma segura'],
+      ['Respaldo', 'La copia de anoche se completó'],
+    ],
+  },
 };
 
 // Quiénes somos, en el inicio (justo después del hero) y en /nosotros. Datos del portafolio de la empresa.
@@ -540,7 +560,7 @@ export const brandPage = {
 // Por qué DEFYNIA (respuestas, V-1): los cuatro diferenciadores de más peso comercial.
 // La experiencia y el 24/7 ya están en «Quiénes somos»; aquí no se repiten. La tercera tarjeta lleva las insignias.
 export const why = {
-  title: 'Por qué DEFYNIA',
+  title: '¿Por qué elegirnos?',
   items: [
     ['layers', 'Un solo aliado', 'Seguridad, redes, servidores y respaldo con un mismo equipo.'],
     ['clipboard-list', 'A la medida', 'Solo lo que su operación necesita: ni de menos, ni de más.'],
@@ -550,6 +570,7 @@ export const why = {
 export const sectors = {
   title: 'Sectores que atendemos',
   items: ['Industria', 'Comercio', 'Finanzas', 'Salud', 'Educación', 'Gobierno', 'Transporte'],
+  mas: 'y más',
   marcas: 'Fabricantes que nos respaldan',
   marcasLead: 'Somos partners de los fabricantes que integramos: nos dan respaldo técnico y precios para proyectos de cualquier tamaño.',
 };
@@ -593,24 +614,33 @@ export const assessment = {
   start: 'Empezar la evaluación',
   minutos: '2 minutos · sin registro',
   respuestas: { si: 'Sí', no: 'No', nose: 'No sé' },
-  submit: 'Ver mi resultado',
-  faltan: 'Faltan preguntas por contestar.',
+  comenzar: 'Comenzar el test',
+  comenzarLead: 'Una pregunta a la vez. Conteste lo que sepa: «No sé» también cuenta.',
+  pregunta: 'Pregunta',
+  anterior: 'Anterior',
   resultado: 'Su resultado',
   de: 'de',
   cubiertos: 'puntos cubiertos',
   niveles: { bien: 'Bien cubierto', mejorar: 'Puede mejorar', atencion: 'Requiere atención' },
+  // Mensaje general según el puntaje (8 o más: bien; 5 o más: mejorar; menos: atención).
+  global: {
+    bien: 'Su empresa tiene una base sólida.',
+    mejorar: 'Buena base, con puntos que conviene reforzar.',
+    atencion: 'Hay riesgos que conviene atender pronto.',
+  },
   revisar: 'Lo que conviene revisar',
   todoBien: 'Todo lo que preguntamos está cubierto. Una revisión periódica ayuda a que siga así.',
   ver: 'Ver cómo se resuelve',
-  cta: 'Revisar esto con un ingeniero',
-  ctaLead: 'Le enviamos su resultado junto con la solicitud, para que la llamada empiece por lo importante.',
+  cta: 'Solicitar asesoría',
+  ctaTitle: '¿Lo revisamos juntos?',
+  ctaLead: 'Un ingeniero revisa su resultado con usted, sin costo. Lo enviamos junto con la solicitud para que la llamada empiece por lo importante.',
   repetir: 'Contestar de nuevo',
   mensaje: 'Hice la autoevaluación del sitio. Puntos a revisar:',
   areas: {
-    proteccion: { nombre: 'Protección', ir: 'ciberseguridad/' },
-    red: { nombre: 'Red e internet', ir: 'redes/' },
-    respaldo: { nombre: 'Respaldo', ir: 'respaldo/' },
-    soporte: { nombre: 'Soporte', ir: 'servicios/#servicio-administrados' },
+    proteccion: { nombre: 'Protección', ir: 'ciberseguridad/', icon: 'shield-check' },
+    red: { nombre: 'Red e internet', ir: 'redes/', icon: 'wifi' },
+    respaldo: { nombre: 'Respaldo', ir: 'respaldo/', icon: 'database' },
+    soporte: { nombre: 'Soporte', ir: 'servicios/#servicio-administrados', icon: 'headset' },
   },
   // pregunta: se contesta «Sí» cuando está cubierto; debil: la línea que se muestra si no (o si «No sé»).
   preguntas: [
@@ -815,14 +845,18 @@ export const form = {
     interes: 'Solución o servicio de interés',
     mensaje: 'Descripción breve',
     // El tipo y el interés llegan elegidos según el botón que trajo a la persona; aquí se pueden cambiar.
-    context: 'Su solicitud',
-    change: 'Cambiar',
+    // El formulario va en dos pasos con título; el tipo y el interés llegan elegidos según el botón que trajo a la persona.
+    paso1: '¿En qué le ayudamos?',
+    paso2: 'Sus datos',
+    more: 'Ver servicios y marcas',
+    otroTexto: 'Cuéntenos qué busca',
+    otroPlaceholder: 'Ej. cámaras, telefonía, licencias…',
     optional: '(opcional)',
     choose: 'Seleccione…',
     servicesGroup: 'Servicios',
     solutionsGroup: 'Soluciones',
     brandsGroup: 'Marcas',
-    other: 'Aún no lo sé',
+    other: 'Otro',
   },
   placeholders: {
     nombre: 'Ana López…',

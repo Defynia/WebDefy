@@ -4,7 +4,6 @@
 // frecuentes y equipos más pedidos viven en sus páginas (menú Recursos y pie). Casos de éxito: cuando lleguen (V-2).
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import Base from '../layouts/Base.astro';
-import Logo from '../components/Logo.astro';
 import Hero from '../components/Hero.jsx';
 import Contact from '../components/Contact.astro';
 import Certs from '../components/Certs.astro';
@@ -31,8 +30,6 @@ const service = (id) => services.items.find((s) => s.id === id);
 <Base title={seo.home.title} description={seo.home.description} intro>
   <script type="application/ld+json" set:html={ld} />
 
-  {/* Entrada en teléfono (hero.css); en pantalla ancha la entrada es el logo 3D del hero. */}
-  <div class="intro-logo" aria-hidden="true"><div><div><Logo /></div></div></div>
   <Hero client:load hero={hero}
     verbs={chapters.verbos.map(({ dice, solucion }) => ({ dice, href: url(solucion + '/') }))}
     brands={products.map((p) => ({ href: url(p.slug + '/'), label: p.brand }))} />
@@ -45,10 +42,10 @@ const service = (id) => services.items.find((s) => s.id === id);
         <p class="mt-4 max-w-md type-lead text-muted-foreground">{about.text}</p>
         <Button variant="link" className="mt-4 px-0 text-[1.0625rem]" href={url('nosotros/')}>{about.more}<ChevronRight /></Button>
       </header>
-      <dl class="grid gap-3 sm:grid-cols-2">
+      <dl class="grid gap-3 sm:grid-cols-2" data-reveal-group>
         {about.cifras.map(([cifra, texto]) => (
-          <div class="flex flex-col justify-between gap-4 rounded-3xl bg-card p-7 sm:min-h-44 lg:p-9">
-            <dt class="type-title">{cifra}</dt>
+          <div class="metric surface flex flex-col justify-between gap-4 p-7 sm:min-h-44 lg:p-9">
+            <dt class="type-title"><span class="text-gradient tabular-nums" data-count>{cifra}</span></dt>
             <dd class="max-w-xs text-muted-foreground">{texto}</dd>
           </div>
         ))}
@@ -60,11 +57,11 @@ const service = (id) => services.items.find((s) => s.id === id);
   <section class="wrap pb-section" id="soluciones" aria-labelledby="needs-title">
     <h2 class="type-title" id="needs-title">{si.title}</h2>
     <p class="mt-4 max-w-xl type-lead text-muted-foreground">{si.lead}</p>
-    <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
+    <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4" data-reveal-group>
       {solutions.map((s) => (
         <li>
-          <a class="group flex h-full flex-col gap-8 rounded-3xl bg-card p-7 transition-colors hover:bg-accent lg:min-h-80 lg:p-8" href={url(s.slug + '/')}>
-            <span class="grid size-12 place-items-center rounded-2xl bg-background text-signal"><Icon name={s.icon} className="size-6" /></span>
+          <a class="surface group flex h-full flex-col gap-8 p-7 lg:min-h-80 lg:p-8" href={url(s.slug + '/')}>
+            <span class="grid size-12 place-items-center rounded-2xl bg-background text-signal transition-[background,color,rotate,scale] duration-500 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-[linear-gradient(135deg,#6610f2,#8a3ffc)] group-hover:text-white"><Icon name={s.icon} className="size-6" /></span>
             <span class="grid gap-2">
               <span class="type-caption font-medium text-signal">{s.nombre}</span>
               <span class="type-heading text-balance">{s.frase}</span>
@@ -90,11 +87,11 @@ const service = (id) => services.items.find((s) => s.id === id);
         </header>
         <Button href={url('servicios/')}>{services.home.more}</Button>
       </div>
-      <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
+      <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4" data-reveal-group>
         {services.home.items.map(([id, nombre]) => (
           <li>
-            <a class="group flex h-full items-center gap-4 rounded-3xl bg-background p-6 font-semibold transition-colors hover:text-signal lg:flex-col lg:items-start lg:gap-10 lg:p-8" href={`${url('servicios/')}#servicio-${id}`}>
-              <Icon name={service(id).icon} className="size-6 shrink-0 text-signal" />
+            <a class="surface group flex h-full items-center gap-4 p-6 font-semibold [--surface-bg:var(--background)] hover:text-signal lg:flex-col lg:items-start lg:gap-10 lg:p-8" href={`${url('servicios/')}#servicio-${id}`}>
+              <Icon name={service(id).icon} className="size-6 shrink-0 text-signal transition-transform duration-500 group-hover:scale-125" />
               <span class="type-heading">{nombre}</span>
             </a>
           </li>
@@ -104,25 +101,26 @@ const service = (id) => services.items.find((s) => s.id === id);
     </div>
   </section>
 
-  {/* Por qué DEFYNIA: tres tarjetas (la tercera con las insignias) y una franja con fabricantes y sectores. */}
+  {/* ¿Por qué elegirnos?: tres tarjetas del mismo alto (la tercera con las insignias en una fila que se desliza) y una
+      franja con fabricantes y sectores. */}
   <section class="wrap py-section" id="por-que" aria-labelledby="why-title">
     <h2 class="type-title" id="why-title">{why.title}</h2>
-    <div class="mt-10 grid gap-3 lg:mt-14 lg:grid-cols-3">
+    <div class="mt-10 grid gap-3 lg:mt-14 lg:grid-cols-3" data-reveal-group>
       {why.items.map(([icon, titulo, texto]) => (
-        <div class="rounded-3xl bg-card p-7 lg:p-9">
-          <Icon name={icon} className="size-6 text-signal" />
+        <div class="surface group p-7 lg:p-9">
+          <Icon name={icon} className="size-6 text-signal transition-transform duration-500 group-hover:scale-125" />
           <h3 class="mt-8 type-heading">{titulo}</h3>
           <p class="mt-2 text-muted-foreground">{texto}</p>
         </div>
       ))}
-      <div class="rounded-3xl bg-card p-7 lg:p-9">
-        <Icon name="shield-check" className="size-6 text-signal" />
+      <div class="surface group min-w-0 p-7 lg:p-9">
+        <Icon name="shield-check" className="size-6 text-signal transition-transform duration-500 group-hover:scale-125" />
         <h3 class="mt-8 type-heading">{why.certificados}</h3>
         <p class="mt-2 text-muted-foreground">{certificacionesTexto}</p>
-        <div class="mt-6"><Certs compact /></div>
+        <div class="mt-5"><Certs compact /></div>
       </div>
     </div>
-    <div class="mt-3 grid gap-8 rounded-3xl border border-border p-7 lg:grid-cols-2 lg:gap-0 lg:p-9">
+    <div class="surface mt-3 grid gap-8 p-7 [--surface-bg:transparent] hover:translate-y-0 lg:grid-cols-2 lg:gap-0 lg:p-9" data-reveal>
       <div class="lg:pr-9">
         <h3 class="font-semibold">{sectors.marcas}</h3>
         <ul class="mt-4 flex flex-wrap gap-2" translate="no">
@@ -132,20 +130,23 @@ const service = (id) => services.items.find((s) => s.id === id);
       </div>
       <div class="lg:border-l lg:border-border lg:pl-9">
         <h3 class="font-semibold">{sectors.title}</h3>
-        <ul class="mt-4 flex flex-wrap gap-2">{sectors.items.map((x) => <li class="rounded-full border border-input px-3.5 py-1.5 type-caption">{x}</li>)}</ul>
+        <ul class="mt-4 flex flex-wrap gap-2" data-reveal-group>
+          {sectors.items.map((x) => <li class="sector">{x}</li>)}
+          <li class="sector sector--more">{sectors.mas}</li>
+        </ul>
       </div>
     </div>
   </section>
 
   {/* Al final, antes del formulario: una autoevaluación que le dice algo de su propia empresa, sin pedir correo. */}
   <section class="wrap pb-section" aria-labelledby="eval-title">
-    <a class="group flex flex-col gap-6 rounded-3xl bg-foreground p-7 text-background transition-opacity hover:opacity-95 sm:p-10 lg:flex-row lg:items-center lg:justify-between lg:p-14" href={url('evaluacion/')} data-evento="evaluacion_inicio_home">
+    <a class="glow group flex flex-col gap-6 rounded-[2rem] bg-[#141417] p-7 text-white transition-[translate,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgb(102_16_242/.7)] sm:p-10 lg:flex-row lg:items-center lg:justify-between lg:p-14" href={url('evaluacion/')} data-evento="evaluacion_inicio_home" data-reveal>
       <span class="grid gap-3">
         <span class="type-caption font-medium opacity-70">{assessment.minutos}</span>
-        <h2 class="type-title text-balance" id="eval-title">{assessment.title}</h2>
+        <h2 class="type-title text-balance" id="eval-title" data-plain>{assessment.title}</h2>
         <span class="max-w-xl opacity-80">{assessment.lead}</span>
       </span>
-      <span class="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full bg-background px-6 font-medium text-foreground lg:self-center">{assessment.start}<ArrowRight className="size-5 transition-transform group-hover:translate-x-1" /></span>
+      <span class="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full bg-[linear-gradient(135deg,#6610f2,#8a3ffc)] px-6 font-medium text-white shadow-[0_10px_24px_-10px_rgb(102_16_242/.9)] lg:self-center">{assessment.start}<ArrowRight className="size-5 transition-transform group-hover:translate-x-1" /></span>
     </a>
   </section>
 

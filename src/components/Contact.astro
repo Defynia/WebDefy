@@ -8,12 +8,11 @@ import { url } from '../scripts/url.js';
 const digits = (v) => v.replace(/\D/g, '');
 const phones = contact.oficinas.filter((o) => visible(o.telefono));
 const subject = encodeURIComponent(t.emailSubject);
-// Opciones de «Solución o servicio de interés». El id es el que usan ?interes= y data-interes.
+// Opciones de «Solución o servicio de interés». El id es el que usan ?interes= y data-interes («otro» lo agrega el formulario).
 const interests = [
   { group: form.labels.solutionsGroup, options: solutions.map((s) => ({ id: s.slug, label: s.nombre })) },
   { group: form.labels.servicesGroup, options: services.items.map((s) => ({ id: s.id, label: s.title })) },
   { group: form.labels.brandsGroup, options: products.map((p) => ({ id: p.slug, label: p.brand })) },
-  { options: [{ id: 'otro', label: form.labels.other }] },
 ];
 const link = 'rounded-sm underline decoration-input underline-offset-4 transition-colors hover:text-signal hover:decoration-current';
 ---
@@ -23,7 +22,7 @@ const link = 'rounded-sm underline decoration-input underline-offset-4 transitio
       <h2 class="type-title" id="contact-title">{t.title}</h2>
       <p class="mt-4 max-w-md type-lead text-muted-foreground">{t.text}</p>
     </div>
-    <div class="rounded-3xl bg-card p-5 sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:p-10">
+    <div class="form-card rounded-[2rem] bg-card p-5 sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:p-10" data-reveal>
       <ContactForm client:load form={form} interests={interests} turnstileSitekey={contact.turnstileSitekey} privacyHref={url('aviso-de-privacidad/')} />
     </div>
     <div class="grid max-w-md content-start gap-9">

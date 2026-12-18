@@ -31,8 +31,9 @@ const words = (title, verbs) => title.split(' ').map((raw) => {
 // se posa en su hueco y aparecen el menú y el mensaje. La fase vive en <html data-phase> (la pone Base.astro antes de
 // pintar): «intro» → «enter» → sin atributo; hero.css mueve con ella las piezas marcadas hero-word y hero-late.
 // Cualquier gesto (scroll, tecla, clic) salta la entrada.
-// En teléfono la fase es «flat»: la entrada es el logo plano, solo con CSS (hero.css), y el 3D se carga al terminar.
 // Sin WebGL o con movimiento reducido no hay entrada: mensaje completo y el escudo como imagen fija.
+// Al final el escudo se vuelve un mockup (laptop y teléfono con el panel, <Mockup>): <section data-mock="on">. El 3D solo
+// se carga para la entrada; sin ella (visita repetida) el mockup aparece directo y no se baja three.js.
 export default function Hero({ hero, verbs, brands }) {
   const ref = useRef(null);
   const stage = useRef(null);
@@ -46,8 +47,16 @@ export default function Hero({ hero, verbs, brands }) {
     let shield = null;
     let dead = false;
     let hold = 0;
+    let later = [];
+    const intro = root.dataset.phase === 'intro';
+    // El escudo ya posado se desvanece hacia la pantalla de la laptop; después se libera la GPU.
+    const mock = (ms) => later.push(setTimeout(() => {
+      el.dataset.mock = 'on';
+      later.push(setTimeout(() => { shield?.dispose(); shield = null; }, 1500));
+    }, ms));
     const release = () => {
       clearTimeout(hold);
+      if (!later.length) mock(intro ? 1500 : 250); // 1.5 s: lo que tarda el escudo en posarse (dock) y un respiro
       skipOn.forEach((n) => removeEventListener(n, release));
       if (root.dataset.phase === 'intro') {
         root.dataset.phase = 'enter';
@@ -55,10 +64,10 @@ export default function Hero({ hero, verbs, brands }) {
       }
       shield?.dock();
     };
-    if (reducedMotion() || softGPU()) { el.dataset.three = 'off'; release(); return; }
+    if (!intro || reducedMotion() || softGPU()) { el.dataset.three = 'off'; release(); return () => later.forEach(clearTimeout); }
 
     skipOn.forEach((n) => addEventListener(n, release, { passive: true }));
-    hold = setTimeout(release, 1600); // si el 3D tarda en cargar, el mensaje no espera
+    hold = setTimeout(release, 3500); // si el 3D tarda más en cargar (red lenta), el mensaje no espera
     const load = () => import('../scripts/shield.js').then(({ mountShield, ASSEMBLE_MS }) => {
       if (dead) return;
       shield = mountShield(stage.current, {
@@ -72,10 +81,10 @@ export default function Hero({ hero, verbs, brands }) {
         onFail: () => { el.dataset.three = 'off'; release(); },
       });
     });
-    const wait = setTimeout(load, root.dataset.phase === 'flat' ? 2200 : 0);
+    load();
     return () => {
       dead = true;
-      clearTimeout(wait);
+      later.forEach(clearTimeout);
       clearTimeout(hold);
       skipOn.forEach((n) => removeEventListener(n, release));
       shield?.dispose();
@@ -107,7 +116,7 @@ export default function Hero({ hero, verbs, brands }) {
   return (
     <section className="hero relative grid min-h-svh grid-rows-[minmax(0,1fr)_auto] overflow-clip pt-nav" id="top" aria-labelledby="hero-title" ref={ref}>
       {/* El lienzo 3D cubre todo el hero: el logo se arma al centro y el escudo viaja a su hueco. */}
-      <div className="pointer-events-none absolute inset-0 z-1 [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:size-full" aria-hidden="true" ref={stage} />
+      <div className="hero-stage pointer-events-none absolute inset-0 z-1 [&>canvas]:absolute [&>canvas]:inset-0 [&>canvas]:size-full" aria-hidden="true" ref={stage} />
       <div className="wrap relative grid content-center items-center gap-x-16 min-[56.01rem]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="relative z-2 grid justify-items-start gap-5 pb-8 pt-2 min-[56.01rem]:gap-7 min-[56.01rem]:py-8">
           <h1 className="type-display" id="hero-title">
@@ -120,8 +129,9 @@ export default function Hero({ hero, verbs, brands }) {
             <Button variant="link" size="lg" href="#soluciones">{hero.secondary}<ChevronRight /></Button>
           </p>
         </div>
-        <div className="relative order-first h-[clamp(9rem,27svh,15rem)] min-[56.01rem]:order-none min-[56.01rem]:h-[min(60svh,38rem)]" aria-hidden="true" ref={slot}>
+        <div className="hero-slot relative order-first h-[clamp(12rem,30svh,17rem)] min-[56.01rem]:order-none min-[56.01rem]:h-[min(60svh,38rem)]" aria-hidden="true" ref={slot}>
           <img className="hero-fallback absolute inset-0 m-auto h-[62%] w-auto" src={url('assets/logo-shield.svg')} alt="" width="390" height="386" />
+          <Mockup t={hero.mock} />
         </div>
       </div>
       <div className="hero-late wrap relative z-2 [--late:2]">
@@ -132,5 +142,46 @@ export default function Hero({ hero, verbs, brands }) {
         </ul>
       </div>
     </section>
+  );
+}
+
+// Laptop y teléfono con el día a día de un cliente ya protegido (decorativo; texto en site.js → hero.mock). Lo anima
+// hero.css: la tapa se abre, el escudo aparece en la pantalla y da paso al correo; un correo falso se marca como
+// bloqueado y sale el aviso; el teléfono sube con sus notificaciones.
+function Mockup({ t }) {
+  const shield = url('assets/logo-shield.svg');
+  return (
+    <div className="hero-mock">
+      <div className="mock">
+        <div className="mock-laptop">
+          <div className="mock-lid">
+            <div className="mock-screen">
+              <img className="mock-splash" src={shield} alt="" width="390" height="386" />
+              <div className="mock-ui">
+                <p className="mock-win"><i /><i /><i /><span>{t.ventana}</span></p>
+                <ul className="mock-mail">
+                  {t.correos.map(([de, asunto, malo]) => (
+                    <li className={malo ? 'is-bad' : undefined} key={de}>
+                      <span className="mock-avatar">{de[0]}</span>
+                      <span className="mock-mail__txt"><b>{de}</b><span>{asunto}</span></span>
+                      {malo && <em>{t.bloqueado}</em>}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mock-status">{t.estado.map((x) => <span key={x}>{x}</span>)}</p>
+              </div>
+              <p className="mock-toast"><img src={shield} alt="" width="390" height="386" /><span><b>{t.aviso[0]}</b>{t.aviso[1]}</span></p>
+            </div>
+          </div>
+          <div className="mock-base" />
+        </div>
+        <div className="mock-phone">
+          <div className="mock-phone__screen">
+            <p className="mock-clock"><b>{t.hora}</b><span>{t.dia}</span></p>
+            {t.notas.map(([a, b]) => <p className="mock-note" key={a}><img src={shield} alt="" width="390" height="386" /><span><b>{a}</b>{b}</span></p>)}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

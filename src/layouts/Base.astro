@@ -59,12 +59,10 @@ const canonical = site ? new URL(Astro.url.pathname, site).href : null;
     var reloaded = nav && nav.type === 'reload';
     // Con ancla (p. ej. /#contacto) la persona va a un lugar concreto: sin entrada.
     if (root.hasAttribute('data-intro') && (!seen || reloaded) && !location.hash) {
-      // En teléfono («flat») la entrada no usa 3D ni espera a los scripts: es el logo plano, animado en hero.css.
-      var flat = matchMedia('(max-width: 56rem)').matches;
-      root.dataset.phase = flat ? 'flat' : 'intro';
-      if (flat) requestAnimationFrame(function () { setTimeout(function () { delete root.dataset.phase; }, 2600); });
+      // Teléfono y escritorio: la misma entrada con el logo 3D (Hero.jsx).
+      root.dataset.phase = 'intro';
       // Al recargar a media página el navegador regresa a ese punto: durante la entrada se queda arriba.
-      if (reloaded) addEventListener('scroll', function () { if (/intro|flat/.test(root.dataset.phase)) scrollTo({ top: 0, behavior: 'instant' }); });
+      if (reloaded) addEventListener('scroll', function () { if (root.dataset.phase === 'intro') scrollTo({ top: 0, behavior: 'instant' }); });
     }
     // Si los scripts no arrancan en 4 s, se muestra todo sin animación.
     setTimeout(function () { if (!window.__defyReady) { root.classList.remove('js-anim'); delete root.dataset.phase; } }, 4000);
@@ -98,7 +96,9 @@ const canonical = site ? new URL(Astro.url.pathname, site).href : null;
 <script>
   import { navMenu, navAutoHide, themeSwitch } from '../scripts/nav.js';
   import { trackClicks, clarityEvent } from '../scripts/clarity.js';
+  import { reveal } from '../scripts/reveal.js';
   window.__defyReady = true;
+  reveal();
   themeSwitch();
   navMenu();
   navAutoHide();

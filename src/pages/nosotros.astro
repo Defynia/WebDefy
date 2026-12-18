@@ -30,7 +30,7 @@ import { url } from '../scripts/url.js';
       </div>
       <div class="rounded-3xl bg-card p-7 lg:p-9">
         <h2 class="type-heading">{sectors.title}</h2>
-        <ul class="mt-5 flex flex-wrap gap-2">{sectors.items.map((x) => <li class="rounded-full border border-input px-3.5 py-1.5 type-caption">{x}</li>)}</ul>
+        <ul class="mt-5 flex flex-wrap gap-2" data-reveal-group>{sectors.items.map((x) => <li class="sector">{x}</li>)}<li class="sector sector--more">{sectors.mas}</li></ul>
       </div>
     </div>
   </section>

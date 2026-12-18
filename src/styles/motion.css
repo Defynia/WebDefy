@@ -1,0 +1,51 @@
+/* Movimiento al recorrer la página (reveal.js) y piezas que lo usan. Capa «components».
+   reveal.js marca [data-reveal] y le pone .is-in al entrar en pantalla; los títulos van palabra por palabra (.rv-word).
+   Se usa animation, no transition, para no pisar las transiciones de hover de las tarjetas (utilidad surface). */
+.js-anim [data-reveal]:not(.is-in) { opacity: 0; }
+.js-anim [data-reveal].is-in { animation: rv-up .9s var(--ease-soft) var(--rd, 0s) both; }
+.js-anim [data-reveal="words"] { opacity: 1 !important; animation: none !important; }
+.rv-clip { display: inline-block; overflow: clip; padding-block: .14em; margin-block: -.14em; vertical-align: top; }
+.rv-word { display: inline-block; }
+.js-anim [data-reveal="words"]:not(.is-in) .rv-word { translate: 0 115%; }
+.js-anim [data-reveal="words"].is-in .rv-word { animation: rv-word .9s var(--ease-soft) calc(var(--i) * 60ms) both; }
+@keyframes rv-up { from { opacity: 0; transform: translateY(1.75rem) scale(.98); filter: blur(6px); } }
+@keyframes rv-word { from { translate: 0 115%; } }
+
+/* El degradado del texto se desplaza despacio. */
+.js-anim .text-gradient { animation: grad-pan 7s ease-in-out infinite alternate; }
+@keyframes grad-pan { to { background-position: 100% 0; } }
+
+/* Cifras de «Quiénes somos»: una línea de luz recorre el borde inferior al aparecer. */
+.metric::after { content: ""; position: absolute; inset: auto 2rem 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--signal), transparent); transform: scaleX(0); }
+.js-anim .metric.is-in::after { animation: line-in 1.4s var(--ease-soft) calc(var(--rd, 0s) + .3s) both; }
+@keyframes line-in { 50% { transform: scaleX(1); opacity: 1; } to { transform: scaleX(1); opacity: .35; } }
+
+/* Tarjeta oscura de la autoevaluación: un halo morado que se mueve detrás. */
+.glow { position: relative; overflow: clip; isolation: isolate; }
+.glow::before { content: ""; position: absolute; z-index: -1; width: 60%; aspect-ratio: 1; right: -10%; top: -40%; border-radius: 50%; background: radial-gradient(closest-side, rgb(102 16 242 / .55), transparent); }
+.js-anim .glow::before { animation: glow-drift 9s ease-in-out infinite alternate; }
+@keyframes glow-drift { to { translate: -40% 35%; scale: 1.25; } }
+
+/* Insignias del inicio: una fila que se desliza sola (la lista va tres veces; las copias son aria-hidden). */
+.marquee { mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.js-anim .marquee > ul { animation: marquee 22s linear infinite; }
+.marquee:hover > ul, .marquee:focus-within > ul { animation-play-state: paused; }
+@keyframes marquee { to { translate: calc(-100% / 3) 0; } }
+
+/* Sectores (inicio y /nosotros): con el puntero suben y se tiñen de morado; «y más» va punteado. */
+.sector { padding: .375rem .875rem; border: 1px solid var(--input); border-radius: 999px; font-size: .875rem; line-height: 1.43; transition: translate .35s var(--ease-soft), color .35s, border-color .35s, background-color .35s, box-shadow .35s; }
+.sector:hover { translate: 0 -3px; border-color: var(--signal); color: var(--signal); background: color-mix(in oklab, var(--signal) 9%, transparent); box-shadow: 0 10px 20px -14px rgb(102 16 242 / .7); }
+.sector--more { border-style: dashed; font-weight: 500; color: var(--signal); }
+
+/* Tarjeta del formulario (Contact.astro): borde con degradado morado que gira despacio y un halo detrás. */
+@property --a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.form-card { position: relative; isolation: isolate; box-shadow: 0 40px 80px -48px rgb(102 16 242 / .5); }
+.form-card::before { content: ""; position: absolute; inset: 0; z-index: -1; padding: 1px; border-radius: inherit; background: conic-gradient(from var(--a), transparent 0 55%, #6610f2 75%, #a15cff 85%, transparent 100%), var(--border); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+.js-anim .form-card::before { animation: spin-border 8s linear infinite; }
+@keyframes spin-border { to { --a: 360deg; } }
+
+/* Autoevaluación (evaluacion.astro): cada pregunta entra de lado (--dir: 1 adelante, -1 atrás) y el resultado aparece
+   por partes ([data-pop], con --rd de retraso). */
+.js-anim .quiz-step:not([hidden]) { animation: step-in .45s var(--ease-soft) both; }
+@keyframes step-in { from { opacity: 0; translate: calc(var(--dir, 1) * 2.5rem) 0; } }
+.js-anim #resultado:not([hidden]) [data-pop] { animation: rv-up .8s var(--ease-soft) var(--rd, 0s) both; }
