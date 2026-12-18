@@ -1,7 +1,7 @@
 <?php
 // Formulario de contacto de DEFYNIA (Hostinger, PHP 8+ con pdo_sqlite).
 // Orden de defensa: método → límites (global y por IP) → captcha → campo trampa → validación y filtrado → correo.
-// Configuración: edita CONFIG abajo, o crea contacto.local.php junto a este archivo que devuelva un array con
+// Configuración: edita CONFIG abajo, o crea contacto.local.php en la carpeta padre (o junto a este archivo) que devuelva un array con
 // las claves a sobrescribir (no lo subas al repositorio si lleva secretos). Ver docs/seguimiento/PENDIENTES.md.
 declare(strict_types=1);
 ini_set('display_errors', '0'); // los errores van al registro del servidor, nunca a la respuesta
@@ -26,8 +26,9 @@ const CONFIG = [
 ];
 
 $cfg = CONFIG;
-if (is_file(__DIR__ . '/contacto.local.php')) {
-    $cfg = array_replace($cfg, (array) require __DIR__ . '/contacto.local.php');
+// Primero fuera de public_html (git nunca lo toca ni es visible en la web); luego junto a este archivo.
+foreach ([__DIR__ . '/../contacto.local.php', __DIR__ . '/contacto.local.php'] as $local) {
+    if (is_file($local)) { $cfg = array_replace($cfg, (array) require $local); break; }
 }
 
 header('Content-Type: application/json; charset=utf-8');

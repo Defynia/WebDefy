@@ -38,7 +38,7 @@ Mientras falten razón social, domicilio o correo ARCO, el aviso se publica sin 
 - `SITE_URL` del dominio final: activa canonical, og:image, sitemap e indexación.
 - `PUBLIC_CLARITY_ID`: ID del proyecto de Microsoft Clarity. Sin él no se carga Clarity ni el aviso de cookies.
 - Turnstile: `contact.turnstileSitekey` (sitio, ya puesta) y `turnstile_secret` (en `contacto.local.php`).
-- `contacto.local.php` en public_html (no se sube al repositorio) con `turnstile_secret`, `mail_from`
+- `contacto.local.php` en la carpeta padre de public_html, fuera de git y de la web (también se lee junto a contacto.php) con `turnstile_secret`, `mail_from`
   (`noreply@defynia.com`) y, para enviar por Microsoft 365, `graph_tenant`, `graph_client_id` y `graph_secret`.
 - Microsoft 365: aplicación en Entra ID con el permiso de aplicación Mail.Send (consentimiento de administrador),
   limitada con una directiva de acceso de Exchange a enviar solo como `noreply@defynia.com`.
