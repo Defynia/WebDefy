@@ -34,7 +34,7 @@ export const contact = {
   // Un solo apartado, separado de las oficinas: es el número de Zapopan y no se repite por ciudad (E-8).
   emergencias: { titulo: 'Emergencias 24/7', texto: 'Para incidentes graves, a cualquier hora:', valor: '+52 33 3664 0302' },
   razonSocial: 'DEFYNIA, S. de R.L. de C.V.',
-  turnstileSitekey: '',
+  turnstileSitekey: '0x4AAAAAAG2bz2SulUUJwLvO',
 };
 
 // Menú con cuatro paneles (Nav.astro arma su contenido con los datos de este archivo).

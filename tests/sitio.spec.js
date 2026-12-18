@@ -20,6 +20,10 @@ async function stubClarity(page) {
   return hits;
 }
 // Para las pruebas que no son de Clarity: el aviso de cookies ya contestado («Rechazar»).
+// Turnstile (captcha) es un servicio externo y su clave solo acepta defynia.com: en las pruebas su script se sustituye
+// por uno vacío. El formulario se prueba sin él (el servidor real es quien exige el captcha).
+test.beforeEach(({ page }) => page.route(/challenges\.cloudflare\.com/, (route) => route.fulfill({ contentType: 'application/javascript', body: '' })));
+
 const rejectCookies = (page) => page.addInitScript(() => { try { localStorage.setItem('defy-cookies', 'denied'); } catch {} });
 
 // Texto de la página, incluido el oculto, sin scripts ni estilos.
