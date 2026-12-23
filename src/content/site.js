@@ -20,7 +20,7 @@ export const contact = {
   email: 'administracion@defynia.com',
   // Teléfonos en formato internacional, p. ej. '+52 33 1234 5678'.
   oficinas: [
-    { ciudad: 'Zapopan, Jalisco', telefono: { valor: '', pendiente: true } }, // sin teléfono publicado: solo correo
+    { ciudad: 'Zapopan, Jalisco', telefono: { valor: '+52 33 1656 4169' } },
     { ciudad: 'Ciudad de México', telefono: { valor: '+52 55 2891 9612' } },
   ],
   // Sin WhatsApp hasta definir la línea principal (respuestas, E-6). Sin domicilio fuera del aviso de privacidad (E-4).
