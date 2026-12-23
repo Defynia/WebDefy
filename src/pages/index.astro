@@ -20,8 +20,8 @@ const ld = JSON.stringify({
   description: seo.home.description, email: contact.email, areaServed: 'MX',
   address: contact.oficinas.map((o) => ({ '@type': 'PostalAddress', addressLocality: o.ciudad.split(',')[0], addressCountry: 'MX' })),
   contactPoint: [
-    ...contact.oficinas.map((o) => ({ '@type': 'ContactPoint', contactType: 'sales', telephone: o.telefono.valor, areaServed: 'MX', availableLanguage: 'es', hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '17:00' } })),
-    { '@type': 'ContactPoint', contactType: 'emergency', telephone: contact.emergencias.valor, areaServed: 'MX', availableLanguage: 'es', hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '00:00', closes: '23:59' } },
+    ...contact.oficinas.filter((o) => visible(o.telefono)).map((o) => ({ '@type': 'ContactPoint', contactType: 'sales', telephone: o.telefono.valor, areaServed: 'MX', availableLanguage: 'es', hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '17:00' } })),
+    { '@type': 'ContactPoint', contactType: 'emergency', email: contact.email, areaServed: 'MX', availableLanguage: 'es', hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '00:00', closes: '23:59' } },
   ],
   sameAs: contact.redes.filter(visible).map((r) => r.url),
 });

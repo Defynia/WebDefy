@@ -525,7 +525,8 @@ test('11d. Preguntas frecuentes a la vista y en datos estructurados; la empresa,
   await page.goto('/');
   const [org] = await ld(page);
   expect(org['@type']).toBe('Organization');
-  expect(org.contactPoint.map((c) => c.telephone)).toContain(site.contact.emergencias.valor);
+  expect(org.contactPoint.find((c) => c.contactType === 'emergency').email).toBe(site.contact.email);
+  expect(JSON.stringify(org)).not.toContain('3664'); // el número de Zapopan ya no se publica
   expect(JSON.stringify(org)).not.toContain('Ometusco'); // el domicilio solo va en el aviso de privacidad
   for (const path of ['/guias/', ...site.guides.map((g) => `/${g.slug}/`)]) expect((await request.get(path)).status(), path).toBe(404);
 });

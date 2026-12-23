@@ -39,7 +39,7 @@ const link = 'rounded-sm underline decoration-input underline-offset-4 transitio
       {visible(contact.emergencias) && (
         <div class="rounded-2xl border border-input p-5">
           <h3 class="font-semibold">{contact.emergencias.titulo}</h3>
-          <p class="mt-1 text-muted-foreground">{contact.emergencias.texto} <a class:list={[link, 'font-medium whitespace-nowrap text-foreground']} href={`tel:+${digits(contact.emergencias.valor)}`} data-evento="clic_telefono">{contact.emergencias.valor}</a></p>
+          <p class="mt-1 text-muted-foreground">{contact.emergencias.texto} <a class:list={[link, 'font-medium whitespace-nowrap text-foreground']} href={`mailto:${contact.email}?subject=Emergencia`} data-evento="clic_correo">{contact.email}</a></p>
         </div>
       )}
     </div>

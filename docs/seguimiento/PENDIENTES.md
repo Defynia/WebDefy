@@ -36,7 +36,7 @@ Mientras falten razón social, domicilio o correo ARCO, el aviso se publica sin 
 ## Fuera de alcance de este plan (se conectan al publicar)
 
 - `SITE_URL` del dominio final: activa canonical, og:image, sitemap e indexación.
-- `PUBLIC_CLARITY_ID`: ID del proyecto de Microsoft Clarity. Sin él no se carga Clarity ni el aviso de cookies.
+- `PUBLIC_CLARITY_ID`: hecho (18 dic 2026), como variable de GitHub Actions. Verificado: Clarity recibe datos después de «Aceptar».
 - Turnstile: `contact.turnstileSitekey` (sitio, ya puesta) y `turnstile_secret` (en `contacto.local.php`).
 - `contacto.local.php` en la carpeta padre de public_html, fuera de git y de la web (también se lee junto a contacto.php) con `turnstile_secret`, `mail_from`
   (`noreply@defynia.com`) y, para enviar por Microsoft 365, `graph_tenant`, `graph_client_id` y `graph_secret`.

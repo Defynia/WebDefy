@@ -201,6 +201,7 @@ Cada capítulo abre con esta capa general, en lenguaje llano, y cierra con el bo
   8. aceptación del aviso de privacidad.
 - **Botón del formulario:** «Solicitar asesoría». Al enviar, se muestra un mensaje de confirmación.
 - **Backend:** actualiza la validación de `contacto.php` a estos campos. El destinatario se lee de la configuración (administracion@defynia.com) y se mantiene Turnstile.
+- **Configuración con secretos (decisión del 18 dic 2026):** `contacto.local.php` vive en la carpeta padre de la raíz web, fuera de git y de la web, porque cada despliegue reconstruye la carpeta publicada y borra lo que no viene en el repositorio. `contacto.php` lo busca primero ahí. Nunca se sube al repositorio.
 
 ## 5. Páginas de marca
 
@@ -314,6 +315,11 @@ Aplica a `/fortinet`, `/aruba`, `/nutanix` y `/veeam`, y a la nueva `/sentinelon
 - Razón social, domicilio y correo ARCO: PENDIENTE (equipo DEFYNIA). Aplica la regla de pendientes: no se publican datos inventados.
 
 ## 8. Microsoft Clarity
+
+> **Estado (18 dic 2026): activado en producción.** El ID está en la variable `PUBLIC_CLARITY_ID` de GitHub Actions
+> (en *Variables*, no en *Secrets*) y el aviso de cookies ya aparece en defynia.com.
+> Verificado después de «Aceptar»: las peticiones POST a `clarity.ms/collect` responden 204. Los navegadores con protección
+> contra rastreo (Firefox estricto o privado, bloqueadores) no cargan Clarity aunque se acepte: no es una falla del sitio.
 
 - **Instalación.** Sigue https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-setup.
   - El script va en el `<head>`.

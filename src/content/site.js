@@ -20,7 +20,7 @@ export const contact = {
   email: 'administracion@defynia.com',
   // Teléfonos en formato internacional, p. ej. '+52 33 1234 5678'.
   oficinas: [
-    { ciudad: 'Zapopan, Jalisco', telefono: { valor: '+52 33 3664 0302' } },
+    { ciudad: 'Zapopan, Jalisco', telefono: { valor: '', pendiente: true } }, // sin teléfono publicado: solo correo
     { ciudad: 'Ciudad de México', telefono: { valor: '+52 55 2891 9612' } },
   ],
   // Sin WhatsApp hasta definir la línea principal (respuestas, E-6). Sin domicilio fuera del aviso de privacidad (E-4).
@@ -31,8 +31,8 @@ export const contact = {
     { nombre: 'Instagram', url: 'https://www.instagram.com/defynia_ciberseguridad/' },
     { nombre: 'LinkedIn', url: '', pendiente: true },
   ],
-  // Un solo apartado, separado de las oficinas: es el número de Zapopan y no se repite por ciudad (E-8).
-  emergencias: { titulo: 'Emergencias 24/7', texto: 'Para incidentes graves, a cualquier hora:', valor: '+52 33 3664 0302' },
+  // Un solo apartado, separado de las oficinas. Sin teléfono: se atiende por correo (el enlace es contact.email).
+  emergencias: { titulo: 'Emergencias 24/7', texto: 'Para incidentes graves, escríbanos con «Emergencia» en el asunto:' },
   razonSocial: 'DEFYNIA, S. de R.L. de C.V.',
   turnstileSitekey: '0x4AAAAAAG2bz2SulUUJwLvO',
 };
@@ -87,7 +87,7 @@ export const about = {
     ['+10 años', 'de experiencia de nuestro equipo de ingeniería'],
     ['+10 estados', 'con proyectos, en el centro y occidente del país'],
     ['7 sectores', 'atendidos, de industria y comercio a salud y gobierno'],
-    ['24/7', 'línea de emergencias para incidentes graves, todos los días del año'],
+    ['24/7', 'atención de emergencias para incidentes graves, todos los días del año'],
   ],
 };
 
@@ -248,7 +248,7 @@ export const services = {
     {
       id: 'emergencias', icon: 'zap', grupo: 'operacion',
       title: 'Atención de emergencias 24/7',
-      text: 'Respuesta a incidentes graves, como un ataque o la caída de un sistema, a cualquier hora. Llame al +52 33 3664 0302.',
+      text: 'Respuesta a incidentes graves, como un ataque o la caída de un sistema, a cualquier hora. Escríbanos a administracion@defynia.com con «Emergencia» en el asunto.',
       condiciones: { valor: '', pendiente: true },
     },
     {
@@ -765,7 +765,7 @@ export const faq = {
       ['¿Por qué no publican precios?', 'Los precios dependen de los fabricantes y del tipo de cambio, y varían constantemente. Le cotizamos con precios vigentes y solo lo que realmente necesita.'],
       ['¿Solo venden equipos o también los instalan?', 'Hacemos todo el proceso: diagnóstico, diseño, instalación, configuración y soporte posterior.'],
       ['¿Atienden fuera de Jalisco?', 'Sí. Tenemos oficinas en Zapopan y en la Ciudad de México y atendemos proyectos en más de diez estados.'],
-      ['¿Qué hago si tengo una emergencia fuera de horario?', 'Llame a nuestra línea de emergencias 24/7: +52 33 3664 0302.'],
+      ['¿Qué hago si tengo una emergencia fuera de horario?', 'Escríbanos a administracion@defynia.com con «Emergencia» en el asunto.'],
       ['¿Puedo conservar los equipos que ya tengo?', 'Muchas veces sí. Revisamos lo que tiene y aprovechamos lo que sigue siendo útil: modernizar no siempre significa cambiarlo todo.'],
     ]],
     ['Negocios pequeños y medianos', [
