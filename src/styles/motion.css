@@ -49,3 +49,24 @@
 .js-anim .quiz-step:not([hidden]) { animation: step-in .45s var(--ease-soft) both; }
 @keyframes step-in { from { opacity: 0; translate: calc(var(--dir, 1) * 2.5rem) 0; } }
 .js-anim #resultado:not([hidden]) [data-pop] { animation: rv-up .8s var(--ease-soft) var(--rd, 0s) both; }
+
+/* Páginas de producto ([...modulo].astro). .draw: el ícono se traza al aparecer (ningún trazo de Lucide pasa de 120). */
+.js-anim .is-in .draw > *, .js-anim .tour-face.is-on .draw > * { animation: draw 1.6s var(--ease-soft) calc(var(--rd, 0s) + .25s) backwards; }
+@keyframes draw { from { stroke-dasharray: 120; stroke-dashoffset: 120; } to { stroke-dasharray: 120; stroke-dashoffset: 0; } }
+/* «Qué hace»: la fila que va a media pantalla se resalta y su ícono grande aparece en el panel. */
+.tour-row { position: relative; padding: 1.75rem 0; border-top: 1px solid var(--border); }
+.tour-row::before { content: ""; position: absolute; inset: -1px 0 auto; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--signal), transparent); transform: scaleX(0); transform-origin: 0 50%; transition: transform .7s var(--ease-soft); }
+.tour-row.is-on::before { transform: none; }
+.tour-icon { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 1rem; background: var(--card); color: var(--signal); transition: background-color .4s, color .4s, scale .5s var(--ease-soft); }
+.tour-row.is-on .tour-icon { background: var(--primary); color: #fff; scale: 1.08; }
+.tour-face { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.75rem; padding: 2rem; text-align: center; opacity: 0; scale: .94; transition: opacity .4s, scale .6s var(--ease-soft); }
+.tour-face.is-on { opacity: 1; scale: 1; }
+/* «¿Le pasa esto?»: tarjetas para marcar, siempre sobre fondo oscuro. */
+.check-card { display: flex; gap: 1rem; padding: 1.25rem; border: 1px solid rgb(255 255 255 / .16); border-radius: 1.5rem; background: rgb(255 255 255 / .05); cursor: pointer; transition: background-color .3s, border-color .3s; }
+.check-card:hover { background: rgb(255 255 255 / .1); }
+.check-card:has(:checked) { border-color: #9b7bff; background: rgb(102 16 242 / .32); }
+.check-card:has(:focus-visible) { outline: 2px solid #9b7bff; outline-offset: 3px; }
+.check-box { display: grid; place-items: center; flex: none; width: 1.625rem; height: 1.625rem; border: 1.5px solid rgb(255 255 255 / .55); border-radius: .5rem; transition: background-color .3s, border-color .3s; }
+.check-box svg { opacity: 0; scale: .4; transition: opacity .2s, scale .4s var(--ease-soft); }
+:checked + .check-box { background: #6610f2; border-color: #9b7bff; }
+:checked + .check-box svg { opacity: 1; scale: 1; }

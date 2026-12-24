@@ -3,6 +3,8 @@ import { url } from './url.js';
 // Cuadros de un render de Blender (public/sequences/[id]) dibujados en un <canvas> según el progreso del scroll.
 // Cada render tiene variantes por pantalla y por tema: d- (escritorio) o m- (celular), -dark o -light.
 // Al cambiar el tema (evento «defy-theme», lo lanza el botón del menú) se cargan los cuadros de la otra variante.
+// El navegador guarda los cuadros 30 días: súbase V al cambiar un render, para que nadie vea los anteriores.
+const V = '?v=2';
 const dark = () => document.documentElement.dataset.theme !== 'light';
 export class SequenceStage {
   constructor(stage, id, ctx) {
@@ -12,7 +14,7 @@ export class SequenceStage {
   async mount() {
     const base = url(`sequences/${this.id}/`);
     try {
-      this.tl = await (await fetch(`${base}timeline.json`)).json();
+      this.tl = await (await fetch(`${base}timeline.json${V}`)).json();
     } catch {
       return false;
     }
@@ -21,7 +23,7 @@ export class SequenceStage {
     this.ext = 'webp';
     if (this.tl.formats.includes('avif')) {
       try {
-        const probe = await (await fetch(`${base}${this.variant()}/0001.avif`)).blob();
+        const probe = await (await fetch(`${base}${this.variant()}/0001.avif${V}`)).blob();
         (await createImageBitmap(probe)).close();
         this.ext = 'avif';
       } catch {}
@@ -72,7 +74,7 @@ export class SequenceStage {
       for (let i = this.next(asked); i >= 0 && gen === this.gen && !this.disposed; i = this.next(asked)) {
         asked.add(i);
         try {
-          const blob = await (await fetch(`${this.base}${v}/${String(i + 1).padStart(4, '0')}.${this.ext}`)).blob();
+          const blob = await (await fetch(`${this.base}${v}/${String(i + 1).padStart(4, '0')}.${this.ext}${V}`)).blob();
           const bmp = await createImageBitmap(blob);
           if (gen !== this.gen || this.disposed) { bmp.close(); return; }
           this.frames[i] = bmp;

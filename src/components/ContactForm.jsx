@@ -38,6 +38,7 @@ export default function ContactForm({ form: t, interests, turnstileSitekey, priv
     };
     const q = new URLSearchParams(location.search);
     choose({ tipo: q.get('tipo'), interes: q.get('interes') });
+    if (q.get('mensaje') && !form.current.elements.mensaje.value) form.current.elements.mensaje.value = q.get('mensaje').slice(0, 2000); // lista «¿Le pasa esto?» de cada producto
     const onClick = (e) => {
       const a = e.target.closest?.('a[data-tipo], a[data-interes]');
       if (a) choose(a.dataset);

@@ -5,6 +5,7 @@ import { test, expect } from '@playwright/test';
 import * as site from '../src/content/site.js';
 
 const PAGES = ['/', '/nosotros/', '/servicios/', ...site.solutions.map((s) => `/${s.slug}/`), ...site.products.map((p) => `/${p.slug}/`),
+  ...site.modules.map((m) => `/${m.marca}/${m.slug}/`),
   '/evaluacion/', '/preguntas-frecuentes/', '/equipos/', '/aviso-de-privacidad/'];
 // Página de solución donde vive el capítulo (animación) de cada marca: la primera que la incluye.
 const homeOf = (slug) => site.solutions.find((s) => s.marcas.includes(slug)).slug;
@@ -511,6 +512,42 @@ test.describe('11c. Escenas de SentinelOne y Veeam', () => {
     await page.goto('/respaldo/');
     await expect(page.locator('#veeam').getByRole('list', { name: site.products.find((x) => x.slug === 'veeam').rule.title }).getByRole('listitem')).toHaveCount(5);
   });
+});
+
+test('11f. Productos de una marca: la lista enlaza a cada página y su dibujo se ve igual al bajar que al regresar', async ({ page }) => {
+  test.slow();
+  await rejectCookies(page);
+  await page.goto('/fortinet/');
+  for (const m of site.modules) await expect(page.getByRole('link', { name: m.nombre, exact: true }).first()).toHaveAttribute('href', new RegExp(`/${m.marca}/${m.slug}/$`));
+  for (const m of site.modules.filter((x) => x.escena)) {
+    await page.goto(`/${m.marca}/${m.slug}/`);
+    const id = `${m.slug}-detalle`;
+    const status = () => page.evaluate((id) => [...document.getElementById(id).querySelectorAll('[data-part="status"]')].map((e) => Math.round(getComputedStyle(e).opacity)).join(''), id);
+    const last = `${'0'.repeat(m.escena.estados.length - 1)}1`;
+    await expect.poll(status, m.slug).toBe(`1${'0'.repeat(m.escena.estados.length - 1)}`); // ya arrancó: primer estado
+    await scrollChapter(page, id, 1);
+    await expect.poll(status, m.slug).toBe(last);
+    await scrollChapter(page, id, 0);
+    await expect.poll(status, m.slug).toBe(`1${'0'.repeat(m.escena.estados.length - 1)}`);
+  }
+});
+
+test('11g. Producto: el texto del paso queda junto al dibujo y lo marcado en «¿Le pasa esto?» llega escrito al formulario', async ({ page }) => {
+  await rejectCookies(page);
+  const m = site.modules.find((x) => x.slug === 'fortimail');
+  await page.goto(`/${m.marca}/${m.slug}/`);
+  await scrollChapter(page, `${m.slug}-detalle`, 0.42);
+  const gap = () => page.evaluate((id) => {
+    const box = (q) => document.querySelector(`#${id} ${q}`)?.getBoundingClientRect();
+    const [head, art, cap] = [box('header'), box('.stage > *'), box('[data-caption].is-on')];
+    return cap ? Math.round(cap.top - (art.left > head.right ? head : art).bottom) : 999; // al lado (ancha) o debajo (teléfono)
+  }, `${m.slug}-detalle`);
+  await expect.poll(gap).toBeLessThan(48);
+  await page.locator('.check-card', { hasText: m.casos[2] }).click(); // la tarjeta, como la persona: espera a que termine de entrar
+  await expect(page.getByRole('checkbox', { name: m.casos[2] })).toBeChecked();
+  await expect(page.locator('[data-total]')).toHaveText(site.modulePage.marcados(1, m.casos.length));
+  await page.getByRole('link', { name: site.modulePage.casosCta }).click();
+  await expect(page.locator('textarea[name="mensaje"]')).toHaveValue(new RegExp(m.casos[2].slice(0, 30)));
 });
 
 test('11d. Preguntas frecuentes a la vista y en datos estructurados; la empresa, en el inicio; guías ocultas', async ({ page, request }) => {

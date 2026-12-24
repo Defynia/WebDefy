@@ -1,0 +1,169 @@
+---
+// Una página por producto de una marca: /fortinet/fortigate, /fortinet/fortiswitch… Los textos están en `modules` (site.js).
+// Orden: qué es → animación (render 3D o escena) → qué gana → qué hace → ¿le pasa esto? → ficha → preguntas → cierre.
+// Los íconos (nombres de Lucide en site.js) se dibujan al compilar: no agregan JavaScript. Su trazo se anima en motion.css (.draw).
+// Va con ruta [...modulo] para que src/pages siga sin subcarpetas.
+import { ArrowRight, Check, ChevronLeft, Plus, icons } from 'lucide-react';
+import Base from '../layouts/Base.astro';
+import ProductStory from '../components/ProductStory.jsx';
+import { Button } from '../ui/button.jsx';
+import { modules, modulePage as t, products } from '../content/site.js';
+import { url } from '../scripts/url.js';
+
+export function getStaticPaths() {
+  return modules.map((m) => ({ params: { modulo: `${m.marca}/${m.slug}` }, props: { m } }));
+}
+const { m } = Astro.props;
+const brand = products.find((p) => p.slug === m.marca);
+const others = modules.filter((o) => o.marca === m.marca && o !== m);
+const ask = `${url()}?tipo=cotizacion&interes=${m.marca}#contacto`;
+const split = 'grid gap-x-16 gap-y-8 lg:grid-cols-[5fr_7fr]';
+const stick = 'lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)] lg:self-start';
+const row = 'grid gap-x-10 gap-y-1 border-t border-border py-5 sm:grid-cols-[2fr_3fr]';
+---
+<Base title={`${m.nombre}: DEFYNIA`} description={m.description} current={m.marca}>
+
+  <section class="wrap pt-[calc(var(--spacing-nav)+clamp(2.5rem,7vw,5.5rem))] pb-section" aria-labelledby="module-title">
+    <p><a class="inline-flex min-h-11 items-center gap-1 font-medium text-signal hover:underline" href={url(`${m.marca}/`)}><ChevronLeft className="size-4" />{t.back(brand.brand)}</a></p>
+    <h1 class="mt-3 type-display text-balance" id="module-title" translate="no">{m.nombre}</h1>
+    <p class="mt-5 max-w-3xl text-[clamp(1.25rem,2.4vw,1.75rem)] leading-snug font-medium tracking-[-.02em] text-muted-foreground">{m.que}</p>
+    <p class="mt-8"><Button size="lg" href={ask}>{t.cta(m.nombre)}</Button></p>
+    <dl class="mt-12 grid gap-3 md:grid-cols-2 lg:mt-16" data-reveal-group>
+      {[['Target', t.para, m.para], ['MessageCircle', t.ejemplo, m.ejemplo]].map(([icon, k, v]) => { const I = icons[icon]; return (
+        <div class="surface p-7 lg:p-9"><dt class="flex items-center gap-3 type-caption font-medium text-signal"><I className="draw size-6" aria-hidden="true" />{k}</dt><dd class="mt-4 type-lead">{v}</dd></div>
+      ); })}
+    </dl>
+  </section>
+
+  {(m.sequence || m.escena) && (
+    <ProductStory client:load variant="tech" id={`${m.slug}-detalle`} title={m.story.title} sub={m.story.sub} eyebrow={m.nombre}
+      sequence={m.sequence} scene={m.escena && { kind: m.slug, data: m.escena }} captions={m.story.captions} steps={m.steps} note={m.story.note} />
+  )}
+
+  <section class="wrap py-section" aria-labelledby="gains-title">
+    <h2 class="max-w-3xl type-title" id="gains-title">{t.beneficios}</h2>
+    <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4" role="list" data-reveal-group>
+      {m.beneficios.map(([title, text, icon]) => { const I = icons[icon]; return (
+        <li class="surface group flex flex-col gap-8 p-7 lg:gap-14 lg:p-8">
+          <span class="grid size-12 place-items-center rounded-2xl bg-background text-signal transition-[background,color,rotate,scale] duration-500 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-[linear-gradient(135deg,#6610f2,#8a3ffc)] group-hover:text-white"><I className="draw size-6" aria-hidden="true" /></span>
+          <div><h3 class="type-heading">{title}</h3><p class="mt-2 text-muted-foreground">{text}</p></div>
+        </li>
+      ); })}
+    </ul>
+  </section>
+
+  {/* Al recorrer la lista se resalta la función que va a media pantalla; en pantalla ancha, su ícono se dibuja en el panel. */}
+  <section class="wrap pb-section" aria-labelledby="features-title">
+    <div class={split} data-tour>
+      <header class={stick}>
+        <h2 class="type-title" id="features-title">{t.funciones}</h2>
+        <div class="glow mt-10 hidden aspect-[4/3] rounded-[2rem] border border-white/10 bg-[#141417] text-white lg:block still:lg:hidden" aria-hidden="true">
+          {m.funciones.map(([name, , icon], i) => { const I = icons[icon]; return (
+            <div class:list={['tour-face', i === 0 && 'is-on']} data-face><I className="draw size-28" strokeWidth={1} /><p class="type-heading text-balance">{name}</p></div>
+          ); })}
+        </div>
+      </header>
+      <dl>
+        {m.funciones.map(([name, line, icon]) => { const I = icons[icon]; return (
+          <div class="tour-row" data-row>
+            <dt class="flex items-center gap-4 type-heading"><span class="tour-icon"><I className="size-5" aria-hidden="true" /></span>{name}</dt>
+            <dd class="mt-2 pl-15 text-muted-foreground">{line}</dd>
+          </div>
+        ); })}
+      </dl>
+    </div>
+  </section>
+
+  {/* Lista para marcar: cuenta lo elegido y lo lleva escrito al formulario. Sin script queda el botón de cotización. */}
+  <section class="wrap pb-section" aria-labelledby="when-title">
+    <form class="glow rounded-[2rem] border border-white/10 bg-[#141417] p-6 text-white sm:p-10 lg:p-14" data-check={t.mensaje(m.nombre)}>
+      <h2 class="type-title" id="when-title" data-plain>{t.casos}</h2>
+      <p class="mt-4 type-lead opacity-80" id="when-lead">{t.casosLead}</p>
+      <fieldset class="mt-10 grid gap-3 md:grid-cols-2" aria-labelledby="when-title" aria-describedby="when-lead" data-reveal-group>
+        {m.casos.map((c) => (
+          <label class="check-card">
+            <input type="checkbox" class="sr-only" value={c} autocomplete="off" />
+            <span class="check-box"><Check className="size-4" strokeWidth={3} aria-hidden="true" /></span>
+            <span>{c}</span>
+          </label>
+        ))}
+      </fieldset>
+      <div class="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <p aria-live="polite"><strong class="block type-heading tabular-nums" data-total>{t.marcados(0, m.casos.length)}</strong><span class="opacity-80" data-result>{t.resultado[0]}</span></p>
+        <a class="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full bg-[linear-gradient(135deg,#6610f2,#8a3ffc)] px-6 font-medium text-white" href={ask} data-send>{t.cta(m.nombre)}</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="bg-card" id="ficha" aria-labelledby="specs-title">
+    <div class:list={['wrap py-section', split]}>
+      <header class={stick}><h2 class="type-title" id="specs-title">{t.specs}</h2></header>
+      <dl class="border-b border-border">
+        {m.specs.map(([k, v]) => <div class={row}><dt class="text-muted-foreground">{k}</dt><dd class="font-medium">{v}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap py-section" aria-labelledby="faq-title">
+    <div class={split}>
+      <header class={stick}><h2 class="type-title" id="faq-title">{t.faq}</h2></header>
+      <div class="border-b border-border" data-accordion>
+        {m.faq.map(([q, a], i) => (
+          <details class="group border-t border-border" name="preguntas" open={i === 0}>
+            <summary class="flex list-none items-center gap-4 rounded-sm py-5 [&::-webkit-details-marker]:hidden">
+              <h3 class="flex-1 type-heading">{q}</h3>
+              <Plus className="size-5 shrink-0 text-signal transition-transform duration-300 group-[[open]:not([data-closing])]:rotate-45" aria-hidden="true" />
+            </summary>
+            <div class="overflow-clip"><p class="pb-6 text-muted-foreground">{a}</p></div>
+          </details>
+        ))}
+      </div>
+    </div>
+    <div class="surface mt-16 grid justify-items-start gap-4 p-7 hover:translate-y-0 sm:p-10 lg:p-14" data-reveal>
+      <h2 class="type-title text-balance" data-plain>{t.cierre(m.nombre)}</h2>
+      <p class="max-w-2xl type-lead text-muted-foreground">{t.cierreTexto}</p>
+      <Button size="lg" className="mt-4" href={ask}>{t.cta(m.nombre)}</Button>
+    </div>
+    <nav class="mt-16 border-t border-border pt-8" aria-label={t.others(brand.brand)}>
+      <p class="type-caption text-subtle">{t.others(brand.brand)}</p>
+      <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="list" data-reveal-group>
+        {others.map((o) => { const I = icons[o.icono]; return (
+          <li><a class="surface group flex items-center gap-4 p-5 font-semibold hover:text-signal" href={url(`${o.marca}/${o.slug}/`)}>
+            <I className="size-6 shrink-0 text-signal transition-transform duration-500 group-hover:scale-125" aria-hidden="true" /><span class="flex-1" translate="no">{o.nombre}</span><ArrowRight className="size-5 shrink-0 text-signal transition-transform group-hover:translate-x-1" aria-hidden="true" />
+          </a></li>
+        ); })}
+      </ul>
+    </nav>
+  </section>
+</Base>
+
+<script>
+  import { accordion } from '../scripts/accordion.js';
+  import { modulePage as t } from '../content/site.js';
+  accordion(document.querySelector('[data-accordion]'));
+
+  // «Qué hace»: la función que cruza la media pantalla.
+  const rows = [...document.querySelectorAll('[data-row]')];
+  const faces = [...document.querySelectorAll('[data-face]')];
+  const io = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
+    if (!isIntersecting) return;
+    const n = rows.indexOf(target);
+    [rows, faces].forEach((list) => list.forEach((x, i) => x.classList.toggle('is-on', i === n)));
+  }), { rootMargin: '-45% 0px -54% 0px' });
+  rows.forEach((r) => io.observe(r));
+
+  // «¿Le pasa esto?»
+  const form = document.querySelector('[data-check]');
+  const send = form.querySelector('[data-send]');
+  const href = new URL(send.href);
+  const label = send.textContent;
+  const boxes = [...form.querySelectorAll('input')];
+  form.addEventListener('change', () => {
+    const on = boxes.filter((b) => b.checked).map((b) => `- ${b.value}`);
+    form.querySelector('[data-total]').textContent = t.marcados(on.length, boxes.length);
+    form.querySelector('[data-result]').textContent = t.resultado[on.length ? 1 : 0];
+    send.textContent = on.length ? t.casosCta : label;
+    on.length ? href.searchParams.set('mensaje', [form.dataset.check, ...on].join('\n')) : href.searchParams.delete('mensaje');
+    send.href = href;
+  });
+</script>

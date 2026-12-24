@@ -1,12 +1,12 @@
 ---
 // Una página por marca: /fortinet, /sentinelone, /aruba, /nutanix, /veeam. Aquí vive lo técnico.
 // Orden: qué hace y para qué sirve → ejemplos de uso → productos → render o escena → ficha → cómo lo implementa DEFYNIA → asesoría.
-import { Check } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import Base from '../layouts/Base.astro';
 import ProductStory from '../components/ProductStory.jsx';
 import Certs from '../components/Certs.astro';
 import { Button } from '../ui/button.jsx';
-import { products, brandPage as t, brandsIntro } from '../content/site.js';
+import { products, modules, brandPage as t, brandsIntro } from '../content/site.js';
 import { url } from '../scripts/url.js';
 
 export function getStaticPaths() {
@@ -14,6 +14,7 @@ export function getStaticPaths() {
 }
 const { product: p } = Astro.props;
 const others = products.filter((o) => o !== p);
+const moduleOf = (name) => modules.find((m) => m.marca === p.slug && m.nombre === name);
 const ask = `${url()}?tipo=cotizacion&interes=${p.slug}#contacto`;
 const links = [{ href: ask, label: t.cta(p.brand) }];
 // Sección en dos columnas: el título a la izquierda (se queda fijo mientras pasa el contenido) y el contenido a la derecha.
@@ -47,7 +48,16 @@ const row = 'grid gap-x-10 gap-y-1 border-t border-border py-5 sm:grid-cols-[2fr
       <header class={stick}><h2 class="type-title" id="products-title">{t.productos}</h2></header>
       <div>
         <dl class="border-b border-border">
-          {p.productos.map(([name, line]) => <div class={row}><dt class="font-semibold" translate="no">{name}</dt><dd class="text-muted-foreground">{line}</dd></div>)}
+          {p.productos.map(([name, line]) => {
+            const m = moduleOf(name);
+            // Con página propia, todo el renglón es el enlace (after: cubre la fila).
+            return m ? (
+              <div class={`${row} group relative transition-colors hover:bg-card focus-within:bg-card sm:-mx-4 sm:px-4 sm:hover:rounded-2xl`}>
+                <dt class="font-semibold" translate="no"><a class="text-signal after:absolute after:inset-0" href={url(`${m.marca}/${m.slug}/`)}>{name}<ChevronRight className="ml-1 inline size-4 align-[-.15em] transition-transform group-hover:translate-x-0.5" /></a></dt>
+                <dd class="text-muted-foreground">{line}</dd>
+              </div>
+            ) : <div class={row}><dt class="font-semibold" translate="no">{name}</dt><dd class="text-muted-foreground">{line}</dd></div>;
+          })}
         </dl>
         <p class="mt-6 max-w-2xl text-muted-foreground">{brandsIntro.otros}</p>
         {p.note && <p class="mt-6 max-w-2xl rounded-2xl bg-card px-5 py-4 font-medium">{p.note}</p>}

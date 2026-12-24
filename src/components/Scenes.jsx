@@ -1,7 +1,14 @@
 import { utils } from 'animejs';
 import { Check, Cloud, Database, FileText, Laptop, Lock, Server, User, X } from 'lucide-react';
 import { Badge } from '../ui/badge.jsx';
-import { cn } from '../lib/utils.js';
+import { ON, Dot, Panel, SCENE, SHORT, k, parts, status } from './SceneKit.jsx';
+import fortimail from './SceneFortimail.jsx';
+import fortianalyzer from './SceneFortianalyzer.jsx';
+import fortimanager from './SceneFortimanager.jsx';
+import forticlient from './SceneForticlient.jsx';
+import fortidlp from './SceneFortidlp.jsx';
+import fortiweb from './SceneFortiweb.jsx';
+import fortiguard from './SceneFortiguard.jsx';
 
 // Escenas de los capítulos sin render (SentinelOne y Veeam): un panel dibujado con HTML que cuenta, con el scroll,
 // lo mismo que los textos del capítulo. ProductStory las monta en lugar de los cuadros de Blender.
@@ -12,36 +19,6 @@ import { cn } from '../lib/utils.js';
 // --fail (caído), --f (avance de una línea), --y (barrido). Las piezas se buscan por data-part.
 // Tamaños en em: la escena crece con el alto de su lienzo (cqh). compact: en la página de marca, sin la lista.
 // Sin color de semáforo: solo los tonos del tema y el morado, para que sirva en claro y en oscuro.
-
-const k = (p) => p * 1000;
-const parts = (root, name) => [...root.querySelectorAll(`[data-part="${name}"]`)];
-const ON = { '--on': [0, 1], duration: 30 };
-const SCENE = 'grid w-[min(100%,36em)] min-w-0 gap-[1.1em] text-[clamp(.75rem,2.9cqh,1.125rem)]';
-const SHORT = '[@container(max-height:19rem)]:hidden'; // lienzo bajo (teléfonos chicos): solo el dibujo
-
-// Rótulo de estado: muestra uno a la vez. to(n, p) cambia al estado n en el momento p.
-function status(root, tl) {
-  const spans = parts(root, 'status');
-  utils.set(spans, { opacity: (_, i) => (i ? 0 : 1) });
-  return (n, p) => tl.add(spans[n - 1], { opacity: [1, 0], duration: 20 }, k(p)).add(spans[n], { opacity: [0, 1], duration: 20 }, k(p));
-}
-
-// El panel: quién es (ícono y nombre), su estado y el dibujo. Es una sola imagen para lectores de pantalla.
-const Panel = ({ icon: Icon, name, estados, label, children }) => (
-  <div className="relative rounded-[1.75em] bg-card p-[1.1em]" role="img" aria-label={label}>
-    <div className="flex flex-wrap items-center gap-x-[.7em] gap-y-[.6em] pb-[1em]">
-      <span className="grid size-[2.2em] flex-none place-items-center rounded-full bg-background text-signal"><Icon className="size-[1.1em]" /></span>
-      <span className="mr-auto font-semibold leading-tight">{name}</span>
-      <Badge variant="secondary" className="grid">
-        {estados.map((s) => <span className="col-start-1 row-start-1 text-center [&:not(:last-child)]:opacity-0" data-part="status" key={s}>{s}</span>)}
-      </Badge>
-    </div>
-    {children}
-  </div>
-);
-const Dot = ({ className = '', children }) => (
-  <span className={cn('grid size-[1.5em] flex-none place-items-center rounded-full', className)}>{children}</span>
-);
 
 // ── SentinelOne: 24 archivos de una computadora. Los que el ransomware alcanza a cifrar antes de que lo detengan:
 const FILES = 24;
@@ -211,4 +188,12 @@ function veeamBuild(root, tl) {
 export const SCENES = {
   sentinelone: { View: SentinelView, build: sentinelBuild },
   veeam: { View: VeeamView, build: veeamBuild },
+  // Productos de Fortinet (la llave es su slug en `modules`).
+  fortimail,
+  fortianalyzer,
+  fortimanager,
+  forticlient,
+  fortidlp,
+  fortiweb,
+  'fortiguard-forticare': fortiguard,
 };
