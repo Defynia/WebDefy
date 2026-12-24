@@ -19,6 +19,10 @@ export class SequenceStage {
       return false;
     }
     if (this.disposed) return true;
+    // Tramo del render que usa el capítulo (de 0 a frames - 1); sin `cuadros`, completo.
+    const { cuadros } = this.ctx;
+    [this.a, this.b] = cuadros ? cuadros.map((n) => n - 1) : [0, this.tl.frames - 1];
+    this.still = cuadros ? Math.round((this.a + this.b) / 2) : this.tl.still ?? Math.round(this.tl.frames / 2);
     this.base = base;
     this.ext = 'webp';
     if (this.tl.formats.includes('avif')) {
@@ -49,12 +53,11 @@ export class SequenceStage {
   }
 
   next(asked) {
-    const n = this.tl.frames;
-    if (this.ctx.staticOnly) return asked.size ? -1 : (this.tl.still ?? Math.round(n / 2));
+    if (this.ctx.staticOnly) return asked.size ? -1 : this.still;
     const at = Math.round(this.f);
     let best = -1;
     for (const step of [8, 1]) {
-      for (let i = 0; i < n; i += step) {
+      for (let i = this.a; i <= this.b; i += step) {
         if (!asked.has(i) && (best < 0 || Math.abs(i - at) < Math.abs(best - at))) best = i;
       }
       if (best >= 0) return best;
@@ -118,7 +121,7 @@ export class SequenceStage {
 
   draw() {
     if (!this.tl || !this.canvas) return;
-    this.f = this.ctx.staticOnly ? (this.tl.still ?? Math.round(this.tl.frames / 2)) : this.p * (this.tl.frames - 1);
+    this.f = this.ctx.staticOnly ? this.still : this.a + this.p * (this.b - this.a);
     const img = this.nearest(Math.round(this.f));
     if (!img) return;
     this.stage.dataset.state = 'ready';

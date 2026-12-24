@@ -16,6 +16,8 @@ import { Button } from '../ui/button.jsx';
 // variant="home" (inicio): el verbo, el nombre de la solución, qué hace y el enlace a su página.
 // variant="tech" (página de marca): además, textos (captions) que cambian con la cámara en las ventanas de recorrido
 //   `steps`, capas de software (layers) y nota al pie.
+// cuadros: [primero, último] (desde 1) si el capítulo usa solo un tramo del render.
+// scenes: escenas de los productos de una marca (Story*.jsx); sin él, las de las marcas (Scenes.jsx).
 // links: [{ href, label, vt? }] · event: evento de Clarity al llegar al capítulo (una vez por visita).
 // Teléfono primero: arriba el texto y, en el resto de la pantalla, la animación en una tarjeta redondeada; desde
 // 56rem, texto a la izquierda y el render a todo el cuadro.
@@ -36,13 +38,13 @@ const PIN = {
   beside: 'justify-center [container:capitulo/size] [--k:1.7] min-[56.01rem]:grid min-[56.01rem]:grid-cols-[5fr_7fr] min-[56.01rem]:grid-rows-[1fr_auto_auto_auto_1fr] min-[56.01rem]:gap-x-16 min-[56.01rem]:px-[max(var(--spacing-gutter),calc(50%-40rem))] min-[56.01rem]:pb-0 min-[56.01rem]:pt-nav min-[56.01rem]:[--k:2.7] still:[container-type:normal]',
 };
 
-export default function ProductStory({ id, variant, title, sub, eyebrow, sequence, scene, links = [], captions = [], steps = [], layers = [], note, event, level = 2 }) {
+export default function ProductStory({ id, variant, title, sub, eyebrow, sequence, cuadros, scene, scenes = SCENES, links = [], captions = [], steps = [], layers = [], note, event, level = 2 }) {
   const ref = useRef(null);
   const mobile = useMedia('(max-width: 56rem)');
   const home = variant === 'home';
   const Title = `h${level}`;
   const Cap = `h${level + 1}`;
-  const Scene = scene && SCENES[scene.kind];
+  const Scene = scene && scenes[scene.kind];
   const beside = Scene && !home;
 
   useEffect(() => {
@@ -83,7 +85,7 @@ export default function ProductStory({ id, variant, title, sub, eyebrow, sequenc
     const io = new IntersectionObserver(([entry]) => {
       if (Scene) return;
       if (entry.isIntersecting && !state.view) {
-        state.view = new SequenceStage(stage, sequence, { mobile, staticOnly: reduce });
+        state.view = new SequenceStage(stage, sequence, { mobile, staticOnly: reduce, cuadros });
         state.view.setProgress(state.p, true);
         state.view.mount().then((ok) => { if (!ok) stage.dataset.state = 'error'; });
       } else if (!entry.isIntersecting && state.view) {

@@ -529,7 +529,8 @@ export const products = [
 ];
 
 // Una página por producto de una marca (/fortinet/fortigate…). `nombre` es igual al de `productos` de la marca: así se enlazan.
-// Animación: `sequence` (render de Blender) o `escena` (dibujo, SceneForti*.jsx), con `story` y `steps` como en las marcas.
+// Animación: `sequence` (render de Blender; `cuadros` si usa solo un tramo) o `escena` (dibujo, Scene*.jsx registrado en el
+// Story*.jsx de su marca), con `story` y `steps` como en las marcas.
 // Mismas reglas de la ficha: sin modelos específicos ni cifras de rendimiento.
 export const modules = [
   {
@@ -1194,6 +1195,19 @@ export const modules = [
       ['¿El equipo no trae garantía?', 'Trae una garantía limitada del fabricante. El soporte técnico y un reemplazo más ágil dependen del contrato de FortiCare.'],
     ],
   },
+
+  // ───── SentinelOne ─────
+  // ───── fin de SentinelOne ─────
+
+  // ───── HPE Aruba Networking ─────
+  // ───── fin de HPE Aruba Networking ─────
+
+  // ───── Nutanix ─────
+  // ───── fin de Nutanix ─────
+
+  // ───── Veeam ─────
+  // ───── fin de Veeam ─────
+
 ];
 export const modulePage = {
   back: (brand) => `Productos ${brand}`,

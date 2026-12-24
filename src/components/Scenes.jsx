@@ -2,16 +2,10 @@ import { utils } from 'animejs';
 import { Check, Cloud, Database, FileText, Laptop, Lock, Server, User, X } from 'lucide-react';
 import { Badge } from '../ui/badge.jsx';
 import { ON, Dot, Panel, SCENE, SHORT, k, parts, status } from './SceneKit.jsx';
-import fortimail from './SceneFortimail.jsx';
-import fortianalyzer from './SceneFortianalyzer.jsx';
-import fortimanager from './SceneFortimanager.jsx';
-import forticlient from './SceneForticlient.jsx';
-import fortidlp from './SceneFortidlp.jsx';
-import fortiweb from './SceneFortiweb.jsx';
-import fortiguard from './SceneFortiguard.jsx';
 
 // Escenas de los capítulos sin render (SentinelOne y Veeam): un panel dibujado con HTML que cuenta, con el scroll,
 // lo mismo que los textos del capítulo. ProductStory las monta en lugar de los cuadros de Blender.
+// Las escenas de cada producto van en StoryFortinet.jsx, StoryNutanix.jsx…: cada página baja solo las de su marca.
 // Cada escena es { View, build }: View dibuja el estado FINAL (así se ve sin script o con movimiento reducido) y
 // build(root, tl) pone el estado inicial y agrega a `tl` los pasos; `tl` dura 1000 = todo el recorrido del capítulo.
 // Los tiempos siguen las ventanas `steps` de cada marca en site.js, para que la escena y los textos cambien juntos.
@@ -188,12 +182,4 @@ function veeamBuild(root, tl) {
 export const SCENES = {
   sentinelone: { View: SentinelView, build: sentinelBuild },
   veeam: { View: VeeamView, build: veeamBuild },
-  // Productos de Fortinet (la llave es su slug en `modules`).
-  fortimail,
-  fortianalyzer,
-  fortimanager,
-  forticlient,
-  fortidlp,
-  fortiweb,
-  'fortiguard-forticare': fortiguard,
 };

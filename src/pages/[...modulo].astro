@@ -5,7 +5,11 @@
 // Va con ruta [...modulo] para que src/pages siga sin subcarpetas.
 import { ArrowRight, Check, ChevronLeft, Plus, icons } from 'lucide-react';
 import Base from '../layouts/Base.astro';
-import ProductStory from '../components/ProductStory.jsx';
+import StoryFortinet from '../components/StoryFortinet.jsx';
+import StorySentinelone from '../components/StorySentinelone.jsx';
+import StoryAruba from '../components/StoryAruba.jsx';
+import StoryNutanix from '../components/StoryNutanix.jsx';
+import StoryVeeam from '../components/StoryVeeam.jsx';
 import { Button } from '../ui/button.jsx';
 import { modules, modulePage as t, products } from '../content/site.js';
 import { url } from '../scripts/url.js';
@@ -17,6 +21,8 @@ const { m } = Astro.props;
 const brand = products.find((p) => p.slug === m.marca);
 const others = modules.filter((o) => o.marca === m.marca && o !== m);
 const ask = `${url()}?tipo=cotizacion&interes=${m.marca}#contacto`;
+const story = (m.sequence || m.escena) && { variant: 'tech', id: `${m.slug}-detalle`, title: m.story.title, sub: m.story.sub, eyebrow: m.nombre,
+  sequence: m.sequence, cuadros: m.cuadros, scene: m.escena && { kind: m.slug, data: m.escena }, captions: m.story.captions, steps: m.steps, note: m.story.note };
 const split = 'grid gap-x-16 gap-y-8 lg:grid-cols-[5fr_7fr]';
 const stick = 'lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)] lg:self-start';
 const row = 'grid gap-x-10 gap-y-1 border-t border-border py-5 sm:grid-cols-[2fr_3fr]';
@@ -35,10 +41,12 @@ const row = 'grid gap-x-10 gap-y-1 border-t border-border py-5 sm:grid-cols-[2fr
     </dl>
   </section>
 
-  {(m.sequence || m.escena) && (
-    <ProductStory client:load variant="tech" id={`${m.slug}-detalle`} title={m.story.title} sub={m.story.sub} eyebrow={m.nombre}
-      sequence={m.sequence} scene={m.escena && { kind: m.slug, data: m.escena }} captions={m.story.captions} steps={m.steps} note={m.story.note} />
-  )}
+  {/* Una isla por marca: la página baja solo las escenas de su marca. */}
+  {story && m.marca === 'fortinet' && <StoryFortinet client:load {...story} />}
+  {story && m.marca === 'sentinelone' && <StorySentinelone client:load {...story} />}
+  {story && m.marca === 'aruba' && <StoryAruba client:load {...story} />}
+  {story && m.marca === 'nutanix' && <StoryNutanix client:load {...story} />}
+  {story && m.marca === 'veeam' && <StoryVeeam client:load {...story} />}
 
   <section class="wrap py-section" aria-labelledby="gains-title">
     <h2 class="max-w-3xl type-title" id="gains-title">{t.beneficios}</h2>
