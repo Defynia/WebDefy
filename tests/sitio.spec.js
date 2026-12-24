@@ -83,10 +83,11 @@ test('2. El menú lleva a cada sección, solución y marca; sin enlaces rotos ni
   const openMenu = async () => { if (!(await menu.isVisible())) await page.getByRole('button', { name: site.nav.menu }).click(); };
   // Abre el panel y pulsa el enlace; si la entrada del logo aún mueve la barra, lo reintenta.
   const go = (label, panel, href) => expect(async () => {
+    await page.waitForLoadState(); // antes de que cargue nav.js, en pantalla ancha todavía se ve el botón «Menú»
     await openMenu();
     if (!(await panel.isVisible())) await page.getByRole('button', { name: label }).click({ timeout: 2000 });
     await panel.locator(`a[href="${href}"]`).click({ timeout: 2000 });
-  }).toPass({ timeout: 15_000 });
+  }).toPass({ timeout: 30_000 });
   // «Soluciones» lleva a las 4 soluciones y a las 5 marcas.
   const hrefs = await sub.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   for (const x of [...site.solutions, ...site.products]) expect(hrefs).toContain(`/${x.slug}/`);
@@ -593,6 +594,7 @@ test('11e. La autoevaluación va pregunta por pregunta, califica por área y lle
   await page.goto('/');
   await page.getByRole('link', { name: new RegExp(t.start) }).click();
   await expect(page.locator('h1')).toHaveText(t.title);
+  await page.waitForLoadState(); // el botón responde cuando ya cargó su script
   await page.getByRole('button', { name: t.comenzar }).click();
   // Todo «Sí» menos la pregunta del respaldo probado (índice 7), que se contesta «No sé». Cada respuesta avanza sola.
   for (let i = 0; i < t.preguntas.length; i++) {

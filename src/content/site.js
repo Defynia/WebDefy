@@ -326,8 +326,8 @@ export const products = [
     brand: 'SentinelOne',
     corto: 'Protección de computadoras y servidores',
     que: 'Protege computadoras, servidores, cuentas de usuario y nube con inteligencia artificial que trabaja en el propio equipo, incluso sin internet.',
-    para: 'Detener virus y ransomware, regresar un equipo atacado a como estaba antes del ataque y detectar cuentas robadas.',
-    paraLista: ['Detiene virus y ransomware.', 'Regresa un equipo atacado a como estaba antes del ataque.', 'Detecta cuentas robadas y las bloquea.'],
+    para: 'Detener virus y ransomware, regresar un equipo Windows atacado a como estaba antes del ataque y detectar cuentas robadas.',
+    paraLista: ['Detiene virus y ransomware.', 'Regresa un equipo Windows atacado a como estaba antes del ataque.', 'Detecta cuentas robadas y las bloquea.'],
     // Escena del capítulo (Scenes.jsx), ligada al scroll. Sigue los cuatro momentos de `tech.captions`.
     escena: {
       label: 'Animación en cuatro momentos. SentinelOne revisa los archivos de una computadora. Llega un ransomware y empieza a cifrarlos; SentinelOne lo detiene. Los archivos vuelven a como estaban. Después, un acceso a las 23:00 desde otro país termina con la cuenta bloqueada.',
@@ -347,7 +347,7 @@ export const products = [
       ['Singularity Identity', 'Detecta el uso indebido de cuentas y contraseñas, en Active Directory o en cuentas en la nube como Entra ID u Okta.'],
       ['Singularity Cloud', 'Protege sus servidores y contenedores en la nube y revisa su configuración: le indica qué corregir y muestra su avance hacia normas como ISO 27001.'],
       ['Singularity AI-SIEM', 'Concentra y analiza los datos de seguridad de varias fuentes.'],
-      ['Purple AI', 'Asistente que explica en minutos qué pasó en un incidente. Sus datos no se usan para entrenar la IA.'],
+      ['Purple AI', 'Asistente que explica qué pasó en un incidente. Sus datos no se usan para entrenar la IA.'],
       ['SentinelOne MDR', 'Especialistas del fabricante vigilan y responden a las amenazas, según el servicio contratado.'],
     ],
     note: 'Usted puede administrar su propia consola, o DEFYNIA puede administrarla por usted como servicio.',
@@ -436,7 +436,7 @@ export const products = [
       ['Nutanix Cloud Infrastructure (NCI)', 'La base que une cómputo, almacenamiento y red.'],
       ['AHV', 'Virtualización incluida, sin pagar una licencia aparte.'],
       ['Unified Storage', 'Almacenamiento de bloques, archivos y objetos en la misma plataforma.'],
-      ['Nutanix Files', 'Servidor de archivos sin un equipo físico dedicado.'],
+      ['Nutanix Files', 'Servidor de archivos sin un equipo físico dedicado. Es parte de Unified Storage.'],
       ['Nutanix Database Service', 'Automatiza la creación, copia y actualización de bases de datos.'],
       ['Prism', 'Una sola consola para administrar y supervisar toda la infraestructura.'],
       ['Nutanix Cloud Manager (NCM)', 'Supervisa y administra ambientes en sus instalaciones y en la nube desde un mismo lugar.'],
@@ -488,11 +488,11 @@ export const products = [
     productos: [
       ['Veeam Backup & Replication', 'Respalda y recupera servidores virtuales, físicos y en la nube, desde un archivo suelto hasta un equipo completo.'],
       ['Veeam Data Platform', 'Respaldo, supervisión y recuperación de todos sus ambientes en una sola plataforma.'],
-      ['Veeam Backup for Microsoft 365', 'Respaldo adicional del correo, OneDrive, SharePoint, Teams y Entra ID. Se contrata aparte.'],
+      ['Veeam Backup for Microsoft 365', 'Respaldo adicional del correo, OneDrive, SharePoint y Teams. Se contrata aparte.'],
       ['Veeam Agent', 'Respalda laptops y equipos físicos, incluso los que se conectan de forma remota.'],
       ['Veeam ONE', 'Supervisa que los respaldos se ejecuten bien y avisa cuando algo requiere atención.'],
       ['Respaldo en la nube como servicio', 'Una copia fuera de sus instalaciones sin montar otro centro de datos.'],
-      ['Object First (Ootbi)', 'De otro fabricante, hecho para Veeam: almacenamiento donde los respaldos no se pueden modificar ni borrar.'],
+      ['Object First (Ootbi)', 'Almacenamiento hecho para Veeam, donde los respaldos no se pueden modificar ni borrar.'],
     ],
     rule: {
       title: 'La regla 3-2-1-1-0',
