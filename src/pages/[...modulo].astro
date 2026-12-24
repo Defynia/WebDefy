@@ -27,7 +27,7 @@ const split = 'grid gap-x-16 gap-y-8 lg:grid-cols-[5fr_7fr]';
 const stick = 'lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)] lg:self-start';
 const row = 'grid gap-x-10 gap-y-1 border-t border-border py-5 sm:grid-cols-[2fr_3fr]';
 ---
-<Base title={`${m.nombre}: DEFYNIA`} description={m.description} current={m.marca}>
+<Base title={`${m.nombre}${m.nombre.includes(brand.brand) ? '' : ` · ${brand.brand}`}: DEFYNIA`} description={m.description} current={m.marca}>
 
   <section class="wrap pt-[calc(var(--spacing-nav)+clamp(2.5rem,7vw,5.5rem))] pb-section" aria-labelledby="module-title">
     <p><a class="inline-flex min-h-11 items-center gap-1 font-medium text-signal hover:underline" href={url(`${m.marca}/`)}><ChevronLeft className="size-4" />{t.back(brand.brand)}</a></p>
@@ -98,7 +98,7 @@ const row = 'grid gap-x-10 gap-y-1 border-t border-border py-5 sm:grid-cols-[2fr
       </fieldset>
       <div class="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
         <p aria-live="polite"><strong class="block type-heading tabular-nums" data-total>{t.marcados(0, m.casos.length)}</strong><span class="opacity-80" data-result>{t.resultado[0]}</span></p>
-        <a class="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full bg-[linear-gradient(135deg,#6610f2,#8a3ffc)] px-6 font-medium text-white" href={ask} data-send>{t.cta(m.nombre)}</a>
+        <a class="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full bg-[linear-gradient(135deg,#6610f2,#8a3ffc)] px-6 py-3 text-center font-medium text-balance text-white" href={ask} data-send>{t.cta(m.nombre)}</a>
       </div>
     </form>
   </section>

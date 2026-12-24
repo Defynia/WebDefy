@@ -74,7 +74,7 @@ test('1. Al cargar se ven el titular y el subtítulo del hero', async ({ page })
 });
 
 test('2. El menú lleva a cada sección, solución y marca; sin enlaces rotos ni a fabricantes', async ({ page, request }) => {
-  test.setTimeout(120_000); // recorre todas las páginas
+  test.setTimeout(240_000); // recorre todas las páginas
   await rejectCookies(page);
   await page.goto('/');
   const menu = page.locator('#nav-menu');
@@ -134,6 +134,7 @@ test('2b. La barra se esconde al bajar y vuelve al subir', async ({ page }) => {
 });
 
 test('3. Sin afirmaciones retiradas, sin «Lorem» y sin datos pendientes', async ({ page }) => {
+  test.setTimeout(240_000); // recorre todas las páginas
   await rejectCookies(page);
   const banned = ['servidores en México', 'menos de un día hábil', '9×', 'gama media', 'Security Compute Rating', 'Lorem',
     'NP7', 'CP9', 'serie 730', '9.3', '1U', '2U', '4 nodos', 'te contacta', 'Tu información',
@@ -444,6 +445,7 @@ test('10. Insignias: en gris y a color con hover y con foco (escritorio); a colo
 });
 
 test('10b. Insignias por marca; sin imágenes no hay franja ni imágenes rotas', async ({ page }) => {
+  test.setTimeout(240_000); // recorre todas las páginas
   await rejectCookies(page);
   const count = { fortinet: 2, nutanix: 3, aruba: 0, sentinelone: 0, veeam: 0 };
   for (const [slug, n] of Object.entries(count)) {
@@ -514,12 +516,14 @@ test.describe('11c. Escenas de SentinelOne y Veeam', () => {
   });
 });
 
-test('11f. Productos de una marca: la lista enlaza a cada página y su dibujo se ve igual al bajar que al regresar', async ({ page }) => {
+for (const marca of site.products) test(`11f. Productos de ${marca.brand}: la lista enlaza a cada página y su dibujo se ve igual al bajar que al regresar`, async ({ page }) => {
   test.slow();
   await rejectCookies(page);
-  await page.goto('/fortinet/');
-  for (const m of site.modules) await expect(page.getByRole('link', { name: m.nombre, exact: true }).first()).toHaveAttribute('href', new RegExp(`/${m.marca}/${m.slug}/$`));
-  for (const m of site.modules.filter((x) => x.escena)) {
+  const suyos = site.modules.filter((m) => m.marca === marca.slug);
+  await page.goto(`/${marca.slug}/`);
+  expect(suyos.map((m) => m.nombre).sort()).toEqual(marca.productos.map(([nombre]) => nombre).sort());
+  for (const m of suyos) await expect(page.getByRole('link', { name: m.nombre, exact: true }).first()).toHaveAttribute('href', new RegExp(`/${m.marca}/${m.slug}/$`));
+  for (const m of suyos.filter((x) => x.escena)) {
     await page.goto(`/${m.marca}/${m.slug}/`);
     const id = `${m.slug}-detalle`;
     const status = () => page.evaluate((id) => [...document.getElementById(id).querySelectorAll('[data-part="status"]')].map((e) => Math.round(getComputedStyle(e).opacity)).join(''), id);
@@ -529,6 +533,20 @@ test('11f. Productos de una marca: la lista enlaza a cada página y su dibujo se
     await expect.poll(status, m.slug).toBe(last);
     await scrollChapter(page, id, 0);
     await expect.poll(status, m.slug).toBe(`1${'0'.repeat(m.escena.estados.length - 1)}`);
+  }
+});
+
+test('11h. Producto con un tramo del render: solo pide sus cuadros', async ({ page }) => {
+  await rejectCookies(page);
+  for (const m of site.modules.filter((x) => x.cuadros)) {
+    const pedidos = new Set();
+    page.on('request', (r) => { const n = r.url().match(/\/(\d{4})\.(avif|webp)/); if (n) pedidos.add(Number(n[1])); });
+    await page.goto(`/${m.marca}/${m.slug}/`);
+    await scrollChapter(page, `${m.slug}-detalle`, 0.5);
+    const [a, b] = m.cuadros;
+    await expect.poll(() => [...pedidos].filter((n) => n >= a && n <= b).length, m.slug).toBe(b - a + 1);
+    expect([...pedidos].filter((n) => n !== 1 && (n < a || n > b)), m.slug).toEqual([]); // el 0001 solo comprueba si abre AVIF
+    page.removeAllListeners('request');
   }
 });
 
@@ -594,6 +612,7 @@ test('11e. La autoevaluación va pregunta por pregunta, califica por área y lle
 });
 
 test('12. Teléfono primero: ninguna página se desborda a lo ancho', async ({ page }) => {
+  test.setTimeout(240_000); // recorre todas las páginas
   await rejectCookies(page);
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 700 });
