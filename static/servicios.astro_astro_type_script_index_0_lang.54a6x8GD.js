@@ -1,1 +1,0 @@
-import{t as e}from"./accordion.DklKHZ9v.js";e(document.querySelector(`[data-accordion]`));
