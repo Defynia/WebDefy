@@ -337,12 +337,42 @@ test('6b. Con 3D: el scroll recorre la empresa en miniatura y la barra lleva a c
   }
   // Salir del recorrido y regresar no lo congela.
   await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await expect(page.locator('html'), 'al saltar de golpe, lo de abajo no se queda en pausa (invisible)').not.toHaveAttribute('data-trip');
   await page.waitForTimeout(500);
   await page.evaluate(() => { const s = document.getElementById('top'); scrollTo({ top: ((s.offsetHeight - innerHeight) * 5) / 6.35, behavior: 'instant' }); });
   await expect(top.getByRole('heading', { name: viaje.verbos[3] })).toBeVisible({ timeout: 20_000 });
   await top.getByRole('button', { name: site.chapters.verbos[0].verbo }).click();
   await expect(top.getByRole('heading', { name: viaje.verbos[0] })).toBeVisible({ timeout: 20_000 });
   await expect(top.getByRole('link', { name: /ciberseguridad/ })).toBeVisible();
+});
+
+// Abiertos los 200 cuadros a la vez son más de 1 GB: Safari en iPhone cerraba la página al subir y bajar.
+test('6c. Los renders 3D no llenan la memoria al subir y bajar', async ({ page }) => {
+  await rejectCookies(page);
+  await page.addInitScript(() => {
+    const make = createImageBitmap;
+    window.__bmp = { now: 0, max: 0 };
+    window.createImageBitmap = async (...args) => {
+      const bmp = await make(...args);
+      const close = bmp.close.bind(bmp);
+      __bmp.max = Math.max(__bmp.max, ++__bmp.now);
+      bmp.close = () => { __bmp.now--; close(); };
+      return bmp;
+    };
+  });
+  await page.goto('/ciberseguridad/');
+  const stage = page.locator('.stage').first();
+  await stage.evaluate((el) => scrollTo({ top: el.closest('section').getBoundingClientRect().top + scrollY, behavior: 'instant' }));
+  await expect(stage).toHaveAttribute('data-state', 'ready', { timeout: 15_000 });
+  for (const to of [1, 0, 1, 0]) {
+    for (let i = 0; i <= 12; i++) {
+      await stage.evaluate((el, q) => { const s = el.closest('section'); scrollTo({ top: s.getBoundingClientRect().top + scrollY + (s.offsetHeight - innerHeight) * q, behavior: 'instant' }); }, to ? i / 12 : 1 - i / 12);
+      await page.waitForTimeout(60);
+    }
+  }
+  const { max } = await page.evaluate(() => __bmp);
+  expect(max).toBeGreaterThan(5);
+  expect(max).toBeLessThan(40);
 });
 
 test('7. Todo se recorre con teclado', async ({ page, isMobile }) => {

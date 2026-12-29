@@ -5,10 +5,15 @@ import { url } from './url.js';
 // Al cambiar el tema (evento «defy-theme», lo lanza el botón del menú) se cargan los cuadros de la otra variante.
 // El navegador guarda los cuadros 30 días: súbase V al cambiar un render, para que nadie vea los anteriores.
 const V = '?v=2';
+// Un cuadro abierto ocupa 5 MB en teléfono y 8 en escritorio; los 200 juntos, más de 1 GB, y Safari en iPhone cierra la
+// página. Se guardan comprimidos y solo se abren los que están a KEEP o menos del que se ve.
+const KEEP = 10;
+// De entrada se descarga uno de cada ocho; los demás, al acercarse: quien pasa de largo no gasta sus datos.
+const NEAR = 32;
 const dark = () => document.documentElement.dataset.theme !== 'light';
 export class SequenceStage {
   constructor(stage, id, ctx) {
-    Object.assign(this, { stage, id, ctx, p: 0, target: 0, f: 0, raf: 0, gen: 0, frames: [], disposed: false });
+    Object.assign(this, { stage, id, ctx, p: 0, target: 0, f: 0, raf: 0, gen: 0, blobs: [], frames: [], asked: new Set(), opening: new Set(), loading: 0, disposed: false });
   }
 
   async mount() {
@@ -52,41 +57,70 @@ export class SequenceStage {
     return vs.includes(want) ? want : vs.find((v) => v[0] === want[0]) ?? vs[0];
   }
 
-  next(asked) {
-    if (this.ctx.staticOnly) return asked.size ? -1 : this.still;
+  // Siguiente cuadro por descargar, del más cercano al más lejano; -1 si por ahora no hace falta otro.
+  next() {
+    if (this.ctx.staticOnly) return this.asked.size ? -1 : this.still;
     const at = Math.round(this.f);
     let best = -1;
     for (const step of [8, 1]) {
       for (let i = this.a; i <= this.b; i += step) {
-        if (!asked.has(i) && (best < 0 || Math.abs(i - at) < Math.abs(best - at))) best = i;
+        const far = Math.abs(i - at);
+        if (!this.asked.has(i) && (step > 1 || far <= NEAR) && (best < 0 || far < Math.abs(best - at))) best = i;
       }
       if (best >= 0) return best;
     }
     return -1;
   }
 
-  async load() {
+  load() {
     const v = this.variant();
     if (v === this.loaded) return;
     this.loaded = v;
-    const gen = ++this.gen;
-    const old = this.frames;
+    this.gen++;
+    this.frames.forEach((b) => b?.close());
+    this.blobs = new Array(this.tl.frames).fill(null);
     this.frames = new Array(this.tl.frames).fill(null);
-    const asked = new Set();
-    const one = async () => {
-      for (let i = this.next(asked); i >= 0 && gen === this.gen && !this.disposed; i = this.next(asked)) {
-        asked.add(i);
-        try {
-          const blob = await (await fetch(`${this.base}${v}/${String(i + 1).padStart(4, '0')}.${this.ext}${V}`)).blob();
-          const bmp = await createImageBitmap(blob);
-          if (gen !== this.gen || this.disposed) { bmp.close(); return; }
-          this.frames[i] = bmp;
-          if (Math.abs(i - Math.round(this.f)) < 8) this.draw();
-        } catch {}
+    this.asked = new Set();
+    this.opening = new Set();
+    this.loading = 0;
+    this.fetchNear();
+  }
+
+  fetchNear() {
+    for (let i; this.loaded && this.loading < 6 && (i = this.next()) >= 0;) this.fetchOne(i);
+  }
+
+  async fetchOne(i) {
+    const { gen } = this;
+    this.asked.add(i);
+    this.loading++;
+    const blob = await fetch(`${this.base}${this.loaded}/${String(i + 1).padStart(4, '0')}.${this.ext}${V}`).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+    if (gen !== this.gen) return;
+    this.loading--;
+    this.blobs[i] = blob;
+    this.open();
+    this.fetchNear();
+  }
+
+  // Abre los cuadros cercanos al que se ve, del más próximo al más lejano, y cierra los demás.
+  open() {
+    const at = Math.round(this.f);
+    this.frames.forEach((b, i) => { if (b && Math.abs(i - at) > KEEP) { b.close(); this.frames[i] = null; } });
+    for (let k = 0; k <= KEEP; k++) {
+      for (const i of [at + k, at - k]) {
+        if (this.opening.size >= 3) return;
+        if (this.blobs[i] && !this.frames[i] && !this.opening.has(i)) this.openOne(i);
       }
-    };
-    await Promise.all(Array.from({ length: 6 }, one));
-    old.forEach((b) => b?.close());
+    }
+  }
+
+  async openOne(i) {
+    const { gen, opening } = this;
+    opening.add(i);
+    const bmp = await createImageBitmap(this.blobs[i]).catch(() => null);
+    opening.delete(i);
+    if (gen !== this.gen) { bmp?.close(); return; }
+    if (bmp) this.frames[i] = bmp; else this.blobs[i] = null; // dañado: no se reintenta
     this.draw();
   }
 
@@ -122,6 +156,8 @@ export class SequenceStage {
   draw() {
     if (!this.tl || !this.canvas) return;
     this.f = this.ctx.staticOnly ? this.still : this.a + this.p * (this.b - this.a);
+    this.fetchNear();
+    this.open();
     const img = this.nearest(Math.round(this.f));
     if (!img) return;
     this.stage.dataset.state = 'ready';
@@ -141,6 +177,7 @@ export class SequenceStage {
     removeEventListener('defy-theme', this.onTheme);
     this.frames.forEach((b) => b?.close());
     this.frames = [];
+    this.blobs = [];
     this.canvas?.remove();
     delete this.stage.dataset.state;
   }

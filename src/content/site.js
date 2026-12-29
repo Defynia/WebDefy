@@ -8,7 +8,7 @@ export const visible = (d) => Boolean(d) && !d.pendiente;
 export const seo = {
   home: {
     title: 'DEFYNIA: ciberseguridad, redes y TI para empresas',
-    description: 'Integrador de tecnología con oficinas en Zapopan y Ciudad de México: ciberseguridad, redes, servidores, respaldo y soporte 8x5 o 24/7. Fortinet, SentinelOne, HPE Aruba Networking, Nutanix y Veeam.',
+    description: 'Integrador de tecnología con oficinas en Jalisco y Ciudad de México: ciberseguridad, redes, servidores, respaldo y soporte 8x5 o 24/7. Fortinet, SentinelOne, HPE Aruba Networking, Nutanix y Veeam.',
   },
   privacy: {
     title: 'Aviso de privacidad: DEFYNIA',
@@ -20,7 +20,7 @@ export const contact = {
   email: 'administracion@defynia.com',
   // Teléfonos en formato internacional, p. ej. '+52 33 1234 5678'.
   oficinas: [
-    { ciudad: 'Zapopan, Jalisco', telefono: { valor: '+52 33 1656 4169' } },
+    { ciudad: 'Jalisco', telefono: { valor: '+52 33 1656 4169' } },
     { ciudad: 'Ciudad de México', telefono: { valor: '+52 55 2891 9612' } },
   ],
   // Sin WhatsApp hasta definir la línea principal (respuestas, E-6). Sin domicilio fuera del aviso de privacidad (E-4).
@@ -105,7 +105,7 @@ export const hero = {
 // La experiencia es del equipo, no de la empresa: la marca DEFYNIA es reciente.
 export const about = {
   title: 'Quiénes somos',
-  text: 'Somos un integrador de tecnología con oficinas en Zapopan y Ciudad de México. Ayudamos a empresas de todos los tamaños a proteger, conectar y respaldar su operación: desde el diagnóstico hasta el soporte de todos los días.',
+  text: 'Somos un integrador de tecnología con oficinas en el occidente y centro de México. Ayudamos a empresas de todos los tamaños a proteger, conectar y respaldar su operación: desde el diagnóstico hasta el soporte de todos los días.',
   more: 'Conocer a DEFYNIA',
   cifras: [
     ['+10 años', 'de experiencia de nuestro equipo de ingeniería'],
@@ -3002,10 +3002,10 @@ export const sectors = {
 // /nosotros
 export const aboutPage = {
   title: 'Nosotros',
-  description: 'DEFYNIA es un integrador de tecnología con oficinas en Zapopan y Ciudad de México y proyectos en más de 10 estados: ciberseguridad, redes, infraestructura, respaldo y soporte.',
+  description: 'DEFYNIA es un integrador de tecnología con oficinas en Jalisco y Ciudad de México y proyectos en más de 10 estados: ciberseguridad, redes, infraestructura, respaldo y soporte.',
   mision: 'Nuestra misión es ser el aliado que su empresa necesita para proteger su información y crecer con tecnología confiable y hecha a su medida.',
   presencia: 'Dónde estamos',
-  presenciaTexto: 'Oficinas en Zapopan, Jalisco, y en Ciudad de México. Proyectos en más de 10 estados del centro y occidente del país.',
+  presenciaTexto: 'Oficinas en Jalisco y en Ciudad de México. Proyectos en más de 10 estados del centro y occidente del país.',
 };
 
 // Equipos más pedidos (/equipos y el inicio). Ejemplos del mockup: el tamaño recomendado lo confirma ingeniería.
@@ -3197,7 +3197,7 @@ export const faq = {
       ['¿Necesito saber de tecnología para hablar con ustedes?', 'No. Usted nos cuenta cómo trabaja y qué le preocupa; nosotros lo traducimos a soluciones y se lo explicamos en lenguaje claro.'],
       ['¿Por qué no publican precios?', 'Los precios dependen de los fabricantes y del tipo de cambio, y varían constantemente. Le cotizamos con precios vigentes y solo lo que realmente necesita.'],
       ['¿Solo venden equipos o también los instalan?', 'Hacemos todo el proceso: diagnóstico, diseño, instalación, configuración y soporte posterior.'],
-      ['¿Atienden fuera de Jalisco?', 'Sí. Tenemos oficinas en Zapopan y en la Ciudad de México y atendemos proyectos en más de diez estados.'],
+      ['¿Atienden fuera de Jalisco?', 'Sí. Tenemos oficinas en Jalisco y en la Ciudad de México y atendemos proyectos en más de diez estados.'],
       ['¿Qué hago si tengo una emergencia fuera de horario?', 'Escríbanos a administracion@defynia.com con «Emergencia» en el asunto.'],
       ['¿Puedo conservar los equipos que ya tengo?', 'Muchas veces sí. Revisamos lo que tiene y aprovechamos lo que sigue siendo útil: modernizar no siempre significa cambiarlo todo.'],
     ]],

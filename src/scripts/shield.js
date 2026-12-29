@@ -393,6 +393,7 @@ export function mountShield(stage, { slot, pointer, intro, section, onStep, tags
   ro.observe(slot);
   const io = new IntersectionObserver(([e]) => {
     state.visible = e.isIntersecting;
+    if (!state.visible) document.documentElement.removeAttribute('data-trip'); // al saltar de golpe (Fin, enlaces) onUpdate no llega a 1
     // Con la hora de requestAnimationFrame: llamarlo directo daba un tiempo negativo y la cámara se perdía al regresar.
     if (state.visible && !raf && state.ready) raf = requestAnimationFrame(loop);
   });
