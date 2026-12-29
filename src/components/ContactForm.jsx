@@ -115,7 +115,8 @@ export default function ContactForm({ form: t, interests, turnstileSitekey, priv
           <summary className="inline-flex min-h-9 list-none items-center gap-1 rounded-sm type-caption font-medium text-signal hover:underline [&::-webkit-details-marker]:hidden">
             {L.more}<ChevronDown className="size-4 transition-transform group-open/more:rotate-180" aria-hidden="true" />
           </summary>
-          <div className="grid gap-3 pt-2">
+          {/* hidden mientras está cerrado: sin eso, las auditorías ven sus opciones como etiquetas vacías. */}
+          <div className="hidden gap-3 pt-2 group-open/more:grid">
             {rest.map((g) => (
               <div className="grid gap-2" key={g.group}>
                 <span className="type-caption text-subtle">{g.group}</span>

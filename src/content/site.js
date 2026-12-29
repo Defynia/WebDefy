@@ -75,6 +75,30 @@ export const hero = {
     ],
     chips: ['Ingenieros certificados', 'Soporte 24/7'],
   },
+  // Recorrido con el scroll: el escudo se vuelve la muralla de una empresa en miniatura. Las paradas 2 a 5 son los cuatro
+  // verbos (mismo orden que chapters.verbos); su texto y su enlace salen de `solutions`.
+  viaje: {
+    pista: 'Baje para entrar',
+    pasos: 'Partes del recorrido',
+    empresa: { corto: 'Su empresa', titulo: 'Esta es su empresa', texto: 'Sus oficinas, sus servidores y su información, dentro de un mismo escudo.' },
+    verbos: ['Protegemos su empresa', 'Conectamos sus oficinas', 'Modernizamos sus servidores', 'Respaldamos su información'],
+    ver: 'Ver',
+    cierre: { corto: 'Empezar', titulo: 'Todo bajo un mismo escudo', texto: 'El primer paso es un diagnóstico de su empresa.' },
+    // paso: parada donde se ve. ancla: punto de la escena (city.js → anchors). de, a: tramo de la parada, de 0 a 1.
+    etiquetas: [
+      { paso: 1, ancla: 'oficinas', texto: 'Oficinas' },
+      { paso: 1, ancla: 'servidores', texto: 'Servidores' },
+      { paso: 3, ancla: 'oficina', texto: 'Oficina' },
+      { paso: 3, ancla: 'sucursal', texto: 'Sucursal' },
+      { paso: 3, ancla: 'remoto', texto: 'Remoto' },
+      { paso: 4, ancla: 'servidores', texto: 'Equipos viejos y sueltos', a: 0.34 },
+      { paso: 4, ancla: 'gabinetes', texto: 'Todo en un solo lugar', de: 0.47 },
+      { paso: 5, ancla: 'interna', texto: 'Copia en su empresa', de: 0.15 },
+      { paso: 5, ancla: 'externa', texto: 'Copia fuera', de: 0.25 },
+      { paso: 5, ancla: 'falla', texto: 'Una falla', de: 0.37, a: 0.48 },
+      { paso: 5, ancla: 'falla', texto: 'Recuperado', de: 0.49 },
+    ],
+  },
 };
 
 // Quiénes somos, en el inicio (justo después del hero) y en /nosotros. Datos del portafolio de la empresa.
@@ -89,6 +113,23 @@ export const about = {
     ['7 sectores', 'atendidos, de industria y comercio a salud y gobierno'],
     ['24/7', 'atención de emergencias para incidentes graves, todos los días del año'],
   ],
+};
+
+// Palabras dentro de los dibujos animados de las tarjetas del inicio (Live.jsx). Son ejemplos, no datos de clientes.
+export const vivo = {
+  ciberseguridad: {
+    titulo: 'Correo',
+    estados: ['Correo nuevo', 'Revisando', 'Protegido'],
+    correos: [['Remitente desconocido', 'Urgente: confirme su contraseña'], ['Facturación', 'Su factura del mes'], ['Recursos Humanos', 'Calendario de vacaciones']],
+    bloqueado: 'Correo falso bloqueado',
+  },
+  redes: { principal: 'Internet principal', respaldo: 'Internet de respaldo', oficina: 'Oficina', sedes: ['Sucursal', 'Remoto', 'Sucursal'] },
+  infraestructura: { antes: 'Equipos viejos', despues: 'Todo en un solo lugar', sistemas: ['Ventas', 'Nómina', 'Correo', 'Archivos'] },
+  respaldo: { titulo: 'Sus archivos', estados: ['Al día', 'Bloqueados', 'Recuperados'], copia: 'Copia fuera de su oficina' },
+  administrados: { titulo: 'Vigilancia', estado: 'En orden', equipos: ['Servidores', 'Red y Wi-Fi', 'Computadoras', 'Respaldos'] },
+  soporte: { titulo: 'Soporte DEFYNIA', mensajes: ['No puedo entrar al sistema.', 'Lo revisamos con usted.', 'Ya pude entrar. Gracias.', 'Seguimos al pendiente.'], resuelto: 'Resuelto' },
+  mantenimiento: { dias: ['L', 'M', 'M', 'J', 'V', 'S', 'D'] },
+  emergencias: { avisos: ['Un sistema se detuvo', 'Un ingeniero lo atiende', 'Sistema en línea'] },
 };
 
 // Las soluciones, por necesidad y sin tecnicismos. Cada una tiene su página (/ciberseguridad, /redes…) con las
@@ -3139,7 +3180,7 @@ export const guides = [
 ];
 
 // Certificaciones personales de los ingenieros (no un nivel de partner). Sin fechas.
-// Imagen en public/certificaciones/[archivo].png o .webp; si falta, esa insignia no se muestra.
+// Imagen en src/certificaciones/[archivo].png o .webp; si falta, esa insignia no se muestra.
 // Preguntas frecuentes (/preguntas-frecuentes, respuestas V-7): respuesta corta, por tipo de empresa y por sector.
 // Se publican con datos estructurados (FAQPage).
 export const faq = {

@@ -1,17 +1,16 @@
 ---
 // Tarjeta con las insignias de certificaciones, agrupadas por marca. Solo se muestran las que tienen imagen en
-// public/certificaciones/; sin ninguna, no se muestra nada (ni el texto). Las pruebas cambian la carpeta con CERTS_DIR.
+// src/certificaciones/; sin ninguna, no se muestra nada (ni el texto). Las pruebas cambian la carpeta con CERTS_DIR
+// (astro.config.mjs → @insignias). Astro las entrega en WebP y al tamaño en que se ven.
 // Van en gris y pasan a color con el puntero o el foco (en pantallas táctiles, siempre a color); el globo dice su nombre.
-import fs from 'node:fs';
-import path from 'node:path';
+import { Image } from 'astro:assets';
 import { certificaciones, certificacionesTexto } from '../content/site.js';
-import { url } from '../scripts/url.js';
 
 // compact: solo las insignias, sin tarjeta ni texto, en una fila que se desliza sola (la tarjeta de «Ingeniería
 // certificada» del inicio, para que mida lo mismo que sus vecinas). Las copias que cierran el ciclo son aria-hidden y sin foco.
 const { marca, compact } = Astro.props;
-const dir = process.env.CERTS_DIR || 'public/certificaciones';
-const file = (archivo) => ['.webp', '.png'].map((ext) => archivo + ext).find((f) => fs.existsSync(path.join(dir, f)));
+const files = Object.entries(import.meta.glob('@insignias/*.{webp,png}', { eager: true, import: 'default' }));
+const file = (archivo) => files.find(([f]) => f.split('/').pop().replace(/\.\w+$/, '') === archivo)?.[1];
 const shown = certificaciones.filter((c) => !marca || c.marca === marca).map((c) => ({ ...c, src: file(c.archivo) })).filter((c) => c.src);
 const groups = [...new Set(shown.map((c) => c.marca))].map((m) => [m, shown.filter((c) => c.marca === m)]);
 ---
@@ -20,8 +19,8 @@ const groups = [...new Set(shown.map((c) => c.marca))].map((m) => [m, shown.filt
     <ul class="flex w-max" translate="no">
       {[false, true, true].map((copy) => shown.map((c) => (
         <li class="group relative pr-3" aria-hidden={copy ? 'true' : undefined}>
-          <img class="size-12 rounded-sm object-contain opacity-60 grayscale transition-[filter,opacity] duration-300 group-hover:opacity-100 group-hover:grayscale-0 focus-visible:opacity-100 focus-visible:grayscale-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:grayscale-0"
-            src={url(`certificaciones/${c.src}`)} alt={copy ? '' : c.nombre} title={c.nombre} width="88" height="88" loading="lazy" decoding="async" tabindex={copy ? undefined : '0'} />
+          <Image class="size-12 rounded-sm object-contain opacity-60 grayscale transition-[filter,opacity] duration-300 group-hover:opacity-100 group-hover:grayscale-0 focus-visible:opacity-100 focus-visible:grayscale-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:grayscale-0"
+            src={c.src} alt={copy ? '' : c.nombre} title={c.nombre} width={88} height={88} densities={[1, 2]} tabindex={copy ? undefined : '0'} />
         </li>
       )))}
     </ul>
@@ -36,8 +35,8 @@ const groups = [...new Set(shown.map((c) => c.marca))].map((m) => [m, shown.filt
           <ul class="flex flex-wrap gap-4" aria-label={m}>
             {items.map((c) => (
               <li class="group relative">
-                <img class="size-16 rounded-sm object-contain opacity-60 grayscale transition-[filter,opacity] duration-300 group-hover:opacity-100 group-hover:grayscale-0 focus-visible:opacity-100 focus-visible:grayscale-0 lg:size-22 [@media(hover:none)]:opacity-100 [@media(hover:none)]:grayscale-0"
-                  src={url(`certificaciones/${c.src}`)} alt={c.nombre} width="88" height="88" loading="lazy" decoding="async" tabindex="0" />
+                <Image class="size-16 rounded-sm object-contain opacity-60 grayscale transition-[filter,opacity] duration-300 group-hover:opacity-100 group-hover:grayscale-0 focus-visible:opacity-100 focus-visible:grayscale-0 lg:size-22 [@media(hover:none)]:opacity-100 [@media(hover:none)]:grayscale-0"
+                  src={c.src} alt={c.nombre} width={88} height={88} densities={[1, 2]} tabindex="0" />
                 <span class="pointer-events-none invisible absolute bottom-[calc(100%+.6rem)] left-1/2 z-5 w-max max-w-60 -translate-x-1/2 rounded-lg bg-foreground px-3 py-2 text-center text-[0.8125rem] leading-snug text-balance text-background opacity-0 transition-[opacity,visibility] group-hover:visible group-hover:opacity-100 group-has-[img:focus-visible]:visible group-has-[img:focus-visible]:opacity-100" aria-hidden="true">{c.nombre}</span>
               </li>
             ))}

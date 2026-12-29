@@ -264,6 +264,37 @@ test('4e. Cada necesidad lleva a la página de su solución; cada servicio del i
   await expect(page.locator('#servicio-administrados')).toHaveAttribute('open');
 });
 
+test('4g. Los títulos del inicio aparecen completos, también su última palabra', async ({ page }) => {
+  await rejectCookies(page);
+  await page.goto('/');
+  await page.waitForLoadState();
+  for (const h of await page.locator('main section:not(#top) h2.type-title').all()) {
+    const word = h.locator('.rv-word').last();
+    if (!(await word.count())) continue;
+    // Centrada en su recorte = completa. Se acerca en cada intento: la página cambia de alto cuando el 3D termina de cargar.
+    await expect.poll(() => word.evaluate((w) => { w.scrollIntoView({ block: 'center', behavior: 'instant' }); const a = w.getBoundingClientRect(), b = w.parentElement.getBoundingClientRect(); return Math.abs(a.top + a.height / 2 - b.top - b.height / 2) < 2; }), await h.textContent()).toBe(true);
+  }
+});
+
+test('4f. Los dibujos de las tarjetas del inicio se mueven a la vista y se detienen fuera de pantalla', async ({ page }) => {
+  await rejectCookies(page);
+  await page.goto('/');
+  await page.waitForLoadState();
+  await expect(page.locator('.live[aria-hidden="true"]')).toHaveCount(12);
+  for (const [dibujo, pieza] of [['sectores', '.lv-wheel'], ['redes', '.lv-packet'], ['administrados', '.lv-sweep']]) {
+    const live = page.locator(`[data-dibujo="${dibujo}"]`);
+    const at = () => live.locator(pieza).first().evaluate((e) => getComputedStyle(e).transform);
+    await live.scrollIntoViewIfNeeded();
+    const start = await at();
+    await expect.poll(at, dibujo).not.toBe(start);
+    await page.locator('footer').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    const still = await at();
+    await page.waitForTimeout(500);
+    expect(await at(), dibujo).toBe(still);
+  }
+});
+
 test.describe('5. Movimiento reducido en el sistema', () => {
   test.use({ reducedMotion: 'reduce' });
   test('las animaciones siguen activas', async ({ page }) => {
@@ -287,6 +318,31 @@ test('6. Sin WebGL: carga el texto y aparece el mockup de la laptop, sin 3D', as
   await expect(page.locator('#top .mock-laptop')).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(page.locator('#top canvas')).toHaveCount(0);
+});
+
+test('6b. Con 3D: el scroll recorre la empresa en miniatura y la barra lleva a cada parada', async ({ page }) => {
+  test.setTimeout(90_000); // aquí el 3D lo dibuja el procesador (lite=1 lo permite)
+  await rejectCookies(page);
+  const modelo = ['empresa.json', 'empresa.bin', 'luz-', 'sombra.webp', 'sueltas.json', 'sueltas.bin', 'sueltas-'].map((f) => page.waitForResponse((r) => r.url().includes(`/empresa/${f}`), { timeout: 60_000 }));
+  await page.goto('/?lite=1');
+  await expect(page.locator('#top canvas')).toHaveCount(1, { timeout: 30_000 });
+  for (const r of await Promise.all(modelo)) expect(r.ok(), r.url()).toBe(true);
+  const { viaje } = site.hero;
+  const top = page.locator('#top');
+  await expect(top.getByRole('heading', { name: viaje.verbos[0] })).toBeHidden();
+  for (const i of [1, 3]) {
+    await page.evaluate((u) => { const s = document.getElementById('top'); scrollTo({ top: ((s.offsetHeight - innerHeight) * u) / 6.35, behavior: 'instant' }); }, i + 2);
+    await expect(top.getByRole('heading', { name: viaje.verbos[i] })).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('h1')).toBeHidden();
+  }
+  // Salir del recorrido y regresar no lo congela.
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { const s = document.getElementById('top'); scrollTo({ top: ((s.offsetHeight - innerHeight) * 5) / 6.35, behavior: 'instant' }); });
+  await expect(top.getByRole('heading', { name: viaje.verbos[3] })).toBeVisible({ timeout: 20_000 });
+  await top.getByRole('button', { name: site.chapters.verbos[0].verbo }).click();
+  await expect(top.getByRole('heading', { name: viaje.verbos[0] })).toBeVisible({ timeout: 20_000 });
+  await expect(top.getByRole('link', { name: /ciberseguridad/ })).toBeVisible();
 });
 
 test('7. Todo se recorre con teclado', async ({ page, isMobile }) => {
@@ -599,10 +655,11 @@ test('11e. La autoevaluación va pregunta por pregunta, califica por área y lle
   // Todo «Sí» menos la pregunta del respaldo probado (índice 7), que se contesta «No sé». Cada respuesta avanza sola.
   for (let i = 0; i < t.preguntas.length; i++) {
     const step = page.locator(`[data-step="${i}"]`);
-    await expect(step).toBeVisible();
+    await expect(step).toBeFocused(); // el lector de pantalla anuncia la pregunta
     await step.getByRole('button', { name: i === 7 ? t.respuestas.nose : t.respuestas.si, exact: true }).click();
   }
   const out = page.locator('#resultado');
+  await expect(out).toBeFocused();
   await expect(out.getByRole('heading', { level: 2 })).toContainText(`9 ${t.de} ${t.preguntas.length}`);
   await expect(out.locator('[data-area="respaldo"]:not([data-q]) [data-nivel]')).toHaveText(t.niveles.mejorar);
   await expect(out.locator('[data-area="red"]:not([data-q]) [data-nivel]')).toHaveText(t.niveles.bien);

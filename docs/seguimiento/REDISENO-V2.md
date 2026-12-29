@@ -1,5 +1,7 @@
 # Rediseño v2: estado y relevo
 
+> **Histórico (10 de diciembre de 2026).** Ya no describe el sitio publicado ni la forma de trabajar. Lo vigente está en `CLAUDE.md` y `docs/seguimiento/PENDIENTES.md`.
+
 Estado al 10 de diciembre de 2026, por la tarde. Rama `rediseno-v2`, que sale de `main` en el commit `247f749`. **Subida a GitHub el 10 de diciembre; `main` no se ha tocado.**
 Este archivo sirve para retomar el trabajo en otra sesión sin releer la conversación: qué se pidió, cómo quedó decidido,
 cómo está hecho, qué falta y cómo se trabaja.

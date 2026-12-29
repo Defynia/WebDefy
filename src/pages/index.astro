@@ -1,5 +1,5 @@
 ---
-// Inicio: solo lo necesario para conocernos. El logo → qué hacemos → quiénes somos → qué necesita usted (una tarjeta
+// Inicio: solo lo necesario para conocernos. El logo y el recorrido por la empresa en miniatura (Hero.jsx) → qué hacemos → quiénes somos → qué necesita usted (una tarjeta
 // por solución, cada una con su página) → servicios → por qué DEFYNIA → autoevaluación → contacto. Preguntas
 // frecuentes y equipos más pedidos viven en sus páginas (menú Recursos y pie). Casos de éxito: cuando lleguen (V-2).
 import { ArrowRight, ChevronRight } from 'lucide-react';
@@ -8,6 +8,7 @@ import Hero from '../components/Hero.jsx';
 import Contact from '../components/Contact.astro';
 import Certs from '../components/Certs.astro';
 import Icon from '../components/Icon.jsx';
+import Live from '../components/Live.jsx';
 import { Button } from '../ui/button.jsx';
 import { seo, hero, about, assessment, solutions, solutionsIntro as si, chapters, services, products, why, sectors, brandsIntro, certificacionesTexto, contact, visible } from '../content/site.js';
 import { url } from '../scripts/url.js';
@@ -26,47 +27,52 @@ const ld = JSON.stringify({
   sameAs: contact.redes.filter(visible).map((r) => r.url),
 });
 const service = (id) => services.items.find((s) => s.id === id);
+// Dibujo de cada cifra (mismo orden que about.cifras); el mapa va primero, a lo ancho.
+const [anios, estados, sectores, dia] = about.cifras;
+const figures = [['estados', ...estados], ['experiencia', ...anios], ['sectores', ...sectores], ['dia', ...dia]];
 ---
 <Base title={seo.home.title} description={seo.home.description} intro>
   <script type="application/ld+json" set:html={ld} />
 
   <Hero client:load hero={hero}
-    verbs={chapters.verbos.map(({ dice, solucion }) => ({ dice, href: url(solucion + '/') }))}
+    verbs={chapters.verbos.map(({ dice, verbo, solucion }) => { const { corto, nombre } = solutions.find((x) => x.slug === solucion); return { dice, verbo, corto, nombre, href: url(solucion + '/') }; })}
     brands={products.map((p) => ({ href: url(p.slug + '/'), label: p.brand }))} />
 
-  {/* Quiénes somos: antes de hablar de productos, quién está detrás y con qué experiencia. */}
+  {/* Quiénes somos: antes de hablar de productos, quién está detrás y con qué experiencia. Cada cifra lleva su dibujo
+      (Live.jsx); la de los estados, un mapa grande junto al texto. */}
   <section class="wrap py-section" id="nosotros" aria-labelledby="about-title">
-    <div class="grid gap-x-16 gap-y-10 lg:grid-cols-[5fr_7fr]">
-      <header>
+    <div class="grid gap-3 lg:grid-cols-12">
+      <header class="mb-7 lg:col-span-5 lg:mb-0 lg:self-center lg:pr-10">
         <h2 class="type-title" id="about-title">{about.title}</h2>
         <p class="mt-4 max-w-md type-lead text-muted-foreground">{about.text}</p>
         <Button variant="link" className="mt-4 px-0 text-[1.0625rem]" href={url('nosotros/')}>{about.more}<ChevronRight /></Button>
       </header>
-      <dl class="grid gap-3 sm:grid-cols-2" data-reveal-group>
-        {about.cifras.map(([cifra, texto]) => (
-          <div class="metric surface flex flex-col justify-between gap-4 p-7 sm:min-h-44 lg:p-9">
-            <dt class="type-title"><span class="text-gradient tabular-nums" data-count>{cifra}</span></dt>
-            <dd class="max-w-xs text-muted-foreground">{texto}</dd>
+      <dl class="contents" data-reveal-group>
+        {figures.map(([dibujo, cifra, texto], i) => (
+          <div class:list={['metric surface flex flex-col gap-6 p-3 pb-7 [--stage:var(--background)]', i ? 'lg:col-span-4' : 'lg:col-span-7']}>
+            <Live name={dibujo} className={i ? 'h-48 lg:h-52' : 'aspect-[290/200] w-full lg:aspect-auto lg:h-104'} />
+            <dt class="px-4 type-title lg:px-6"><span class="text-gradient tabular-nums" data-count>{cifra}</span></dt>
+            <dd class="-mt-3 max-w-md px-4 text-muted-foreground lg:px-6">{texto}</dd>
           </div>
         ))}
       </dl>
     </div>
   </section>
 
-  {/* El visitante llega con un problema, no buscando una marca: cada tarjeta lleva a la página de la solución. */}
+  {/* El visitante llega con un problema, no buscando una marca: cada tarjeta lo dibuja y lleva a la página de la solución. */}
   <section class="wrap pb-section" id="soluciones" aria-labelledby="needs-title">
     <h2 class="type-title" id="needs-title">{si.title}</h2>
     <p class="mt-4 max-w-xl type-lead text-muted-foreground">{si.lead}</p>
-    <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4" data-reveal-group>
-      {solutions.map((s) => (
-        <li>
-          <a class="surface group flex h-full flex-col gap-8 p-7 lg:min-h-80 lg:p-8" href={url(s.slug + '/')}>
-            <span class="grid size-12 place-items-center rounded-2xl bg-background text-signal transition-[background,color,rotate,scale] duration-500 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-[linear-gradient(135deg,#6610f2,#8a3ffc)] group-hover:text-white"><Icon name={s.icon} className="size-6" /></span>
-            <span class="grid gap-2">
-              <span class="type-caption font-medium text-signal">{s.nombre}</span>
+    <ul class="mt-10 grid gap-3 md:grid-cols-2 lg:mt-14 lg:grid-cols-12" data-reveal-group>
+      {solutions.map((s, i) => (
+        <li class={i % 3 ? 'lg:col-span-5' : 'lg:col-span-7'}>
+          <a class="surface group flex h-full flex-col gap-6 p-3 pb-7 [--stage:var(--background)]" href={url(s.slug + '/')}>
+            <Live name={s.slug} className="h-64 lg:h-80" />
+            <span class="grid gap-2 px-4 lg:px-6">
+              <span class="flex items-center gap-2 type-caption font-medium text-signal"><Icon name={s.icon} className="size-4" />{s.nombre}</span>
               <span class="type-heading text-balance">{s.frase}</span>
             </span>
-            <span class="mt-auto flex items-center justify-between gap-3 type-caption text-muted-foreground">
+            <span class="mt-auto flex items-center justify-between gap-3 px-4 type-caption text-muted-foreground lg:px-6">
               <span translate="no">{brandsOf(s)}</span>
               <ArrowRight className="size-5 shrink-0 text-signal transition-transform group-hover:translate-x-1" />
             </span>
@@ -76,7 +82,7 @@ const service = (id) => services.items.find((s) => s.id === id);
     </ul>
   </section>
 
-  {/* El servicio que más piden, en cuatro tarjetas; el resto a un clic. */}
+  {/* El servicio que más piden, en cuatro tarjetas con su dibujo (la del soporte, alta); el resto a un clic. */}
   <section class="bg-card" id="servicios" aria-labelledby="services-title">
     <div class="wrap py-section">
       <div class="flex flex-wrap items-end justify-between gap-6">
@@ -87,12 +93,12 @@ const service = (id) => services.items.find((s) => s.id === id);
         </header>
         <Button href={url('servicios/')}>{services.home.more}</Button>
       </div>
-      <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4" data-reveal-group>
-        {services.home.items.map(([id, nombre]) => (
-          <li>
-            <a class="surface group flex h-full items-center gap-4 p-6 font-semibold [--surface-bg:var(--background)] hover:text-signal lg:flex-col lg:items-start lg:gap-10 lg:p-8" href={`${url('servicios/')}#servicio-${id}`}>
-              <Icon name={service(id).icon} className="size-6 shrink-0 text-signal transition-transform duration-500 group-hover:scale-125" />
-              <span class="type-heading">{nombre}</span>
+      <ul class="mt-10 grid gap-3 md:grid-cols-2 lg:mt-14 lg:grid-cols-3" data-reveal-group>
+        {services.home.items.map(([id, nombre], i) => (
+          <li class={['md:col-span-2', 'md:col-span-2 lg:col-span-1 lg:row-span-2'][i]}>
+            <a class="surface group flex h-full flex-col gap-5 p-3 pb-6 [--stage:var(--card)] [--surface-bg:var(--background)] hover:text-signal" href={`${url('servicios/')}#servicio-${id}`}>
+              <Live name={id} className={i === 1 ? 'h-92 lg:h-auto lg:flex-1' : 'h-64'} />
+              <span class="flex items-center gap-3 px-4 text-[1.375rem] leading-tight font-semibold tracking-[-.02em]"><Icon name={service(id).icon} className="size-6 shrink-0 text-signal transition-transform duration-500 group-hover:scale-125" />{nombre}</span>
             </a>
           </li>
         ))}

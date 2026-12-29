@@ -1,47 +1,29 @@
 # Pendientes
 
-Cada dato vive en `src/content/site.js` con `pendiente: true` y no se muestra mientras tenga esa marca.
-Para confirmarlo: llenar el valor y quitar `pendiente: true` (o ponerlo en `false`). Nada más.
+Al 28 de diciembre de 2026. Los datos sin confirmar viven en `src/content/site.js` con `pendiente: true` y no se muestran mientras tengan esa marca.
+Para confirmarlos: llenar el valor y quitar `pendiente: true`.
 
-«Sin asignar» = el plan no dice quién lo confirma.
+## Datos del sitio
 
-## Datos de contenido (`src/content/site.js`)
-
-| Dato | Dónde | Quién lo confirma |
-|---|---|---|
-| Qué incluye el nivel Advance de servicios administrados | `services.items` (id `administrados`) → `niveles[0]` | Equipo DEFYNIA |
-| Qué incluye el nivel + de servicios administrados | `services.items` (id `administrados`) → `niveles[1]` | Equipo DEFYNIA |
-| Condiciones de la atención de emergencias 24/7 | `services.items` (id `emergencias`) → `condiciones` | Sin asignar |
-| Número de emergencias 24/7 (bloque aparte del contacto comercial) | `contact.emergencias` | Sin asignar |
-| «10 años de experiencia» | `why.items` | Raúl |
-| WhatsApp empresarial | `contact.whatsapp` | Sin asignar |
-| Horario de atención | `contact.horario` | Sin asignar |
-| Enlace a Facebook | `contact.redes[0].url` | Sin asignar |
-| Enlace a Instagram | `contact.redes[1].url` | Sin asignar |
-
-## Aviso de privacidad (`src/content/site.js` → `privacy`)
-
-| Dato | Quién lo confirma |
+| Dato | Dónde |
 |---|---|
-| Razón social | Equipo DEFYNIA |
-| Domicilio | Equipo DEFYNIA |
-| Correo para derechos ARCO | Equipo DEFYNIA |
-| Fecha de última actualización | Equipo DEFYNIA (al publicar) |
-| Nombre del proveedor de hospedaje y correo | Equipo DEFYNIA (al contratar Hostinger) |
+| WhatsApp empresarial | `contact.whatsapp` |
+| Enlace a LinkedIn | `contact.redes` |
+| Condiciones de la atención de emergencias 24/7 | `services.items` (id `emergencias`) → `condiciones` |
+| Quién escribe y firma las guías (ocultas hasta definirlo) | `guidesPage` |
 
-Mientras falten razón social, domicilio o correo ARCO, el aviso se publica sin esos datos: no se inventan.
+## Animaciones 3D
 
-## Fuera de alcance de este plan (se conectan al publicar)
+Object First, Instant On, FortiSwitch y FortiAP: modelos aprobados el 28 de diciembre de 2026. Faltan sus cuadros finales (200 por variante, 4 variantes cada uno).
+Al tenerlos: convertir, copiar a `public/sequences/<id>/`, agregar `sequence` al producto en `site.js`, igualar `steps`, probar y publicar.
 
-- `SITE_URL` del dominio final: activa canonical, og:image, sitemap e indexación.
-- `PUBLIC_CLARITY_ID`: hecho (18 dic 2026), como variable de GitHub Actions. Verificado: Clarity recibe datos después de «Aceptar».
-- Turnstile: `contact.turnstileSitekey` (sitio, ya puesta) y `turnstile_secret` (en `contacto.local.php`).
-- `contacto.local.php` en la carpeta padre de public_html, fuera de git y de la web (también se lee junto a contacto.php) con `turnstile_secret`, `mail_from`
-  (`noreply@defynia.com`) y, para enviar por Microsoft 365, `graph_tenant`, `graph_client_id` y `graph_secret`.
-- Microsoft 365: aplicación en Entra ID con el permiso de aplicación Mail.Send (consentimiento de administrador),
-  limitada con una directiva de acceso de Exchange a enviar solo como `noreply@defynia.com`.
+## Contenido por confirmar
 
-## Decisiones que el plan no define (tomadas para no detener el trabajo)
+- FortiGate: aclarar en la ficha de Fortinet y en Preguntas frecuentes qué funciones se detienen al vencer la suscripción.
+- Paquetes y mínimos de licencia de los productos de Fortinet, SentinelOne, HPE Aruba Networking, Nutanix y Veeam.
+- Visto bueno a las preguntas frecuentes y a las preguntas y umbrales de la autoevaluación.
+
+## Decisiones vigentes
 
 - **Formulario siempre activo.** Se quitó `formEnabled`: el formulario siempre envía a `contacto.php`. Mientras el servidor no esté configurado (sin Turnstile), `contacto.php` responde «El formulario todavía no está configurado. Escríbanos por correo.».
 - **Interés del formulario.** `contacto.php` valida el tipo de solicitud contra la lista fija y el interés solo por forma (texto de 2 a 80 caracteres), para no duplicar el catálogo de servicios y marcas.

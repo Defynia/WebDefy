@@ -50,5 +50,15 @@ export function reveal() {
     c.style.setProperty('--rd', `${i * 90}ms`);
     watch(c);
   }));
+  // Dibujos de las tarjetas (Live.jsx): solo se mueven mientras se ven.
+  // Los adornos que no paran (degradados, bordes, insignias) descansan fuera de pantalla: motion.css los pausa con data-off.
+  const rest = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => target.toggleAttribute('data-off', !isIntersecting)));
+  document.querySelectorAll('main :is(.text-gradient, .marquee, .glow, .form-card)').forEach((el) => rest.observe(el.closest('.rv-clip') ?? el)); // la palabra espera recortada: se mira su hueco
+  let mod; // anime.js se descarga al acercarse a la primera
+  const live = new IntersectionObserver((entries) => {
+    if (!mod && !entries.some((e) => e.isIntersecting)) return;
+    (mod ??= import('./live.js')).then(({ play }) => entries.forEach((e) => play(e.target, e.isIntersecting)));
+  }, { rootMargin: '120px' });
+  document.querySelectorAll('.live').forEach((el) => live.observe(el));
   document.querySelectorAll('[data-reveal]:not(.is-in)').forEach((el) => { if (!below(el)) el.classList.add('is-in'); else io.observe(el); });
 }

@@ -45,8 +45,8 @@ const answer = 'group flex min-h-16 w-full items-center gap-4 rounded-2xl border
           <div class="h-full w-0 rounded-full bg-[linear-gradient(90deg,#6610f2,#a15cff)] transition-[width] duration-500 ease-(--ease-soft)" data-barra></div>
         </div>
         {t.preguntas.map((q, i) => (
-          <div class="quiz-step mt-8" role="group" aria-labelledby={`q${i}`} data-step={i} data-area={q.area} data-pregunta={q.pregunta} hidden>
-            <h2 class="min-h-[2.3em] type-heading text-pretty outline-none" id={`q${i}`} tabindex="-1">{q.pregunta}</h2>
+          <div class="quiz-step mt-8 outline-none" role="group" aria-labelledby={`q${i}`} tabindex="-1" data-step={i} data-area={q.area} data-pregunta={q.pregunta} hidden>
+            <h2 class="min-h-[2.3em] type-heading text-pretty" id={`q${i}`}>{q.pregunta}</h2>
             <div class="mt-6 grid gap-3 sm:grid-cols-3">
               {Object.entries(t.respuestas).map(([v, label]) => (
                 <button class={answer} type="button" aria-pressed="false" data-v={v}>
@@ -61,7 +61,7 @@ const answer = 'group flex min-h-16 w-full items-center gap-4 rounded-2xl border
     </div>
 
     {/* Resultado */}
-    <div class="mt-16 max-w-5xl scroll-mt-[calc(var(--spacing-nav)+1rem)]" id="resultado" hidden data-niveles={JSON.stringify(t.niveles)} data-global={JSON.stringify(t.global)}>
+    <div class="mt-16 max-w-5xl scroll-mt-[calc(var(--spacing-nav)+1rem)] outline-none" id="resultado" role="group" aria-labelledby="resultado-titulo" tabindex="-1" hidden data-niveles={JSON.stringify(t.niveles)} data-global={JSON.stringify(t.global)}>
       <div class="flex flex-col items-start gap-8 sm:flex-row sm:items-center" data-pop>
         <div class="relative grid size-40 shrink-0 place-items-center" aria-hidden="true">
           <svg class="absolute inset-0 size-full -rotate-90" viewBox="0 0 120 120">
@@ -72,7 +72,7 @@ const answer = 'group flex min-h-16 w-full items-center gap-4 rounded-2xl border
           <span class="text-5xl font-semibold tracking-tight tabular-nums"><span class="text-gradient" data-cuenta>0</span><span class="text-xl text-subtle">/{t.preguntas.length}</span></span>
         </div>
         <div>
-          <h2 class="type-title outline-none" tabindex="-1">{t.resultado}: <span data-score></span> {t.de} {t.preguntas.length} {t.cubiertos}</h2>
+          <h2 class="type-title" id="resultado-titulo">{t.resultado}: <span data-score></span> {t.de} {t.preguntas.length} {t.cubiertos}</h2>
           <p class="mt-3 type-lead text-muted-foreground" data-mensaje-global></p>
         </div>
       </div>
@@ -134,7 +134,7 @@ const answer = 'group flex min-h-16 w-full items-center gap-4 rounded-2xl border
     quiz.querySelector('[data-area-chip]').textContent = areaNames[steps[i].dataset.area];
     quiz.querySelector('[data-barra]').style.width = `${(i / steps.length) * 100}%`;
     back.hidden = i === 0;
-    steps[i].querySelector('h2').focus({ preventScroll: true });
+    steps[i].focus({ preventScroll: true });
   };
 
   app.querySelector('[data-begin]').addEventListener('click', () => {
@@ -174,7 +174,7 @@ const answer = 'group flex min-h-16 w-full items-center gap-4 rounded-2xl border
     out.querySelectorAll('[data-debiles] [data-q]').forEach((li, i) => { li.hidden = ok[i]; });
     out.querySelector('[data-todo-bien]').hidden = !ok.every(Boolean);
     out.hidden = false;
-    out.querySelector('h2').focus({ preventScroll: true });
+    out.focus({ preventScroll: true });
     out.scrollIntoView({ behavior: 'smooth', block: 'start' });
     // Anillo, cuenta y barras se llenan después de mostrarse (la transición necesita un cuadro en el estado inicial).
     const ring = out.querySelector('[data-anillo]');

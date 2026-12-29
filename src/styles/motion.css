@@ -9,16 +9,26 @@
 .js-anim [data-reveal="words"]:not(.is-in) .rv-word { translate: 0 115%; }
 .js-anim [data-reveal="words"].is-in .rv-word { animation: rv-word .9s var(--ease-soft) calc(var(--i) * 60ms) both; }
 @keyframes rv-up { from { opacity: 0; transform: translateY(1.75rem) scale(.98); filter: blur(6px); } }
+/* Las tarjetas con dibujo son grandes: suben sin desenfoque, que en teléfono frena el scroll. */
+.js-anim [data-reveal].is-in:has(.live) { animation-name: rv-rise; }
+@keyframes rv-rise { from { opacity: 0; transform: translateY(1.75rem) scale(.98); } }
 @keyframes rv-word { from { translate: 0 115%; } }
 
-/* El degradado del texto se desplaza despacio. */
-.js-anim .text-gradient { animation: grad-pan 7s ease-in-out infinite alternate; }
+/* Adornos fuera de pantalla: en pausa (reveal.js pone data-off). Repintan en cada cuadro y en teléfono se notaba. */
+[data-off], [data-off]::before, [data-off] > * { animation-play-state: paused !important; }
+
+/* El degradado del texto se desplaza despacio, a pasos chicos: mover un fondo repinta el texto, y así son ~9 veces por segundo y no 60. */
+.js-anim .text-gradient { animation: grad-pan 7s steps(64) infinite alternate; }
 @keyframes grad-pan { to { background-position: 100% 0; } }
 
 /* Cifras de «Quiénes somos»: una línea de luz recorre el borde inferior al aparecer. */
 .metric::after { content: ""; position: absolute; inset: auto 2rem 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--signal), transparent); transform: scaleX(0); }
 .js-anim .metric.is-in::after { animation: line-in 1.4s var(--ease-soft) calc(var(--rd, 0s) + .3s) both; }
 @keyframes line-in { 50% { transform: scaleX(1); opacity: 1; } to { transform: scaleX(1); opacity: .35; } }
+
+/* Dibujos de las tarjetas del inicio (Live.jsx; los mueve live.js): su letra crece con el ancho de la tarjeta. --stage: su fondo. */
+.live { --tile: light-dark(#f5f5f7, #2a2a2e); position: relative; display: block; overflow: clip; border-radius: 1.5rem; container-type: size; background: var(--stage); color: var(--foreground); pointer-events: none; user-select: none; }
+.lv { position: absolute; inset: 0; display: grid; place-items: center; isolation: isolate; font-size: clamp(.75rem, 3cqw, 1.0625rem); }
 
 /* Tarjeta oscura de la autoevaluación: un halo morado que se mueve detrás. */
 .glow { position: relative; overflow: clip; isolation: isolate; }

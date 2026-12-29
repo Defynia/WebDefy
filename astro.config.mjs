@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { defineConfig, fontProviders } from 'astro/config';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
@@ -17,5 +18,6 @@ export default defineConfig({
     { provider: fontProviders.fontsource(), name: 'IBM Plex Mono', cssVariable: '--font-plex', weights: [500], styles: ['normal'], subsets: ['latin'], fallbacks: ['Consolas', 'monospace'] },
   ],
   // Tailwind 4: sin tailwind.config.js; el tema está en src/styles/global.css.
-  vite: { plugins: [tailwindcss()], build: { chunkSizeWarningLimit: 700 } }, // three.js (escudo 3D) se carga aparte y pesa ~620 kB
+  // @insignias: imágenes de certificaciones (Certs.astro); las pruebas usan otra carpeta con CERTS_DIR.
+  vite: { resolve: { alias: { '@insignias': path.resolve(process.env.CERTS_DIR || 'src/certificaciones') } }, plugins: [tailwindcss()], build: { chunkSizeWarningLimit: 700 } }, // three.js (escudo 3D) se carga aparte y pesa ~620 kB
 });

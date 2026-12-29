@@ -61,6 +61,7 @@ export function navAutoHide() {
     nav.classList.toggle('nav--scrolled', y > 8);
     if (nav.hasAttribute('data-hold')) { last = y; return; } // scroll que ajusta el acordeón (accordion.js)
     if (Math.abs(y - last) < 6 && y > 0) return;
+    if (y > last && nav.classList.contains('nav--hidden')) { last = y; return; } // ya escondida: medir aquí frenaría el scroll
     const busy = [...lists].some((l) => l.hasAttribute('popover') && isOpen(l)) || nav.contains(document.activeElement);
     nav.classList.toggle('nav--hidden', y > last && y > nav.offsetHeight && !busy);
     last = y;
