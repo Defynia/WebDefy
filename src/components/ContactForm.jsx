@@ -21,6 +21,7 @@ export default function ContactForm({ form: t, interests, turnstileSitekey, priv
   const [ctx, setCtx] = useState({ tipo: t.tipos[0], interes: '' });
   const [otro, setOtro] = useState('');
   const [more, setMore] = useState(false);
+  const [used, setUsed] = useState(false); // la verificación antirrobots pesa más que la página: se descarga al usar el formulario
   const [main, ...rest] = interests;
 
   const errorOf = (input) => {
@@ -48,13 +49,13 @@ export default function ContactForm({ form: t, interests, turnstileSitekey, priv
   }, []);
 
   useEffect(() => {
-    if (!turnstileSitekey) return;
+    if (!turnstileSitekey || !used) return;
     const s = document.createElement('script');
     s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
     s.async = true;
     document.head.append(s);
     return () => s.remove();
-  }, [turnstileSitekey]);
+  }, [turnstileSitekey, used]);
 
   // Los campos que se validan son los controles dentro de un [data-field] (Field.jsx y la casilla de privacidad).
   const check = (input) => setErrors((e) => ({ ...e, [input.name]: errorOf(input) }));
@@ -63,6 +64,7 @@ export default function ContactForm({ form: t, interests, turnstileSitekey, priv
 
   async function onSubmit(e) {
     e.preventDefault();
+    setUsed(true);
     const fields = [...form.current.querySelectorAll('[data-field] :is(input, select, textarea)')];
     const next = Object.fromEntries(fields.map((f) => [f.name, errorOf(f)]));
     setErrors(next);
@@ -70,6 +72,8 @@ export default function ContactForm({ form: t, interests, turnstileSitekey, priv
     if (bad) { bad.focus(); setStatus({ text: t.status.check, kind: 'error' }); return; }
     setSending(true);
     setStatus({ text: t.status.sending, kind: '' });
+    // Si la persona envía antes de que termine la verificación, se le espera hasta 10 s; después responde el servidor.
+    for (let i = 0; turnstileSitekey && i < 40 && !form.current.querySelector('[name="cf-turnstile-response"]')?.value; i++) await new Promise((r) => setTimeout(r, 250));
     try {
       const res = await fetch(url('contacto.php'), { method: 'POST', body: new FormData(form.current), headers: { Accept: 'application/json' } });
       const data = await res.json().catch(() => ({}));
@@ -103,7 +107,7 @@ export default function ContactForm({ form: t, interests, turnstileSitekey, priv
   const aria = (name) => ({ id: name, name, 'aria-invalid': errors[name] ? true : undefined, 'aria-describedby': errors[name] ? `${name}-error` : undefined });
 
   return (
-    <form className="grid gap-5" ref={form} action={url('contacto.php')} method="post" noValidate onSubmit={onSubmit} onBlur={onBlur} onChange={onChange} onInput={onChange}>
+    <form className="grid gap-5" ref={form} action={url('contacto.php')} method="post" noValidate onSubmit={onSubmit} onBlur={onBlur} onChange={onChange} onInput={onChange} onFocus={() => setUsed(true)} onPointerDown={() => setUsed(true)}>
       <Step n={1} title={L.paso1} />
       <Choices name="tipo" label={L.tipo} error={errors.tipo}>
         {t.tipos.map((x) => chip('tipo', x, x))}
@@ -149,7 +153,7 @@ export default function ContactForm({ form: t, interests, turnstileSitekey, priv
       </div>
       {/* Campo trampa: invisible para personas; si un bot lo llena, el servidor descarta el envío. */}
       <label className="absolute -left-[9999px] size-px overflow-hidden" aria-hidden="true">{t.honeypot}<input name="sitio_web" tabIndex={-1} autoComplete="off" /></label>
-      {turnstileSitekey && <div className="cf-turnstile" data-sitekey={turnstileSitekey} data-language="es" />}
+      {turnstileSitekey && used && <div className="cf-turnstile min-h-[65px]" data-sitekey={turnstileSitekey} data-language="es" />}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
         <Button size="lg" type="submit" disabled={sending}>
           {sending && <Loader2 className="anim:animate-spin" />}{t.submit}

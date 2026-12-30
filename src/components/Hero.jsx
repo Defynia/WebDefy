@@ -5,19 +5,18 @@ import { url } from '../scripts/url.js';
 import { Button } from '../ui/button.jsx';
 import Icon from './Icon.jsx';
 
-// GPU por software (máquinas virtuales, escritorio remoto) o sin WebGL: se queda la imagen fija del escudo.
-const softGPU = () => {
-  if (/[?&]lite=1\b/.test(location.search)) return false;
+// Abre WebGL una sola vez (tarda): el mismo contexto pasa a shield.js. null si no hay o si la GPU es por software (máquinas
+// virtuales, escritorio remoto): se queda la imagen fija del escudo.
+const closeGL = (gl) => gl.getExtension('WEBGL_lose_context')?.loseContext();
+const openGL = () => {
   try {
-    const gl = document.createElement('canvas').getContext('webgl');
-    if (!gl) return true;
+    const gl = document.createElement('canvas').getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' });
+    if (!gl || /[?&]lite=1\b/.test(location.search)) return gl;
     const info = gl.getExtension('WEBGL_debug_renderer_info');
-    const name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return /SwiftShader|llvmpipe|Basic Render/i.test(name);
-  } catch {
-    return true;
-  }
+    if (!/SwiftShader|llvmpipe|Basic Render/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '')) return gl;
+    closeGL(gl);
+  } catch { /* sin WebGL */ }
+  return null;
 };
 
 // El titular, palabra por palabra (cada una sube desde abajo). Las que nombran una solución enlazan a su página.
@@ -62,13 +61,15 @@ export default function Hero({ hero, verbs, brands }) {
       shield?.dock();
     };
     const flat = () => { el.dataset.three = 'off'; el.dataset.mock = 'on'; release(); };
-    if (reducedMotion() || softGPU()) { flat(); return; }
+    const gl = reducedMotion() ? null : openGL();
+    if (!gl) { flat(); return; }
 
     skipOn.forEach((n) => addEventListener(n, release, { passive: true }));
     hold = setTimeout(release, 3500); // si el 3D tarda más en cargar (red lenta), el mensaje no espera
     import('../scripts/shield.js').then(({ mountShield, ASSEMBLE_MS }) => {
       if (dead) return;
       shield = mountShield(stage.current, {
+        gl,
         slot: slot.current,
         pointer,
         section: el,
@@ -86,7 +87,7 @@ export default function Hero({ hero, verbs, brands }) {
       dead = true;
       clearTimeout(hold);
       skipOn.forEach((n) => removeEventListener(n, release));
-      shield?.dispose();
+      if (shield) shield.dispose(); else closeGL(gl);
       delete el.dataset.three;
     };
   }, [pointer]);

@@ -24,7 +24,7 @@ const row = 'grid gap-x-10 gap-y-1 border-t border-border py-5 sm:grid-cols-[2fr
 ---
 <Base title={`${p.brand}: DEFYNIA`} description={p.tech.description} current={p.slug}>
 
-  <section class="wrap pt-[calc(var(--spacing-nav)+clamp(3rem,9vw,7rem))] pb-section" aria-labelledby="brand-title">
+  <section class="wrap pt-[calc(var(--spacing-nav)+clamp(3rem,9vw,7rem))] pb-section">
     <h1 class="type-display [view-transition-name:marca]" id="brand-title" translate="no">{p.brand}</h1>
     <p class="mt-5 max-w-3xl text-[clamp(1.25rem,2.4vw,1.75rem)] leading-snug font-medium tracking-[-.02em] text-muted-foreground">{p.que}</p>
     <p class="mt-8"><Button size="lg" href={ask}>{t.cta(p.brand)}</Button></p>

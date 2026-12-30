@@ -9,6 +9,7 @@ import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { animate, createTimeline } from 'animejs';
 import { buildCity } from './city.js';
+import { loadReflections } from './reflejos.js';
 import { track } from './scroll.js';
 import { url as publicUrl } from './url.js';
 
@@ -85,18 +86,19 @@ function extrude(shapes, scale, opts = EXTRUDE) {
   return geo;
 }
 
-// slot: el hueco del hero donde descansa el escudo. intro: empieza con el logo completo al centro.
+// gl: contexto WebGL2 ya abierto (Hero.jsx). slot: el hueco del hero donde descansa el escudo. intro: empieza con el logo completo al centro.
 // section: la sección alta cuyo scroll mueve el recorrido. onStep(i): cambió la parada. tags: etiquetas HTML por ancla.
 // Devuelve { dock, dispose }. dock() lleva el escudo a su hueco (si todavía no hay 3D, lo arma ya ahí).
-export function mountShield(stage, { slot, pointer, intro, section, onStep, tags, onReady, onFail }) {
+export function mountShield(stage, { gl, slot, pointer, intro, section, onStep, tags, onReady, onFail }) {
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ canvas: gl.canvas, context: gl });
   } catch (err) {
     console.warn('[defynia] WebGL no disponible; se queda el logo fijo.', err);
     onFail();
     return { dock() {}, dispose() {} };
   }
+  renderer.debug.checkShaderErrors = import.meta.env.DEV; // revisarlos detiene la página hasta que la GPU termina de compilar
   const small = matchMedia('(max-width: 56rem)').matches;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.75 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -106,8 +108,7 @@ export function mountShield(stage, { slot, pointer, intro, section, onStep, tags
   const scene = new THREE.Scene();
   scene.environmentIntensity = 0.7;
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-  let envRT = null;
-  let softRT = null;
+  let envs = [];
   const key = new THREE.DirectionalLight(0xffffff, 1.5);
   const rim = new THREE.DirectionalLight(0xd9ccff, 1.4);
   rim.position.set(-5, 2, -4);
@@ -146,7 +147,9 @@ export function mountShield(stage, { slot, pointer, intro, section, onStep, tags
   const state = { t: 0, w: 0, g: 0, k: intro ? 0 : 1, u: 0, to: 0, step: -1, mx: 0, my: 0, smx: 0, smy: 0, ready: false, visible: true, disposed: false };
   let raf = 0;
   const anims = [];
+  const pause = () => new Promise((r) => setTimeout(r)); // preparar el 3D en pasos cortos: entre uno y otro la página responde
   const loader = new SVGLoader();
+  const reflections = loadReflections(publicUrl('empresa/reflejos.bin')).catch(() => null); // navegador viejo o sin red: se calculan aquí
 
   Promise.all([loader.loadAsync(publicUrl('assets/logo-shield.svg')), loader.loadAsync(publicUrl('assets/wordmark.svg'))]).then(async ([shield, word]) => {
     if (state.disposed) return;
@@ -184,6 +187,7 @@ export function mountShield(stage, { slot, pointer, intro, section, onStep, tags
       return all.getSize(new THREE.Vector3());
     };
     const sh = build(shield, shieldG, pieces);
+    await pause();
     // Las letras miden lo mismo que el escudo de alto (de la parte de arriba de la «d» a la cola de la «y»).
     const raw = new THREE.Box2();
     word.paths.forEach((path) => path.toShapes().forEach((s) => s.getPoints(8).forEach((v) => raw.expandByPoint(v))));
@@ -193,6 +197,7 @@ export function mountShield(stage, { slot, pointer, intro, section, onStep, tags
     box.set(sh.x + gap + wd.x, sh.y);
     shieldG.position.x = -box.x / 2 + sh.x / 2;
     wordG.position.x = box.x / 2 - wd.x / 2;
+    await pause();
     city = buildCity(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', { small });
     shieldG.add(city.group);
 
@@ -200,18 +205,22 @@ export function mountShield(stage, { slot, pointer, intro, section, onStep, tags
     const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
     for (const m of letters) m.userData.xn = (m.userData.home.x - x0) / (x1 - x0);
 
-    await new Promise((r) => setTimeout(r));
+    await pause();
     if (state.disposed) return;
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
-    const soft = new RoomEnvironment();
-    soft.traverse((m) => { if (m.isPointLight) m.intensity = 260; else if (m.material?.emissiveIntensity > 1) m.material.emissiveIntensity = 1; });
-    softRT = pmrem.fromScene(soft, 0.04);
-    pmrem.dispose();
-    scene.environment = envRT.texture;
+    envs = await reflections;
+    if (state.disposed) return;
+    if (!envs) {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const soft = new RoomEnvironment();
+      soft.traverse((m) => { if (m.isPointLight) m.intensity = 260; else if (m.material?.emissiveIntensity > 1) m.material.emissiveIntensity = 1; });
+      envs = [new RoomEnvironment(), soft].map((room) => pmrem.fromScene(room, 0.04).texture);
+      pmrem.dispose();
+    }
+    const [studioEnv, softEnv] = envs;
+    scene.environment = studioEnv;
     // Las caras del escudo y sus costados llevan reflejo propio (pose). Los costados quedan frente a las lámparas del estudio
     // y se verían blancos: el suyo las tiene atenuadas.
-    for (const { material: [face, side] } of pieces) { face.envMap = envRT.texture; side.envMap = softRT.texture; side.envMapIntensity = 1.3; }
+    for (const { material: [face, side] } of pieces) { face.envMap = studioEnv; side.envMap = softEnv; side.envMapIntensity = 1.3; }
     resize();
     return renderer.compileAsync(scene, camera).then(() => {
       if (state.disposed) return;
@@ -373,6 +382,7 @@ export function mountShield(stage, { slot, pointer, intro, section, onStep, tags
 
   function resize() {
     const a = stage.getBoundingClientRect();
+    const b = slot.getBoundingClientRect(); // se mide antes de setSize: después obligaría a recalcular la página
     if (!a.width || !a.height) return;
     renderer.setSize(a.width, a.height, false);
     vis.px.set(a.width, a.height);
@@ -380,7 +390,6 @@ export function mountShield(stage, { slot, pointer, intro, section, onStep, tags
     vis.h = 2 * DIST * Math.tan(degToRad(camera.fov / 2));
     vis.w = vis.h * camera.aspect;
     // El hueco lo define el CSS (derecha en escritorio, arriba en celular): de píxeles a unidades de la escena.
-    const b = slot.getBoundingClientRect();
     const u = vis.w / a.width;
     rest.x = (b.left + b.width / 2 - a.left - a.width / 2) * u;
     rest.y = (a.top + a.height / 2 - b.top - b.height / 2) * u;
@@ -393,14 +402,12 @@ export function mountShield(stage, { slot, pointer, intro, section, onStep, tags
   ro.observe(slot);
   const io = new IntersectionObserver(([e]) => {
     state.visible = e.isIntersecting;
-    if (!state.visible) document.documentElement.removeAttribute('data-trip'); // al saltar de golpe (Fin, enlaces) onUpdate no llega a 1
     // Con la hora de requestAnimationFrame: llamarlo directo daba un tiempo negativo y la cámara se perdía al regresar.
     if (state.visible && !raf && state.ready) raf = requestAnimationFrame(loop);
   });
   io.observe(stage);
   const offScroll = track(section, { enter: 'top top', leave: 'bottom bottom', onUpdate: (p) => {
     state.to = Math.min(LAST, p * (LAST + TAIL));
-    document.documentElement.toggleAttribute('data-trip', p < 1); // pausa las animaciones de más abajo (hero.css)
     if (!state.ready) state.u = state.to; // al volver a media página no se repite el camino
   } });
   const onMove = (e) => { state.mx = e.clientX / innerWidth - 0.5; state.my = e.clientY / innerHeight - 0.5; };
@@ -418,14 +425,12 @@ export function mountShield(stage, { slot, pointer, intro, section, onStep, tags
       anims.forEach((a) => a.pause());
       anims.dock?.pause();
       city?.dispose();
-      document.documentElement.removeAttribute('data-trip');
       ro.disconnect(); io.disconnect(); offScroll();
       removeEventListener('pointermove', onMove);
       removeEventListener('defy-theme', paintTheme);
       for (const m of [...pieces, ...letters]) m.geometry.dispose();
       materials.forEach((m) => m.dispose());
-      envRT?.dispose();
-      softRT?.dispose();
+      envs?.forEach((t) => t.dispose());
       renderer.dispose();
       renderer.domElement.remove();
     },

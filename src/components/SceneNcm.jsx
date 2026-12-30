@@ -35,14 +35,16 @@ function View({ scene }) {
 
         <div className="mt-[.5em] grid gap-[.7em] rounded-[1.1em] bg-background p-[.8em]" data-part="order">
           <p className="flex items-center gap-[.5em] font-medium leading-tight"><Store className="size-[1.1em] flex-none text-subtle" />{e.pedido}</p>
-          <ol className="relative flex justify-between text-[.875em] leading-none">
+          <div className="relative text-[.875em] leading-none">
             <i className="absolute inset-x-[1em] top-1/2 h-[.2em] -translate-y-1/2 bg-secondary"><i className="absolute inset-0 origin-left scale-x-(--f) bg-primary [--f:1]" data-part="track" /></i>
+            <ol className="relative flex justify-between">
             {e.pasos.map((name) => (
               <li className="relative flex items-center gap-[.4em] bg-background px-[.4em] first:pl-0 last:pr-0 [--on:1]" data-part="step" key={name}>
                 <Dot className="relative bg-secondary"><i className="absolute inset-0 grid place-items-center rounded-full bg-primary text-primary-foreground opacity-(--on)"><Check className="size-[.85em]" strokeWidth={3} /></i></Dot>{name}
               </li>
             ))}
-          </ol>
+            </ol>
+          </div>
         </div>
 
         <div className="mt-[.5em] rounded-[1.1em] bg-background p-[.8em]" data-part="costs">

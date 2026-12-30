@@ -1,0 +1,19 @@
+---
+// Dirección que no existe (.htaccess → ErrorDocument): qué pasó y por dónde seguir.
+import Base from '../layouts/Base.astro';
+import { Button } from '../ui/button.jsx';
+import { notFound as t, solutions } from '../content/site.js';
+import { url } from '../scripts/url.js';
+---
+<Base title={`${t.title}: DEFYNIA`} description={t.text} noindex>
+  <section class="wrap grid min-h-[80svh] content-center pt-[calc(var(--spacing-nav)+3rem)] pb-section" aria-labelledby="not-found-title">
+    <p class="type-caption font-medium text-signal">{t.eyebrow}</p>
+    <h1 class="mt-2 max-w-4xl type-display text-balance" id="not-found-title">{t.title}</h1>
+    <p class="mt-5 max-w-2xl type-lead text-muted-foreground">{t.text}</p>
+    <p class="mt-8 flex flex-wrap gap-3"><Button size="lg" href={url()}>{t.home}</Button><Button size="lg" variant="outline" href={`${url()}#contacto`}>{t.contact}</Button></p>
+    <nav class="mt-16 border-t border-border pt-8" aria-label={t.others}>
+      <p class="type-caption text-subtle">{t.others}</p>
+      <ul class="mt-3 flex flex-wrap gap-2">{solutions.map((s) => <li><Button variant="outline" href={url(`${s.slug}/`)}>{s.nombre}</Button></li>)}</ul>
+    </nav>
+  </section>
+</Base>

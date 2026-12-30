@@ -6,11 +6,13 @@ RewriteRule ^ https://defynia.com%{REQUEST_URI} [L,R=301]
 RewriteRule (^|/)\.(?!well-known(/|$)) - [R=404,L]
 
 Options -Indexes
+ErrorDocument 404 /404.html
 AddType image/avif .avif
 <IfModule mod_headers.c>
   Header always unset X-Powered-By
   Header unset X-Powered-By
   Header always set X-Content-Type-Options "nosniff"
+  Header always set Strict-Transport-Security "max-age=31536000"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"

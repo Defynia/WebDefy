@@ -51,8 +51,7 @@ function View({ scene }) {
           </ul>
           <div className="grid grid-rows-[auto_1fr] rounded-[.9em] bg-popover p-[.7em] ring-1 ring-border">
             <p className="text-[.8125em] font-medium leading-tight text-muted-foreground">{e.versiones.titulo}</p>
-            <ol className="relative mt-[.5em] grid content-around">
-              <i className="absolute bottom-[1em] left-[.65em] top-[1em] w-px bg-border" />
+            <ol className="relative mt-[.5em] grid content-around before:absolute before:bottom-[1em] before:left-[.65em] before:top-[1em] before:w-px before:bg-border">
               {e.versiones.lista.map((when, i) => (
                 <li className={`relative flex items-center gap-[.6em] py-[.15em] text-[.9375em] ${i === 1 ? 'font-semibold [--on:1]' : ''}`} data-part="version" key={when}>
                   <Dot className="relative size-[1.3em] flex-none bg-secondary">

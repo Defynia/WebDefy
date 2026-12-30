@@ -17,13 +17,14 @@
 @import "./motion.css" layer(components);
 
 /* ═════════ VARIANTES ═════════ */
-/* dark: el tema que se ve es el oscuro. Lo decide <meta name="color-scheme">: «light dark» sigue al sistema y el botón
-   del menú lo fija en «light» o «dark» (Base.astro, nav.js). Funciona sin script: sin elección manda el sistema. */
+/* dark: el tema que se ve es el oscuro. Sin elección manda el sistema (funciona sin script); el botón del menú lo fija con
+   <html data-scheme="light|dark"> (Base.astro, nav.js). No usar :root:has(…) para esto: obliga al navegador a recalcular
+   la página entera cada vez que cambia cualquier elemento. */
 @custom-variant dark {
   @media (prefers-color-scheme: dark) {
-    &:where(:root:not(:has(> head > meta[name="color-scheme"][content="light"])) *) { @slot; }
+    &:where(:root:not([data-scheme="light"]) *) { @slot; }
   }
-  &:where(:root:has(> head > meta[name="color-scheme"][content="dark"]) *) { @slot; }
+  &:where(:root[data-scheme="dark"] *) { @slot; }
 }
 /* anim: hay animación (scripts en marcha y sin movimiento reducido) · still: movimiento reducido. */
 @custom-variant anim (html.js-anim &);
@@ -39,8 +40,8 @@
    Propios: --signal (el morado legible como texto sobre el fondo) y --subtle (texto terciario). */
 :root {
   color-scheme: light dark;
-  &:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
-  &:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+  &[data-scheme="light"] { color-scheme: light; }
+  &[data-scheme="dark"] { color-scheme: dark; }
   accent-color: var(--primary);
 
   --background: light-dark(#ffffff, #111113);

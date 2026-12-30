@@ -37,6 +37,15 @@ export const contact = {
   turnstileSitekey: '0x4AAAAAAG2bz2SulUUJwLvO',
 };
 
+export const notFound = {
+  eyebrow: 'Error 404',
+  title: 'No encontramos esta página',
+  text: 'La dirección pudo cambiar o tener un error. Desde aquí puede seguir a lo que buscaba.',
+  home: 'Ir al inicio',
+  contact: 'Escríbanos',
+  others: 'Soluciones',
+};
+
 // Menú con cuatro paneles (Nav.astro arma su contenido con los datos de este archivo).
 export const nav = {
   soluciones: 'Soluciones',

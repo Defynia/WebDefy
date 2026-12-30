@@ -3,7 +3,7 @@ import { cookies as t } from '../content/site.js';
 import { url } from '../scripts/url.js';
 import { Button } from '../ui/button.jsx';
 ---
-<div class="fixed inset-x-gutter bottom-[calc(1rem+env(safe-area-inset-bottom))] z-60 mx-auto grid max-w-xl gap-4 rounded-3xl border border-border bg-popover p-5 type-caption text-popover-foreground shadow-xl sm:p-6" id="cookies" role="region" aria-label={t.change} hidden>
+<div class="fixed inset-x-gutter bottom-[calc(1rem+env(safe-area-inset-bottom))] z-60 mx-auto grid max-w-xl gap-4 rounded-3xl border border-border bg-popover p-5 type-caption max-sm:gap-2 max-sm:px-4 max-sm:py-3 max-sm:text-[.8125rem]/[1.4] text-popover-foreground shadow-xl sm:p-6" id="cookies" role="region" aria-label={t.change} hidden>
   <p>{t.text} <a class="underline underline-offset-4 hover:text-signal" href={url('aviso-de-privacidad/')}>{t.more}</a></p>
   <div class="flex flex-wrap justify-end gap-2">
     <Button variant="outline" size="sm" data-cookies="reject">{t.reject}</Button>

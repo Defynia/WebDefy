@@ -99,7 +99,7 @@ function build(root, tl) {
   to(1, 0.32);
   // 3. se enciende la cuenta que se repite; el otro renglón baja de tono
   who.forEach((w, i) => tl.add([w, names[i]], ON, k(0.54 + i * 0.025)));
-  rows.filter((r) => !parts(r, 'who').length).forEach((r) => tl.add(r, { opacity: [1, 0.4], duration: 40 }, k(0.54)));
+  rows.filter((r) => !parts(r, 'who').length).forEach((r) => tl.add(r, { opacity: [1, 0.65], duration: 40 }, k(0.54)));
   tl.add(doubt, { opacity: [1, 0], duration: 25 }, k(0.57)).add(card, { opacity: [0, 1], y: [16, 0], duration: 40 }, k(0.59));
   to(2, 0.58);
   // 4. corre el flujo de respuesta, paso por paso

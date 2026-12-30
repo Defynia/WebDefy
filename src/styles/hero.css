@@ -32,9 +32,8 @@ html[data-phase="intro"] .nav { translate: 0 -101%; transition: none; }
 .trip-panel[data-on] .trip-text > :nth-child(3) { transition-delay: .33s; }
 .trip-panel--end .trip-text { max-width: 38rem; margin-inline: auto; text-align: center; }
 
-/* Mientras la portada ocupa la pantalla, los adornos animados de más abajo (degradados, bordes, insignias) no se ven pero
-   sí gastan: en teléfono se llevaban casi la mitad de los cuadros. shield.js pone data-trip. */
-html[data-trip] main > section *, html[data-trip] main > section *::before, html[data-trip] main > section *::after, .hero-cover:not([data-on]) * { animation-play-state: paused !important; }
+/* La portada escondida no gasta. Los adornos de más abajo descansan aparte, con data-off (reveal.js). */
+.hero-cover:not([data-on]) * { animation-play-state: paused !important; }
 
 /* Etiquetas sobre la escena: shield.js mueve el <span>; la línea baja hasta el punto que señalan. */
 .trip-tag { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
@@ -61,7 +60,15 @@ html[data-trip] main > section *, html[data-trip] main > section *::before, html
   .trip-steps button { min-height: 2.75rem; }
   .trip-steps button::before, .trip-steps button::after { top: 1.25rem; }
   .trip-panel { bottom: 3.75rem; }
+  /* Mientras se ve el aviso de cookies, la portada y los textos del recorrido suben para que no los tape. */
+  html[data-aviso] .hero {
+    & .hero-cover { padding-bottom: 7.5rem; }
+    & .hero-slot { height: clamp(4.5rem, 100svh - 42rem, 17rem) !important; }
+    & .trip-steps { bottom: 9.25rem; }
+    & .trip-panel { bottom: 12rem; }
+  }
 }
+@media (max-height: 52rem) and (max-width: 56rem) { html[data-aviso] .hero-cover h1 + p { display: none; } }
 /* Pantallas muy bajas (teléfono chico o acostado): la portada cabe completa, sin el subtítulo. */
 @media (max-height: 36rem) and (max-width: 56rem) {
   .js-anim .hero:not([data-three="off"]) { & .hero-cover h1 { font-size: min(2.5rem, 8svh) !important; } & .hero-cover h1 + p { display: none; } }

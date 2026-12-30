@@ -19,7 +19,7 @@ export function cookieBanner() {
   if (!box) return;
   let saved = null;
   try { saved = localStorage.getItem(KEY); } catch {}
-  const show = (on) => { box.hidden = !on; };
+  const show = (on) => { box.hidden = !on; document.documentElement.toggleAttribute('data-aviso', on); }; // data-aviso: la portada le hace lugar (hero.css)
   const choose = (granted) => {
     try { localStorage.setItem(KEY, granted ? 'granted' : 'denied'); } catch {}
     if (granted) window.__defyClarity?.();

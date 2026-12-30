@@ -71,7 +71,7 @@ export function navAutoHide() {
   onScroll();
 }
 
-// Tema claro u oscuro. La fuente de verdad es <meta name="color-scheme">: «light dark» sigue al sistema y el botón lo fija
+// Tema claro u oscuro. La fuente de verdad es <meta name="color-scheme"> (y html[data-scheme], que lee el CSS): «light dark» sigue al sistema y el botón lo fija
 // en «light» o «dark» y lo guarda; si lo elegido coincide con el sistema, se borra lo guardado y se le vuelve a seguir.
 // Para los scripts (escudo 3D, renders): html[data-theme] lleva el tema que se ve y cada cambio lanza «defy-theme».
 export function themeSwitch() {
@@ -86,7 +86,12 @@ export function themeSwitch() {
     root.dataset.theme = theme;
     dispatchEvent(new Event('defy-theme'));
   };
-  const pin = (stored) => { meta.content = stored === 'light' || stored === 'dark' ? stored : 'light dark'; sync(); };
+  const pin = (stored) => {
+    const fixed = stored === 'light' || stored === 'dark';
+    meta.content = fixed ? stored : 'light dark';
+    if (fixed) root.dataset.scheme = stored; else delete root.dataset.scheme;
+    sync();
+  };
   for (const b of document.querySelectorAll('[data-theme-toggle]')) b.addEventListener('click', () => {
     const target = seen() === 'dark' ? 'light' : 'dark';
     const stored = target === (system.matches ? 'dark' : 'light') ? null : target;

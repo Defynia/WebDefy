@@ -27,7 +27,8 @@ export function reveal() {
     target.querySelectorAll('[data-count]').forEach(count);
   }), { rootMargin: '0px 0px -8% 0px' });
   const below = (el) => el.getBoundingClientRect().top > innerHeight * 0.92;
-  const watch = (el, kind = '') => { if (!below(el)) return; el.dataset.reveal = kind; io.observe(el); };
+  const queue = []; // se mide todo junto al final: medir entre cambio y cambio obliga a recalcular la página cada vez
+  const watch = (el, kind = '') => queue.push([el, kind]);
 
   // Títulos de texto plano (sin enlaces ni componentes de React dentro).
   document.querySelectorAll('main h2.type-title').forEach((h) => {
@@ -60,5 +61,8 @@ export function reveal() {
     (mod ??= import('./live.js')).then(({ play }) => entries.forEach((e) => play(e.target, e.isIntersecting)));
   }, { rootMargin: '120px' });
   document.querySelectorAll('.live').forEach((el) => live.observe(el));
-  document.querySelectorAll('[data-reveal]:not(.is-in)').forEach((el) => { if (!below(el)) el.classList.add('is-in'); else io.observe(el); });
+  const marked = [...document.querySelectorAll('[data-reveal]:not(.is-in)')].map((el) => [el, below(el)]);
+  const late = queue.filter(([el]) => below(el));
+  for (const [el, kind] of late) { el.dataset.reveal = kind; io.observe(el); }
+  for (const [el, far] of marked) { if (far) io.observe(el); else el.classList.add('is-in'); }
 }

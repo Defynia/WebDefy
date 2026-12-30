@@ -50,7 +50,7 @@ function SentinelView({ scene, compact }) {
       {!compact && (
         <ul className={`grid gap-[.55em] px-[.4em] text-[1.0625em] ${SHORT}`}>
           {scene.lista.map((x) => (
-            <li className="flex items-start gap-[.65em] leading-snug opacity-[calc(.4+var(--on)*.6)] [--on:1]" data-part="item" key={x}>
+            <li className="flex items-start gap-[.65em] leading-snug opacity-[calc(.65+var(--on)*.35)] [--on:1]" data-part="item" key={x}>
               <Dot className="mt-[.05em] size-[1.3em] bg-primary text-primary-foreground opacity-(--on)"><Check className="size-[.8em]" strokeWidth={3} /></Dot>{x}
             </li>
           ))}
@@ -134,7 +134,7 @@ function VeeamView({ scene }) {
       </Panel>
       <ol className={`grid px-[.4em] @min-[40rem]:grid-cols-5 @min-[40rem]:gap-[1em] ${SHORT}`} aria-label={scene.rule.title}>
         {scene.rule.items.map(([n, text], i) => (
-          <li className="grid grid-cols-[1.7em_minmax(0,1fr)] items-baseline border-b py-[.4em] leading-tight opacity-[calc(.35+var(--on)*.65)] [--on:1] last:border-b-0 @min-[40rem]:grid-cols-1 @min-[40rem]:content-start @min-[40rem]:gap-[.5em] @min-[40rem]:border-b-0 @min-[40rem]:py-0" data-part="tally" key={i}>
+          <li className="grid grid-cols-[1.7em_minmax(0,1fr)] items-baseline border-b py-[.4em] leading-tight opacity-[calc(.65+var(--on)*.35)] [--on:1] last:border-b-0 @min-[40rem]:grid-cols-1 @min-[40rem]:content-start @min-[40rem]:gap-[.5em] @min-[40rem]:border-b-0 @min-[40rem]:py-0" data-part="tally" key={i}>
             <b className="text-[1.3em] font-semibold leading-none text-signal @min-[40rem]:text-[2.6em] @min-[40rem]:tracking-[-.03em]">{n}</b>
             <span className="@min-[40rem]:text-[.8125em] @min-[40rem]:text-muted-foreground">{text}</span>
           </li>
